@@ -1,0 +1,46 @@
+import type { ComponentType } from "react";
+import { createBrowserRouter } from "react-router";
+import { RequireAuth, RequireBackend, RequireStaff } from "./guards";
+import { RootLayout } from "./layout/RootLayout";
+import { RouteError } from "./RouteError";
+
+/** Code-splits each page into its own chunk. */
+function page(load: () => Promise<{ default: ComponentType }>) {
+  return async () => ({ Component: (await load()).default });
+}
+
+export const router = createBrowserRouter([
+  {
+    element: <RootLayout />,
+    errorElement: <RouteError />,
+    children: [
+      { index: true, lazy: page(() => import("@/features/landing/LandingPage")) },
+      {
+        element: <RequireBackend />,
+        children: [
+          { path: "map", lazy: page(() => import("@/features/public-map/PublicMapPage")) },
+          { path: "auth/sign-in", lazy: page(() => import("@/features/auth/SignInPage")) },
+          { path: "auth/callback", lazy: page(() => import("@/features/auth/AuthCallbackPage")) },
+          {
+            element: <RequireAuth />,
+            children: [
+              { path: "report", lazy: page(() => import("@/features/report-submit/SubmitReportPage")) },
+              { path: "my-reports", lazy: page(() => import("@/features/my-reports/MyReportsPage")) },
+              { path: "my-reports/:id", lazy: page(() => import("@/features/my-reports/ReportDetailPage")) },
+            ],
+          },
+          {
+            path: "admin",
+            element: <RequireStaff />,
+            children: [
+              { index: true, lazy: page(() => import("@/features/admin/AdminStatsPage")) },
+              { path: "reports", lazy: page(() => import("@/features/admin/AdminReportsPage")) },
+              { path: "reports/:id", lazy: page(() => import("@/features/admin/AdminReportDetailPage")) },
+            ],
+          },
+        ],
+      },
+      { path: "*", lazy: page(() => import("./NotFoundPage")) },
+    ],
+  },
+]);

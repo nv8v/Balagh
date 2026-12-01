@@ -1,0 +1,27 @@
+import { Navigate, Outlet, useLocation } from "react-router";
+import { supabase } from "@/data/supabase";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { LoadingState } from "@/shared/ui/States";
+import { SetupRequired } from "./SetupRequired";
+
+export function RequireBackend() {
+  return supabase ? <Outlet /> : <SetupRequired />;
+}
+
+export function RequireAuth() {
+  const { session, loading } = useAuth();
+  const location = useLocation();
+  if (loading) return <LoadingState />;
+  if (!session) return <Navigate to="/auth/sign-in" replace state={{ from: location.pathname + location.search }} />;
+  return <Outlet />;
+}
+
+/** UX guard only: the database enforces staff permissions through RLS and function checks. */
+export function RequireStaff() {
+  const { session, loading, profileLoading, isStaff } = useAuth();
+  const location = useLocation();
+  if (loading || profileLoading) return <LoadingState />;
+  if (!session) return <Navigate to="/auth/sign-in" replace state={{ from: location.pathname }} />;
+  if (!isStaff) return <Navigate to="/" replace />;
+  return <Outlet />;
+}
