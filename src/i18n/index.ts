@@ -1,0 +1,55 @@
+import i18next from "i18next";
+import ICU from "i18next-icu";
+import { initReactI18next } from "react-i18next";
+import ar from "./locales/ar.json";
+import ary from "./locales/ary.json";
+import en from "./locales/en.json";
+import fr from "./locales/fr.json";
+import { LANGUAGE_STORAGE_KEY, defaultLanguage, detectInitialLanguage, getLanguage } from "./languages";
+
+export const resources = {
+  fr: { translation: fr },
+  ar: { translation: ar },
+  ary: { translation: ary },
+  en: { translation: en },
+} as const;
+
+function readSavedLanguage(): string | null {
+  try {
+    return window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function applyDocumentLanguage(code: string) {
+  const language = getLanguage(code);
+  document.documentElement.lang = language.htmlLang;
+  document.documentElement.dir = language.dir;
+}
+
+const initial = detectInitialLanguage(readSavedLanguage(), navigator.languages ?? [navigator.language]);
+
+void i18next
+  .use(new ICU({ parseLngForICU: (lng: string) => getLanguage(lng).intlLocale }))
+  .use(initReactI18next)
+  .init({
+    resources,
+    lng: initial,
+    fallbackLng: defaultLanguage,
+    supportedLngs: ["fr", "ar", "ary", "en"],
+    interpolation: { escapeValue: false },
+    returnNull: false,
+  });
+
+applyDocumentLanguage(initial);
+i18next.on("languageChanged", (code) => {
+  applyDocumentLanguage(code);
+  try {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
+  } catch {
+    // Storage unavailable (private mode): the choice lasts for this session.
+  }
+});
+
+export default i18next;

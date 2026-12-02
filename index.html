@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Balagh — signalez les problèmes urbains de Casablanca et suivez leur résolution." />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <title>Balagh</title>
+    <!-- Applies the persisted theme and language direction before first paint. Keep in sync with src/theme and src/i18n. -->
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var theme = localStorage.getItem("balagh.theme");
+          if (theme !== "light" && theme !== "dark") theme = "system";
+          var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          root.setAttribute("data-theme", dark ? "dark" : "light");
+          var lang = localStorage.getItem("balagh.lang");
+          if (lang === "fr" || lang === "ar" || lang === "ary" || lang === "en") {
+            root.lang = lang === "ary" ? "ar-MA" : lang;
+            root.dir = lang === "ar" || lang === "ary" ? "rtl" : "ltr";
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
