@@ -86,6 +86,9 @@
     "checkInbox": "صيفطنا ميساج لـ {email}. حلّ الرابط لي فيه باش تكمّل.",
     "completing": "كندخّلوك…",
     "callbackFailedTitle": "هاد الرابط ما خدمش",
+    "resendConfirmation": "عاود صيفط رسالة التأكيد",
+    "resendSuccess": "تصيفطات رسالة تأكيد جديدة.",
+    "resendError": "ما قدرناش نعاودو نصيفطو الرسالة.",
     "callbackFailedBody": "يمكن سالات المدة ديالو ولا تستعمل من قبل. عاود دخل."
   },
   "submit": {
