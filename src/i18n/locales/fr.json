@@ -86,6 +86,9 @@
     "checkInbox": "Nous avons envoyé un message à {email}. Ouvrez le lien qu'il contient pour continuer.",
     "completing": "Connexion en cours…",
     "callbackFailedTitle": "Ce lien n'a pas fonctionné",
+    "resendConfirmation": "Renvoyer l’e-mail de confirmation",
+    "resendSuccess": "Un nouvel e-mail de confirmation a été envoyé.",
+    "resendError": "Impossible de renvoyer l’e-mail.",
     "callbackFailedBody": "Il a peut-être expiré ou déjà été utilisé. Veuillez vous reconnecter."
   },
   "submit": {
