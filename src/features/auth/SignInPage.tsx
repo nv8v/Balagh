@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/data/supabase";
 import { isLocaleCode } from "@/i18n/languages";
 import { Alert } from "@/shared/ui/Alert";
-import { Button } from "@/shared/ui/Button";
+import { Button, ButtonLink } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { Field, Input } from "@/shared/ui/Field";
 import { useAuth } from "./AuthProvider";
@@ -26,6 +26,8 @@ export default function SignInPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendSent, setResendSent] = useState(false);
 
   const from = (location.state as { from?: string } | null)?.from;
   const redirectTo = from?.startsWith("/") ? from : "/my-reports";
@@ -42,6 +44,43 @@ export default function SignInPage() {
     setMode(next);
     setError("");
     setSuccess("");
+    setResendSent(false);
+  }
+
+  async function handleResendConfirmation() {
+    if (!supabase || resending) return;
+
+    setResending(true);
+    setError("");
+    setResendSent(false);
+
+    try {
+      const { error: resendError } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim().toLowerCase(),
+        options: { emailRedirectTo: callbackUrl },
+      });
+
+      if (resendError) throw resendError;
+
+      setResendSent(true);
+    } catch (caught) {
+      const authError = caught as {
+        status?: number;
+        code?: string;
+      };
+
+      if (
+        authError.status === 429 ||
+        authError.code === "over_email_send_rate_limit"
+      ) {
+        setError(t("auth.errorEmailRateLimit"));
+      } else {
+        setError(t("auth.errorResend"));
+      }
+    } finally {
+      setResending(false);
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -51,6 +90,7 @@ export default function SignInPage() {
 
     setError("");
     setSuccess("");
+    setResendSent(false);
     setBusy(true);
 
     try {
@@ -110,8 +150,18 @@ export default function SignInPage() {
       if (authError) throw authError;
 
       setSuccess("magic");
-    } catch {
-      if (mode === "signIn") {
+    } catch (caught) {
+      const authError = caught as {
+        status?: number;
+        code?: string;
+      };
+
+      if (
+        authError.status === 429 ||
+        authError.code === "over_email_send_rate_limit"
+      ) {
+        setError(t("auth.errorEmailRateLimit"));
+      } else if (mode === "signIn") {
         setError(t("auth.errorInvalid"));
       } else if (mode === "signUp") {
         setError(t("auth.errorSignUp"));
@@ -172,6 +222,28 @@ export default function SignInPage() {
           </Alert>
         )}
 
+        {success === "confirm" && (
+          <div className="space-y-3">
+            <Button
+              type="button"
+              block
+              variant="secondary"
+              disabled={resending}
+              onClick={handleResendConfirmation}
+            >
+              {resending
+                ? t("common.loading")
+                : t("auth.resendConfirmation")}
+            </Button>
+
+            {resendSent && (
+              <Alert tone="success">
+                {t("auth.resendSuccess")}
+              </Alert>
+            )}
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === "signUp" && (
             <Field
@@ -186,7 +258,9 @@ export default function SignInPage() {
                 maxLength={80}
                 required
                 value={displayName}
-                onChange={(event) => setDisplayName(event.target.value)}
+                onChange={(event) =>
+                  setDisplayName(event.target.value)
+                }
               />
             </Field>
           )}
@@ -221,16 +295,14 @@ export default function SignInPage() {
                 minLength={8}
                 required
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) =>
+                  setPassword(event.target.value)
+                }
               />
             </Field>
           )}
 
-          <Button
-            type="submit"
-            block
-            disabled={busy}
-          >
+          <Button type="submit" block disabled={busy}>
             {busy ? t("common.loading") : submitLabel}
           </Button>
         </form>
