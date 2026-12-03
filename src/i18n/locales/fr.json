@@ -89,6 +89,8 @@
     "resendConfirmation": "Renvoyer l’e-mail de confirmation",
     "resendSuccess": "Un nouvel e-mail de confirmation a été envoyé.",
     "resendError": "Impossible de renvoyer l’e-mail.",
+    "errorEmailRateLimit": "Trop de demandes. Réessayez plus tard.",
+    "errorResend": "Impossible de renvoyer l’e-mail.",
     "callbackFailedBody": "Il a peut-être expiré ou déjà été utilisé. Veuillez vous reconnecter."
   },
   "submit": {
