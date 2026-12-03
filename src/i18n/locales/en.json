@@ -89,6 +89,8 @@
     "resendConfirmation": "Resend confirmation email",
     "resendSuccess": "A new confirmation email has been sent.",
     "resendError": "Unable to resend the email.",
+    "errorEmailRateLimit": "Too many requests. Try again later.",
+    "errorResend": "Unable to resend the email.",
     "callbackFailedBody": "It may have expired or already been used. Please sign in again."
   },
   "submit": {
