@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/data/supabase";
 import { isLocaleCode } from "@/i18n/languages";
 import { Alert } from "@/shared/ui/Alert";
-import { Button, ButtonLink } from "@/shared/ui/Button";
+import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { Field, Input } from "@/shared/ui/Field";
 import { useAuth } from "./AuthProvider";
