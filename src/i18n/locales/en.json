@@ -86,6 +86,9 @@
     "checkInbox": "We sent a message to {email}. Open the link it contains to continue.",
     "completing": "Signing you in…",
     "callbackFailedTitle": "This link did not work",
+    "resendConfirmation": "Resend confirmation email",
+    "resendSuccess": "A new confirmation email has been sent.",
+    "resendError": "Unable to resend the email.",
     "callbackFailedBody": "It may have expired or already been used. Please sign in again."
   },
   "submit": {
