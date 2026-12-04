@@ -12,6 +12,7 @@ import { IntroSplash } from "./IntroSplash";
 import { LogoMark } from "./Logo";
 import { adminNav, citizenHeaderNav, citizenNav, isAdminPath, type NavItem } from "./navigation";
 import { SettingsMenu } from "./SettingsMenu";
+import { useThemedFavicon } from "./useThemedFavicon";
 
 const headerLink = "link-underline inline-flex min-h-11 items-center px-1 font-medium text-text-muted transition-colors hover:text-text";
 
@@ -118,7 +119,7 @@ function SiteFooter() {
       <div className="container-page grid gap-10 py-16 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]">
         <div className="max-w-sm space-y-5">
           <Link to="/" className="inline-flex items-center gap-2.5 rounded-lg">
-            <LogoMark tone="band" />
+            <LogoMark tone="band" className="size-11" />
             <span className="text-xl font-bold">{t("common.appName")}</span>
           </Link>
           <p className="text-on-band-muted">{t("footer.about")}</p>
@@ -215,6 +216,7 @@ function MobileTabBar({ items, label }: { items: NavItem[]; label: string }) {
 
 export function RootLayout() {
   const { t } = useTranslation();
+  useThemedFavicon();
   const { pathname } = useLocation();
   const { session, isStaff, signOut } = useAuth();
   const admin = isAdminPath(pathname);
@@ -244,7 +246,7 @@ export function RootLayout() {
       >
         <div className={cn("container-page flex items-center justify-between gap-3 transition-[height] duration-300", scrolled ? "h-14" : "h-16 md:h-18")}>
           <Link to={admin ? "/admin" : "/"} className="flex items-center gap-2.5 rounded-lg">
-            <LogoMark className={cn("transition-transform duration-300", scrolled && "scale-90")} />
+            <LogoMark className={cn("size-10 transition-transform duration-300", scrolled && "scale-90")} />
             <span className="flex flex-col leading-tight">
               <span className="text-lg font-bold">{t("common.appName")}</span>
               <span className={cn("hidden text-xs text-text-muted sm:block", scrolled && "sm:hidden")}>{admin ? t("nav.adminArea") : t("common.tagline")}</span>
