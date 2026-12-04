@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LoaderCircle, Send } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Check, LoaderCircle, Send } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -15,7 +15,7 @@ import { cn } from "@/shared/lib/cn";
 import { Alert } from "@/shared/ui/Alert";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
-import { Field, Input, Select, Textarea, describedBy } from "@/shared/ui/Field";
+import { Field, FieldError, Input, Select, Textarea, describedBy } from "@/shared/ui/Field";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { ErrorState, LoadingState } from "@/shared/ui/States";
 import { useToast } from "@/shared/ui/Toast";
@@ -31,6 +31,26 @@ const anchors: Record<keyof ReportFormValues, string> = {
   location: "field-location",
   photoCount: "field-photos",
 };
+
+/** Numbered section title; the number becomes a check once the section's required fields are filled. */
+function SectionLegend({ step, done, children }: { step: number; done: boolean; children: ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <legend className="mb-6 flex items-center gap-3 text-xl font-semibold">
+      <span
+        aria-hidden={!done}
+        className={cn(
+          "flex size-9 shrink-0 items-center justify-center rounded-full text-base font-bold transition-colors duration-300",
+          done ? "bg-success text-success-bg" : "bg-accent text-on-accent",
+        )}
+      >
+        {done ? <Check aria-hidden className="size-5 animate-pop-in" /> : step}
+        {done && <span className="sr-only">{t("submit.sectionDone")}</span>}
+      </span>
+      {children}
+    </legend>
+  );
+}
 
 export default function SubmitReportPage() {
   const { t } = useTranslation();
@@ -52,6 +72,10 @@ export default function SubmitReportPage() {
   const { errors, isSubmitting, submitCount } = form.formState;
   const arrondissementId = useWatch({ control: form.control, name: "arrondissementId" });
   const description = useWatch({ control: form.control, name: "description" }) ?? "";
+  const categoryId = useWatch({ control: form.control, name: "categoryId" });
+  const location = useWatch({ control: form.control, name: "location" });
+  const whatDone = Boolean(categoryId) && description.trim().length >= limits.descriptionMin;
+  const whereDone = Boolean(arrondissementId) && Boolean(location);
 
   // Move focus to the error summary after each rejected submission.
   useEffect(() => {
@@ -115,9 +139,16 @@ export default function SubmitReportPage() {
         )}
         {createReport.isError && <Alert tone="danger">{t(errorMessageKey(createReport.error))}</Alert>}
 
-        <Card className="p-4 sm:p-6">
-          <fieldset className="space-y-5">
-            <legend className="mb-4 text-lg font-semibold">{t("submit.sectionWhat")}</legend>
+        <div aria-hidden className="flex items-center gap-2">
+          <span className={cn("h-1.5 flex-1 rounded-full transition-colors duration-500", whatDone ? "bg-success" : "bg-primary")} />
+          <span className={cn("h-1.5 flex-1 rounded-full transition-colors duration-500", whereDone ? "bg-success" : whatDone ? "bg-primary" : "bg-border")} />
+        </div>
+
+        <Card className="p-5 animate-fade-rise sm:p-7">
+          <fieldset className="space-y-6">
+            <SectionLegend step={1} done={whatDone}>
+              {t("submit.sectionWhat")}
+            </SectionLegend>
             <Controller
               control={form.control}
               name="categoryId"
@@ -130,7 +161,7 @@ export default function SubmitReportPage() {
                   aria-describedby={describedBy("field-category", { error: errors.categoryId })}
                   className="space-y-2"
                 >
-                  <p id="field-category-label" className="font-medium">
+                  <p id="field-category-label" className="font-semibold">
                     {t("submit.category")}
                   </p>
                   <div className="grid gap-2 sm:grid-cols-2">
@@ -138,8 +169,9 @@ export default function SubmitReportPage() {
                       <label
                         key={category.id}
                         className={cn(
-                          "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-border p-3 hover:border-border-strong",
-                          "has-checked:border-primary has-checked:bg-accent has-focus-visible:outline-3 has-focus-visible:outline-focus",
+                          "group flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border-2 border-border bg-surface p-3 transition-[border-color,background-color,transform] duration-200",
+                          "hover:-translate-y-px hover:border-primary",
+                          "has-checked:border-primary has-checked:bg-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus",
                         )}
                       >
                         <input
@@ -150,16 +182,16 @@ export default function SubmitReportPage() {
                           onChange={() => field.onChange(category.id)}
                           className="sr-only"
                         />
-                        <CategoryIcon icon={category.icon} />
-                        <span className="font-medium">{format.label(category.labels)}</span>
+                        <CategoryIcon
+                          icon={category.icon}
+                          className="transition-colors duration-200 group-hover:bg-primary group-hover:text-on-primary group-has-checked:bg-primary group-has-checked:text-on-primary"
+                        />
+                        <span className="flex-1 font-medium">{format.label(category.labels)}</span>
+                        <Check aria-hidden className="size-5 shrink-0 text-on-accent opacity-0 transition-opacity group-has-checked:opacity-100" />
                       </label>
                     ))}
                   </div>
-                  {errors.categoryId && (
-                    <p id="field-category-error" className="text-sm font-medium text-danger">
-                      {errorText("categoryId")}
-                    </p>
-                  )}
+                  {errors.categoryId && <FieldError id="field-category-error">{errorText("categoryId")}</FieldError>}
                 </div>
               )}
             />
@@ -181,8 +213,8 @@ export default function SubmitReportPage() {
               />
             </Field>
 
-            <div id="field-photos" tabIndex={-1} className="space-y-1.5">
-              <p className="font-medium">
+            <div id="field-photos" tabIndex={-1} className="space-y-2">
+              <p className="font-semibold">
                 {t("submit.photos")} <span className="text-sm font-normal text-text-muted">({t("common.optional")})</span>
               </p>
               <PhotoPicker
@@ -197,9 +229,11 @@ export default function SubmitReportPage() {
           </fieldset>
         </Card>
 
-        <Card className="p-4 sm:p-6">
-          <fieldset className="space-y-5">
-            <legend className="mb-4 text-lg font-semibold">{t("submit.sectionWhere")}</legend>
+        <Card className="p-5 animate-fade-rise sm:p-7" style={{ animationDelay: "120ms" }}>
+          <fieldset className="space-y-6">
+            <SectionLegend step={2} done={whereDone}>
+              {t("submit.sectionWhere")}
+            </SectionLegend>
             <div className="grid gap-5 sm:grid-cols-2">
               <Field id="field-arrondissement" label={t("geo.arrondissement")} error={errorText("arrondissementId")}>
                 <Select
@@ -252,8 +286,8 @@ export default function SubmitReportPage() {
                 {...form.register("address")}
               />
             </Field>
-            <div id="field-location" tabIndex={-1} className="space-y-1.5">
-              <p className="font-medium">{t("submit.location")}</p>
+            <div id="field-location" tabIndex={-1} className="space-y-2">
+              <p className="font-semibold">{t("submit.location")}</p>
               <Controller
                 control={form.control}
                 name="location"
@@ -261,16 +295,12 @@ export default function SubmitReportPage() {
                   <LocationSection city={city} value={field.value ?? null} onChange={field.onChange} errorId={errors.location ? "field-location-error" : undefined} />
                 )}
               />
-              {errors.location && (
-                <p id="field-location-error" className="text-sm font-medium text-danger">
-                  {errorText("location")}
-                </p>
-              )}
+              {errors.location && <FieldError id="field-location-error">{errorText("location")}</FieldError>}
             </div>
           </fieldset>
         </Card>
 
-        <Button type="submit" block disabled={isSubmitting} className="sm:w-auto">
+        <Button type="submit" size="lg" block disabled={isSubmitting} className="sm:w-auto">
           {isSubmitting ? <LoaderCircle aria-hidden className="size-5 animate-spin" /> : <Send aria-hidden className="size-5 rtl:-scale-x-100" />}
           {isSubmitting ? t("submit.sending") : t("submit.send")}
         </Button>

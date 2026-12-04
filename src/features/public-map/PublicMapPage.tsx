@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from "react";
+import { MousePointerClick, ShieldCheck, X } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ReportStatus } from "@/data/database.types";
 import { byId, defaultCity, useReferenceData } from "@/data/reference";
@@ -23,21 +24,28 @@ export default function PublicMapPage() {
   const city = defaultCity(reference.data);
   const [categoryId, setCategoryId] = useState("");
   const [status, setStatus] = useState<ReportStatus | "">("");
+  const [selectedId, setSelectedId] = useState<string>();
+  const panelHeading = useRef<HTMLHeadingElement>(null);
   const reports = usePublicReports({ cityId: city?.id, categoryId: categoryId || undefined, status: status || undefined });
   const categories = byId(reference.data?.categories ?? []);
   const reportsById = byId(reports.data ?? []);
+  const selected = selectedId ? reportsById.get(selectedId) : undefined;
+
+  useEffect(() => {
+    if (selectedId) panelHeading.current?.focus();
+  }, [selectedId]);
 
   if (reference.isPending) return <LoadingState />;
   if (reference.isError) return <div className="container-page py-10"><ErrorState error={reference.error} onRetry={() => void reference.refetch()} /></div>;
   if (!city) return null;
 
   return (
-    <div className="container-page space-y-4 pb-10">
-      <PageHeader title={t("publicMap.title")} description={t("publicMap.subtitle", { city: format.label(city.labels) })} />
+    <div className="container-page space-y-5 pb-10">
+      <PageHeader eyebrow={format.label(city.labels)} title={t("publicMap.title")} description={t("publicMap.subtitle", { city: format.label(city.labels) })} />
 
-      <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 shadow-card sm:grid-cols-2">
-        <label className="space-y-1">
-          <span className="text-sm font-medium">{t("filters.category")}</span>
+      <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 shadow-card sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
+        <label className="space-y-1.5">
+          <span className="text-sm font-semibold">{t("filters.category")}</span>
           <Select value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
             <option value="">{t("filters.all")}</option>
             {reference.data.categories.map((category) => (
@@ -47,8 +55,8 @@ export default function PublicMapPage() {
             ))}
           </Select>
         </label>
-        <label className="space-y-1">
-          <span className="text-sm font-medium">{t("filters.status")}</span>
+        <label className="space-y-1.5">
+          <span className="text-sm font-semibold">{t("filters.status")}</span>
           <Select value={status} onChange={(event) => setStatus(event.target.value as ReportStatus | "")}>
             <option value="">{t("filters.all")}</option>
             {publicStatuses.map((value) => (
@@ -58,43 +66,78 @@ export default function PublicMapPage() {
             ))}
           </Select>
         </label>
+        <p aria-live="polite" className="flex min-h-12 items-center rounded-xl bg-surface-muted px-4 font-semibold sm:col-span-2 lg:col-span-1">
+          {reports.isSuccess ? t("publicMap.count", { count: reports.data.length }) : t("common.loading")}
+        </p>
       </div>
 
-      <div aria-live="polite" className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-medium">{reports.isSuccess ? t("publicMap.count", { count: reports.data.length }) : null}</p>
-        <ul className="flex flex-wrap gap-2" aria-label={t("publicMap.legend")}>
-          {publicStatuses.map((value) => (
-            <li key={value}>
-              <StatusBadge status={value} />
-            </li>
-          ))}
-        </ul>
-      </div>
+      <ul className="flex flex-wrap gap-2" aria-label={t("publicMap.legend")}>
+        {publicStatuses.map((value) => (
+          <li key={value}>
+            <StatusBadge status={value} />
+          </li>
+        ))}
+      </ul>
 
       {reports.isError && <ErrorState error={reports.error} onRetry={() => void reports.refetch()} />}
       {reports.isSuccess && reports.data.length === 0 && <Alert tone="info">{t("publicMap.empty")}</Alert>}
 
-      <Suspense fallback={<LoadingState label={t("map.loading")} />}>
-        <ReportsMap
-          className="h-[60vh] min-h-80"
-          view={cityView(city)}
-          label={t("publicMap.mapLabel")}
-          points={reports.data ?? []}
-          renderPopup={(point) => {
-            const report = reportsById.get(point.id);
-            return report ? (
-              <ReportPopup
-                reference={report.reference}
-                status={report.status}
-                createdAt={report.created_at}
-                categoryLabels={categories.get(report.category_id)?.labels}
-                thumbnailPath={report.thumbnail_path}
-              />
-            ) : null;
-          }}
-        />
-      </Suspense>
-      <p className="text-sm text-text-muted">{t("publicMap.privacy")}</p>
+      <div className="relative">
+        <Suspense fallback={<LoadingState label={t("map.loading")} />}>
+          <ReportsMap
+            className="h-[65vh] min-h-96 md:h-[72vh]"
+            view={cityView(city)}
+            label={t("publicMap.mapLabel")}
+            points={reports.data ?? []}
+            selectedId={selected?.id}
+            onSelect={(point) => setSelectedId(point.id)}
+          />
+        </Suspense>
+
+        {selected && (
+          <aside
+            key={selected.id}
+            aria-labelledby="map-panel-title"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setSelectedId(undefined);
+            }}
+            className="absolute inset-x-3 bottom-8 z-[1000] max-h-[70%] overflow-y-auto rounded-2xl border border-border bg-surface p-4 shadow-pop animate-slide-up md:inset-x-auto md:end-3 md:top-3 md:bottom-9 md:max-h-none md:w-80 md:animate-slide-in-end"
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 id="map-panel-title" ref={panelHeading} tabIndex={-1} className="eyebrow focus:outline-none">
+                {t("publicMap.panelLabel")}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setSelectedId(undefined)}
+                className="-me-2 inline-flex size-11 items-center justify-center rounded-xl text-text-muted transition-colors hover:bg-surface-muted hover:text-text"
+              >
+                <X aria-hidden className="size-5" />
+                <span className="sr-only">{t("common.close")}</span>
+              </button>
+            </div>
+            <ReportPopup
+              className="w-full"
+              reference={selected.reference}
+              status={selected.status}
+              createdAt={selected.created_at}
+              categoryLabels={categories.get(selected.category_id)?.labels}
+              thumbnailPath={selected.thumbnail_path}
+            />
+          </aside>
+        )}
+      </div>
+
+      <div className="grid gap-3 text-text-muted sm:grid-cols-2">
+        <p className="flex items-start gap-2">
+          <MousePointerClick aria-hidden className="mt-1 size-4 shrink-0 text-primary" />
+          {t("publicMap.selectHint")}
+        </p>
+        <p className="flex items-start gap-2">
+          <ShieldCheck aria-hidden className="mt-1 size-4 shrink-0 text-primary" />
+          {t("publicMap.privacy")}
+        </p>
+      </div>
     </div>
   );
 }

@@ -58,9 +58,9 @@ export function StatusActions({ report }: { report: ReportDetail }) {
           aria-describedby={describedBy("transition-note", { hint: true })}
         />
       </Field>
-      <label className="flex min-h-11 items-center gap-3">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-1 transition-colors hover:bg-surface-muted">
         <input type="checkbox" checked={internal} onChange={(event) => setInternal(event.target.checked)} className="size-5 accent-primary" />
-        <span className="text-sm">{t("admin.detail.internal")}</span>
+        <span>{t("admin.detail.internal")}</span>
       </label>
       <div className="flex flex-wrap gap-2">
         {forward.map((status) => (
@@ -78,7 +78,7 @@ export function StatusActions({ report }: { report: ReportDetail }) {
 
       <Dialog open={rejecting} onClose={() => setRejecting(false)} title={t("admin.detail.rejectTitle")}>
         <form onSubmit={rejectForm.handleSubmit(({ reason }) => move("rejected", reason))} noValidate className="space-y-4">
-          <p className="text-sm text-text-muted">{t("admin.detail.rejectBody")}</p>
+          <p className="text-text-muted">{t("admin.detail.rejectBody")}</p>
           <Field id="reject-reason" label={t("admin.detail.rejectReason")} hint={t("admin.detail.rejectReasonHint")} error={reasonError ? t(reasonError) : undefined}>
             <Textarea
               id="reject-reason"
@@ -151,9 +151,9 @@ export function AssignmentForm({ report, reference }: { report: ReportDetail; re
           ))}
         </Select>
       </Field>
-      <label className="flex min-h-11 items-center gap-3">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-1 transition-colors hover:bg-surface-muted">
         <input type="checkbox" checked={isPublic} onChange={(event) => setIsPublic(event.target.checked)} className="size-5 accent-primary" />
-        <span className="text-sm">{t("admin.detail.showOnPublicMap")}</span>
+        <span>{t("admin.detail.showOnPublicMap")}</span>
       </label>
       <Button type="submit" variant="secondary" disabled={update.isPending}>
         {t("admin.detail.saveAssignment")}

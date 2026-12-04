@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /Balagh/admin
+Disallow: /Balagh/my-reports
+Disallow: /Balagh/auth/
+
+Sitemap: https://nv8v.github.io/Balagh/sitemap.xml

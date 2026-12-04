@@ -38,16 +38,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               key={toast.id}
               role={toast.tone === "danger" ? "alert" : "status"}
               className={cn(
-                "pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border p-3 shadow-pop",
-                toast.tone === "success" ? "border-success bg-success-bg text-success" : "border-danger bg-danger-bg text-danger",
+                "pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl border bg-surface py-2 ps-3 pe-2 text-text shadow-pop animate-slide-up",
+                toast.tone === "success" ? "border-success/40" : "border-danger/40",
               )}
             >
-              <Icon aria-hidden className="size-5 shrink-0" />
-              <p className="flex-1 text-sm font-medium">{toast.message}</p>
+              <span
+                className={cn(
+                  "flex size-9 shrink-0 items-center justify-center rounded-full animate-pop-in",
+                  toast.tone === "success" ? "bg-success-bg text-success" : "bg-danger-bg text-danger",
+                )}
+              >
+                <Icon aria-hidden className="size-5" />
+              </span>
+              <p className="flex-1 font-medium">{toast.message}</p>
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface/40"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-text-muted transition-colors hover:bg-surface-muted hover:text-text"
               >
                 <X aria-hidden className="size-4" />
                 <span className="sr-only">{t("common.close")}</span>

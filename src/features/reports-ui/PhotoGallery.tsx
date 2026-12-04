@@ -39,10 +39,15 @@ export function PhotoGallery({ photos, reference }: { photos: readonly Photo[]; 
               <button
                 type="button"
                 onClick={() => setOpen(index)}
-                className="block aspect-square w-full overflow-hidden rounded-xl border border-border bg-surface-muted"
+                className="group block aspect-square w-full overflow-hidden rounded-xl border border-border bg-surface-muted transition-colors hover:border-border-strong"
               >
                 {url ? (
-                  <img src={url} alt={t("photos.alt", { index: index + 1, reference })} className="size-full object-cover" loading="lazy" />
+                  <img
+                    src={url}
+                    alt={t("photos.alt", { index: index + 1, reference })}
+                    className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    loading="lazy"
+                  />
                 ) : (
                   <span className="sr-only">{t("photos.alt", { index: index + 1, reference })}</span>
                 )}

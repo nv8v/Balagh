@@ -33,20 +33,20 @@ export function Dialog({ open, onClose, title, children, className }: DialogProp
         if (event.target === ref.current) onClose();
       }}
       className={cn(
-        "m-auto w-[min(36rem,calc(100%-2rem))] rounded-2xl border border-border bg-surface p-0 text-text shadow-pop backdrop:bg-text/50",
+        "m-auto w-[min(36rem,calc(100%-2rem))] rounded-3xl border border-border bg-surface p-0 text-text shadow-pop backdrop:bg-text/40",
         className,
       )}
     >
       {open && (
-        <div className="space-y-4 p-5">
-          <div className="flex items-start justify-between gap-4">
-            <h2 id={titleId} className="text-lg font-semibold">
+        <div className="space-y-5 p-6">
+          <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
+            <h2 id={titleId} className="text-xl font-semibold">
               {title}
             </h2>
             <button
               type="button"
               onClick={onClose}
-              className="-me-2 -mt-2 inline-flex size-11 items-center justify-center rounded-xl hover:bg-surface-muted"
+              className="-me-2 -mt-2 inline-flex size-11 items-center justify-center rounded-xl text-text-muted transition-colors hover:bg-surface-muted hover:text-text"
             >
               <X aria-hidden className="size-5" />
               <span className="sr-only">{t("common.close")}</span>

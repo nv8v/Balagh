@@ -48,7 +48,7 @@ export function StatusTimeline({ history, audience }: { history: readonly Histor
                 {author} · <time dateTime={entry.created_at}>{format.dateTime(entry.created_at)}</time>
               </p>
               {entry.note && (
-                <p className="rounded-xl bg-surface-muted p-3 text-sm" dir="auto">
+                <p className="rounded-xl border border-border bg-surface-muted p-3" dir="auto">
                   {entry.note}
                 </p>
               )}

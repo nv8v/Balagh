@@ -66,10 +66,10 @@ export default function AdminReportsPage() {
           event.preventDefault();
           applyFilters(event.currentTarget);
         }}
-        className="space-y-4 rounded-2xl border border-border bg-surface p-4 shadow-card"
+        className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-card"
       >
-        <h2 className="flex items-center gap-2 font-semibold">
-          <SlidersHorizontal aria-hidden className="size-4" />
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <SlidersHorizontal aria-hidden className="size-5 text-primary" />
           {t("filters.title")}
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -149,13 +149,13 @@ export default function AdminReportsPage() {
       {reports.isSuccess && reports.data.items.length === 0 && <EmptyState title={t("admin.reports.emptyTitle")} body={t("admin.reports.emptyBody")} />}
 
       {reports.isSuccess && reports.data.items.length > 0 && (
-        <div className="overflow-x-auto rounded-2xl border border-border bg-surface shadow-card">
-          <table className="w-full min-w-[44rem] text-sm">
+        <div className="max-h-[70vh] overflow-auto rounded-2xl border border-border bg-surface shadow-card animate-fade-rise">
+          <table className="w-full min-w-[48rem]">
             <caption className="sr-only">{t("admin.reports.title")}</caption>
-            <thead className="bg-surface-muted text-text-muted">
+            <thead className="sticky top-0 z-10 bg-surface-muted text-sm text-text-muted">
               <tr>
                 {["reference", "category", "arrondissement", "department", "status", "date"].map((column) => (
-                  <th key={column} scope="col" className="px-4 py-3 text-start font-semibold">
+                  <th key={column} scope="col" className="border-b border-border px-4 py-3.5 text-start font-semibold whitespace-nowrap">
                     {t(`admin.reports.col_${column}`)}
                   </th>
                 ))}
@@ -163,21 +163,21 @@ export default function AdminReportsPage() {
             </thead>
             <tbody className="divide-y divide-border">
               {reports.data.items.map((report) => (
-                <tr key={report.id} className="hover:bg-surface-muted/60">
-                  <td className="px-4 py-3">
-                    <Link to={`/admin/reports/${report.id}`} dir="ltr" className="font-mono font-semibold text-link underline-offset-4 hover:underline">
+                <tr key={report.id} className="transition-colors hover:bg-accent/40">
+                  <td className="px-4 py-3.5">
+                    <Link to={`/admin/reports/${report.id}`} dir="ltr" className="link-underline font-mono font-semibold text-link">
                       {report.reference}
                     </Link>
                   </td>
-                  <td className="px-4 py-3">{format.label(categories.get(report.category_id)?.labels)}</td>
-                  <td className="px-4 py-3 text-text-muted">{format.label(arrondissements.get(report.arrondissement_id)?.labels)}</td>
-                  <td className="px-4 py-3 text-text-muted">
+                  <td className="px-4 py-3.5 font-medium">{format.label(categories.get(report.category_id)?.labels)}</td>
+                  <td className="px-4 py-3.5 text-text-muted">{format.label(arrondissements.get(report.arrondissement_id)?.labels)}</td>
+                  <td className="px-4 py-3.5 text-text-muted">
                     {report.department_id ? format.label(departments.get(report.department_id)?.labels) : t("reportDetail.unassigned")}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3.5">
                     <StatusBadge status={report.status} />
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-text-muted">{format.date(report.created_at)}</td>
+                  <td className="px-4 py-3.5 whitespace-nowrap text-text-muted">{format.date(report.created_at)}</td>
                 </tr>
               ))}
             </tbody>

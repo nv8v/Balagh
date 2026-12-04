@@ -23,11 +23,14 @@ interface Props<T extends MapPoint> {
   view: MapView;
   points: readonly T[];
   renderPopup?: (point: T) => ReactNode;
+  /** Called when a pin is activated (click, tap or Enter). Use instead of renderPopup to show details in a side panel. */
+  onSelect?: (point: T) => void;
+  selectedId?: string;
   label: string;
   className?: string;
 }
 
-export default function ReportsMap<T extends MapPoint>({ view, points, renderPopup, label, className }: Props<T>) {
+export default function ReportsMap<T extends MapPoint>({ view, points, renderPopup, onSelect, selectedId, label, className }: Props<T>) {
   const { i18n } = useTranslation();
   const dir = getLanguage(i18n.language).dir;
 
@@ -43,7 +46,7 @@ export default function ReportsMap<T extends MapPoint>({ view, points, renderPop
         zoomControl={false}
         attributionControl={false}
         keyboard
-        className="h-full w-full rounded-2xl"
+        className="h-full w-full rounded-2xl border border-border shadow-card"
         aria-label={label}
       >
         <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
@@ -51,7 +54,13 @@ export default function ReportsMap<T extends MapPoint>({ view, points, renderPop
         <AttributionControl position={controlCorner(dir, "bottom")} prefix={false} />
         <MarkerClusterGroup chunkedLoading iconCreateFunction={clusterIcon} showCoverageOnHover={false}>
           {points.map((point) => (
-            <Marker key={point.id} position={[point.lat, point.lng]} icon={statusIcon(point.status)} keyboard>
+            <Marker
+              key={point.id}
+              position={[point.lat, point.lng]}
+              icon={statusIcon(point.status, point.id === selectedId)}
+              keyboard
+              eventHandlers={onSelect ? { click: () => onSelect(point) } : undefined}
+            >
               {renderPopup && (
                 <Popup>
                   <div dir={dir}>{renderPopup(point)}</div>
