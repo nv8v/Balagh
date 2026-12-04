@@ -3,15 +3,21 @@ import ICU from "i18next-icu";
 import { initReactI18next } from "react-i18next";
 import ar from "./locales/ar.json";
 import ary from "./locales/ary.json";
+import de from "./locales/de.json";
 import en from "./locales/en.json";
+import es from "./locales/es.json";
 import fr from "./locales/fr.json";
-import { LANGUAGE_STORAGE_KEY, defaultLanguage, detectInitialLanguage, getLanguage } from "./languages";
+import zgh from "./locales/zgh.json";
+import { LANGUAGE_STORAGE_KEY, defaultLanguage, detectInitialLanguage, getLanguage, languages } from "./languages";
 
 export const resources = {
   fr: { translation: fr },
   ar: { translation: ar },
   ary: { translation: ary },
+  zgh: { translation: zgh },
   en: { translation: en },
+  es: { translation: es },
+  de: { translation: de },
 } as const;
 
 function readSavedLanguage(): string | null {
@@ -37,7 +43,7 @@ void i18next
     resources,
     lng: initial,
     fallbackLng: defaultLanguage,
-    supportedLngs: ["fr", "ar", "ary", "en"],
+    supportedLngs: languages.map((language) => language.code),
     interpolation: { escapeValue: false },
     returnNull: false,
   });

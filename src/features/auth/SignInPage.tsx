@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { LogoMark } from "@/app/layout/Logo";
 import { supabase } from "@/data/supabase";
-import { MapPreview } from "@/features/landing/MapPreview";
+import { CityMap } from "@/features/landing/CityMap";
 import { isLocaleCode } from "@/i18n/languages";
 import { cn } from "@/shared/lib/cn";
 import { Alert } from "@/shared/ui/Alert";
@@ -187,28 +187,37 @@ export default function SignInPage() {
   ];
 
   return (
-    <div className="container-page grid max-w-6xl items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1fr_28rem] lg:gap-16">
-      <section aria-labelledby="auth-panel-title" className="hidden space-y-8 animate-fade-rise lg:block">
-        <MapPreview compact className="aspect-[16/10]" />
-        <div className="space-y-3">
-          <h2 id="auth-panel-title" className="text-3xl font-bold">
+    <div className="intro-gated band relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden">
+      <CityMap className="absolute inset-0 -z-10 opacity-80" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-band/60 lg:bg-transparent lg:bg-linear-to-r lg:from-band/30 lg:via-band/50 lg:to-band/90 rtl:lg:bg-linear-to-l" />
+      <div className="container-page grid w-full max-w-6xl items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1fr_28rem] lg:gap-16">
+      <section aria-labelledby="auth-panel-title" className="hidden max-w-lg space-y-8 lg:block">
+        <div className="space-y-4">
+          <p className="label-style text-xs text-band-accent animate-rise-in" style={{ animationDelay: "500ms" }}>
+            {t("common.appName")}
+          </p>
+          <h2 id="auth-panel-title" className="text-4xl font-bold text-on-band animate-rise-in xl:text-5xl" style={{ animationDelay: "600ms" }}>
             {t("auth.panelTitle")}
           </h2>
-          <p className="text-lg text-text-muted">{t("auth.panelBody")}</p>
+          <p className="text-lg text-on-band-muted animate-rise-in" style={{ animationDelay: "700ms" }}>
+            {t("auth.panelBody")}
+          </p>
         </div>
-        <ul className="space-y-3">
-          {panelPoints.map((point) => (
-            <li key={point.text} className="flex items-center gap-3 font-medium">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-accent text-on-accent">
-                <point.icon aria-hidden className="size-5" />
-              </span>
+        <ul className="divide-y divide-on-band/15 border-y border-on-band/15">
+          {panelPoints.map((point, index) => (
+            <li
+              key={point.text}
+              className="flex items-center gap-3 py-3 font-medium text-on-band animate-rise-in"
+              style={{ animationDelay: `${800 + index * 90}ms` }}
+            >
+              <point.icon aria-hidden className="size-5 text-band-accent" />
               {point.text}
             </li>
           ))}
         </ul>
       </section>
 
-      <Card className="mx-auto w-full max-w-md space-y-6 p-6 shadow-pop animate-fade-rise sm:p-8">
+      <Card className="mx-auto w-full max-w-md space-y-6 p-6 shadow-pop animate-rise-in sm:p-8" style={{ animationDelay: "300ms" }}>
         <div className="space-y-3 text-center">
           <LogoMark className="mx-auto size-12" />
           <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
@@ -275,7 +284,7 @@ export default function SignInPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form key={mode} onSubmit={handleSubmit} className="space-y-4 animate-fade-rise">
           {mode === "signUp" && (
             <Field
               id="displayName"
@@ -339,6 +348,7 @@ export default function SignInPage() {
           </Button>
         </form>
       </Card>
+      </div>
     </div>
   );
 }

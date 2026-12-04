@@ -10,7 +10,7 @@ type Tree = { [key: string]: string | Tree };
 
 const root = process.cwd();
 const localesDir = join(root, "src/i18n/locales");
-export const localeCodes = ["fr", "ar", "ary", "en"] as const;
+export const localeCodes = ["fr", "ar", "ary", "zgh", "en", "es", "de"] as const;
 const reference = "fr";
 
 export function flatten(tree: Tree, prefix = ""): Record<string, string> {

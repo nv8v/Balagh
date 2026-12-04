@@ -40,11 +40,11 @@ export function formatNumber(value: number, locale: string): string {
   return new Intl.NumberFormat(intl(locale), { numberingSystem: "latn" }).format(value);
 }
 
-/** Picks a database label in the active language, falling back to French. */
+/** Picks a database label in the active language, then the language's fallback, then French. */
 export function pickLabel(labels: Labels | null | undefined, locale: string): string {
   if (!labels) return "";
   const code: LocaleCode = isLocaleCode(locale) ? locale : "fr";
-  return labels[code] || labels.fr;
+  return labels[code] || labels[getLanguage(code).labelFallback] || labels.fr;
 }
 
 /** Locale-aware helpers bound to the current i18next language. */

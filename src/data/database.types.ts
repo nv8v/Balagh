@@ -7,8 +7,10 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type ReportStatus = "submitted" | "under_review" | "accepted" | "in_progress" | "resolved" | "rejected";
 export type AppRole = "citizen" | "agent" | "admin";
-export type LocaleCode = "fr" | "ar" | "ary" | "en";
-export type Labels = Record<LocaleCode, string>;
+export type LocaleCode = "fr" | "ar" | "ary" | "en" | "zgh" | "es" | "de";
+/** Languages every reference-data label must provide (see labels_complete in the foundation migration). */
+export type LabelLocaleCode = "fr" | "ar" | "ary" | "en";
+export type Labels = Record<LabelLocaleCode, string> & Partial<Record<LocaleCode, string>>;
 
 type Timestamps = { created_at: string; updated_at: string };
 

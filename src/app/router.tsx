@@ -21,6 +21,18 @@ export const router = createBrowserRouter(
           lazy: page(() => import("@/features/landing/LandingPage")),
         },
         {
+          path: "privacy",
+          lazy: page(() => import("@/features/legal/PrivacyPage")),
+        },
+        {
+          path: "terms",
+          lazy: page(() => import("@/features/legal/TermsPage")),
+        },
+        {
+          path: "contact",
+          lazy: page(() => import("@/features/legal/ContactPage")),
+        },
+        {
           element: <RequireBackend />,
           children: [
             {

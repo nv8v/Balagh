@@ -1,5 +1,5 @@
 import { ImagePlus, LoaderCircle, X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { processPhoto, validatePhotoFile, type ProcessedPhoto } from "@/domain/images";
 import { acceptedPhotoTypes, limits } from "@/domain/limits";
@@ -10,6 +10,7 @@ export interface PickedPhoto {
   previewUrl: string;
 }
 
+/** The owner of `photos` must revoke the preview URLs when it unmounts; the picker may unmount between form steps. */
 interface Props {
   photos: PickedPhoto[];
   onChange: (photos: PickedPhoto[]) => void;
@@ -21,12 +22,6 @@ export function PhotoPicker({ photos, onChange }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
-  const latest = useRef(photos);
-
-  useEffect(() => {
-    latest.current = photos;
-  }, [photos]);
-  useEffect(() => () => latest.current.forEach((item) => URL.revokeObjectURL(item.previewUrl)), []);
 
   async function addFiles(files: FileList | null) {
     if (!files) return;

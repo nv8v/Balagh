@@ -1,4 +1,4 @@
-import { FilePlus2, LogIn, LogOut, MapPin, ShieldCheck } from "lucide-react";
+import { Bug, LogIn, LogOut, MapPin, Plus, ShieldCheck } from "lucide-react";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
@@ -6,6 +6,9 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { languages } from "@/i18n/languages";
 import { cn } from "@/shared/lib/cn";
 import { buttonClasses } from "@/shared/ui/Button";
+import { GithubMark } from "@/shared/ui/GithubMark";
+import { site } from "../site";
+import { IntroSplash } from "./IntroSplash";
 import { LogoMark } from "./Logo";
 import { adminNav, citizenHeaderNav, citizenNav, isAdminPath, type NavItem } from "./navigation";
 import { SettingsMenu } from "./SettingsMenu";
@@ -58,7 +61,7 @@ function AdminSidebar({ items }: { items: NavItem[] }) {
 function FooterLanguages() {
   const { t, i18n } = useTranslation();
   return (
-    <div role="group" aria-label={t("settings.language")} className="flex flex-wrap gap-2">
+    <div role="group" aria-label={t("settings.language")} className="flex flex-wrap gap-x-1 gap-y-1">
       {languages.map((language) => {
         const current = language.code === i18n.language;
         return (
@@ -70,8 +73,8 @@ function FooterLanguages() {
             aria-pressed={current}
             onClick={() => void i18n.changeLanguage(language.code)}
             className={cn(
-              "min-h-11 rounded-full border px-4 text-sm font-medium transition-colors",
-              current ? "border-primary bg-accent text-on-accent" : "border-border text-text-muted hover:border-border-strong hover:text-text",
+              "min-h-11 rounded-lg px-3 text-sm font-medium transition-colors",
+              current ? "bg-on-band text-band" : "text-on-band-muted hover:bg-on-band/10 hover:text-on-band",
             )}
           >
             {language.nativeName}
@@ -81,6 +84,8 @@ function FooterLanguages() {
     </div>
   );
 }
+
+const footerLink = "link-underline inline-flex min-h-11 items-center gap-2 font-medium text-on-band";
 
 function SiteFooter() {
   const { t } = useTranslation();
@@ -97,31 +102,38 @@ function SiteFooter() {
       title: t("footer.help"),
       links: [
         { to: "/#faq", label: t("footer.faq") },
-        { to: "/#privacy", label: t("footer.privacyLink") },
+        { to: "/contact", label: t("footer.contact") },
+      ],
+    },
+    {
+      title: t("footer.legal"),
+      links: [
+        { to: "/privacy", label: t("footer.privacyLink") },
+        { to: "/terms", label: t("footer.terms") },
       ],
     },
   ];
   return (
-    <footer className="border-t border-border bg-surface pb-24 md:pb-0">
-      <div className="container-page grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
-        <div className="max-w-sm space-y-4">
+    <footer className="band pb-24 md:pb-0">
+      <div className="container-page grid gap-10 py-16 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]">
+        <div className="max-w-sm space-y-5">
           <Link to="/" className="inline-flex items-center gap-2.5 rounded-lg">
-            <LogoMark />
-            <span className="text-lg font-bold">{t("common.appName")}</span>
+            <LogoMark tone="band" />
+            <span className="text-xl font-bold">{t("common.appName")}</span>
           </Link>
-          <p className="text-text-muted">{t("footer.about")}</p>
-          <p className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1 text-sm font-medium text-on-accent">
-            <MapPin aria-hidden className="size-4" />
+          <p className="text-on-band-muted">{t("footer.about")}</p>
+          <p className="flex items-center gap-2 text-sm text-on-band-muted">
+            <MapPin aria-hidden className="size-4 text-band-accent" />
             {t("footer.coverage")}
           </p>
         </div>
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title} className="space-y-3">
-            <h2 className="text-sm font-semibold tracking-wide text-text-muted uppercase rtl:tracking-normal">{column.title}</h2>
-            <ul className="space-y-1">
+            <h2 className="label-style text-xs font-medium text-on-band-muted">{column.title}</h2>
+            <ul className="space-y-0.5">
               {column.links.map((link) => (
                 <li key={link.to}>
-                  <Link to={link.to} className="link-underline inline-flex min-h-11 items-center font-medium">
+                  <Link to={link.to} className={footerLink}>
                     {link.label}
                   </Link>
                 </li>
@@ -129,11 +141,31 @@ function SiteFooter() {
             </ul>
           </nav>
         ))}
+        <div className="space-y-3">
+          <h2 className="label-style text-xs font-medium text-on-band-muted">{t("footer.social")}</h2>
+          <ul className="space-y-0.5">
+            <li>
+              <a href={site.repoUrl} target="_blank" rel="noreferrer" className={footerLink}>
+                <GithubMark className="size-4" />
+                {t("footer.source")}
+              </a>
+            </li>
+            <li>
+              <a href={site.issuesUrl} target="_blank" rel="noreferrer" className={footerLink}>
+                <Bug aria-hidden className="size-4" />
+                {t("footer.issues")}
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
-      <div className="border-t border-border">
-        <div className="container-page flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="border-t border-on-band/15">
+        <div className="container-page flex flex-col gap-4 py-6 lg:flex-row lg:items-center lg:justify-between">
           <FooterLanguages />
-          <p className="text-sm text-text-muted">{t("footer.privacy")}</p>
+          <div className="space-y-1 text-sm text-on-band-muted lg:text-end">
+            <p>{t("footer.privacy")}</p>
+            <p>{t("footer.rights", { year: new Date().getFullYear() })}</p>
+          </div>
         </div>
       </div>
     </footer>
@@ -195,6 +227,7 @@ export function RootLayout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      {!admin && <IntroSplash />}
       <a
         href="#main"
         className="sr-only z-50 rounded-lg bg-primary px-4 py-2 font-semibold text-on-primary focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
@@ -268,16 +301,16 @@ export function RootLayout() {
             ) : (
               <Link to="/auth/sign-in" className={buttonClasses({ variant: "ghost", size: "sm" })}>
                 <LogIn aria-hidden className="size-4 rtl:-scale-x-100" />
-                <span>{t("auth.signIn")}</span>
+                <span className="hidden sm:inline">{t("auth.signIn")}</span>
+                <span className="sr-only sm:hidden">{t("auth.signIn")}</span>
               </Link>
             )}
             {!admin && (
-              <span className="hidden md:contents">
-                <Link to="/report" className={buttonClasses({ size: "sm" })}>
-                  <FilePlus2 aria-hidden className="size-4" />
-                  {t("nav.report")}
-                </Link>
-              </span>
+              <Link to="/report" className={buttonClasses({ size: "sm" })}>
+                <Plus aria-hidden className="size-4" />
+                <span className="md:hidden">{t("nav.reportShort")}</span>
+                <span className="hidden md:inline">{t("nav.report")}</span>
+              </Link>
             )}
           </div>
         </div>
