@@ -20,6 +20,8 @@
     <meta property="og:locale" content="fr_MA" />
     <meta property="og:locale:alternate" content="ar_MA" />
     <meta property="og:locale:alternate" content="en_GB" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="de_DE" />
     <meta name="twitter:card" content="summary" />
 
     <script type="application/ld+json">
@@ -47,7 +49,7 @@
           var palette = localStorage.getItem("balagh.palette");
           root.setAttribute("data-palette", palette && /^[a-z-]+$/.test(palette) ? palette : "atlantic");
           var lang = localStorage.getItem("balagh.lang");
-          if (lang === "fr" || lang === "ar" || lang === "ary" || lang === "en") {
+          if (/^(fr|ar|ary|zgh|en|es|de)$/.test(lang)) {
             root.lang = lang === "ary" ? "ar-MA" : lang;
             root.dir = lang === "ar" || lang === "ary" ? "rtl" : "ltr";
           }

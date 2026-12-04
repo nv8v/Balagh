@@ -38,6 +38,11 @@ describe("migrations and seed", () => {
     expect(counts.rows[0]).toEqual({ cities: 1, prefectures: 8, arrondissements: 16, reports: 0, profiles: 0 });
   });
 
+  it("offer the seven interface languages in the locale_code enum", async () => {
+    const { rows } = await db.query<{ code: string }>("select unnest(enum_range(null::public.locale_code))::text as code");
+    expect(rows.map((row) => row.code)).toEqual(["fr", "ar", "ary", "en", "zgh", "es", "de"]);
+  });
+
   it("mark every unverified neighbourhood as such", async () => {
     const { rows } = await db.query<{ verified: boolean }>("select distinct verified from public.neighborhoods");
     expect(rows).toEqual([{ verified: false }]);

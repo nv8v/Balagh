@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, LoaderCircle, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, LoaderCircle, MapPin, Send } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch, type FieldErrors } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { defaultCity, useReferenceData } from "@/data/reference";
@@ -22,7 +22,9 @@ import { useToast } from "@/shared/ui/Toast";
 import { LocationSection } from "./LocationSection";
 import { PhotoPicker, type PickedPhoto } from "./PhotoPicker";
 
-const anchors: Record<keyof ReportFormValues, string> = {
+type FieldName = keyof ReportFormValues;
+
+const anchors: Record<FieldName, string> = {
   categoryId: "field-category",
   description: "field-description",
   arrondissementId: "field-arrondissement",
@@ -32,23 +34,68 @@ const anchors: Record<keyof ReportFormValues, string> = {
   photoCount: "field-photos",
 };
 
-/** Numbered section title; the number becomes a check once the section's required fields are filled. */
-function SectionLegend({ step, done, children }: { step: number; done: boolean; children: ReactNode }) {
+/** Fields validated before leaving each step; the last step is the review. */
+const stepFields: FieldName[][] = [
+  ["categoryId", "description", "photoCount"],
+  ["arrondissementId", "neighborhoodId", "address", "location"],
+  [],
+];
+
+const stepOfField = (field: FieldName) => stepFields.findIndex((fields) => fields.includes(field));
+
+function firstError(errors: FieldErrors<ReportFormValues>) {
+  return (Object.keys(anchors) as FieldName[]).find((key) => errors[key]);
+}
+
+function Stepper({ step, done, labels }: { step: number; done: boolean[]; labels: string[] }) {
   const { t } = useTranslation();
   return (
-    <legend className="mb-6 flex items-center gap-3 text-xl font-semibold">
-      <span
-        aria-hidden={!done}
-        className={cn(
-          "flex size-9 shrink-0 items-center justify-center rounded-full text-base font-bold transition-colors duration-300",
-          done ? "bg-success text-success-bg" : "bg-accent text-on-accent",
-        )}
-      >
-        {done ? <Check aria-hidden className="size-5 animate-pop-in" /> : step}
-        {done && <span className="sr-only">{t("submit.sectionDone")}</span>}
-      </span>
-      {children}
-    </legend>
+    <ol aria-label={t("submit.steps")} className="grid grid-cols-3 gap-2">
+      {labels.map((label, index) => {
+        const current = index === step;
+        const complete = done[index] && index < step;
+        return (
+          <li key={label} aria-current={current ? "step" : undefined} className="space-y-2">
+            <span
+              aria-hidden
+              className={cn(
+                "block h-1 rounded-full transition-colors duration-500",
+                complete ? "bg-success" : current ? "bg-primary" : "bg-border",
+              )}
+            />
+            <span className={cn("flex items-center gap-2 text-sm", current ? "font-semibold text-text" : "text-text-muted")}>
+              <span
+                aria-hidden
+                className={cn(
+                  "flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold transition-colors duration-300",
+                  complete ? "bg-success text-success-bg" : current ? "bg-primary text-on-primary" : "border border-border-strong",
+                )}
+              >
+                {complete ? <Check className="size-3.5 animate-pop-in" /> : index + 1}
+              </span>
+              <span className="hidden sm:inline">{label}</span>
+              {complete && <span className="sr-only">{t("submit.sectionDone")}</span>}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function ReviewRow({ label, onEdit, children }: { label: string; onEdit: () => void; children: ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <div className="grid gap-2 py-5 sm:grid-cols-[10rem_1fr_auto] sm:items-start sm:gap-6">
+      <dt className="label-style text-xs text-text-muted">{label}</dt>
+      <dd className="min-w-0">{children}</dd>
+      <dd>
+        <Button type="button" variant="ghost" size="sm" onClick={onEdit}>
+          {t("submit.edit")}
+          <span className="sr-only">{`: ${label}`}</span>
+        </Button>
+      </dd>
+    </div>
   );
 }
 
@@ -60,8 +107,11 @@ export default function SubmitReportPage() {
   const reference = useReferenceData();
   const createReport = useCreateReport();
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
+  const latestPhotos = useRef(photos);
   const summary = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const [invalidAttempts, setInvalidAttempts] = useState(0);
+  const [position, setPosition] = useState<{ step: number; direction: number; moved: boolean; focus?: FieldName }>({ step: 0, direction: 1, moved: false });
   const city = defaultCity(reference.data);
   const schema = useMemo(() => createReportSchema(city ?? null), [city]);
 
@@ -70,17 +120,31 @@ export default function SubmitReportPage() {
     defaultValues: { categoryId: "", description: "", arrondissementId: "", neighborhoodId: "", address: "", location: null, photoCount: 0 },
   });
   const { errors, isSubmitting, submitCount } = form.formState;
-  const arrondissementId = useWatch({ control: form.control, name: "arrondissementId" });
-  const description = useWatch({ control: form.control, name: "description" }) ?? "";
-  const categoryId = useWatch({ control: form.control, name: "categoryId" });
-  const location = useWatch({ control: form.control, name: "location" });
-  const whatDone = Boolean(categoryId) && description.trim().length >= limits.descriptionMin;
+  const values = useWatch({ control: form.control });
+  const arrondissementId = values.arrondissementId ?? "";
+  const description = values.description ?? "";
+  const location = values.location;
+  const whatDone = Boolean(values.categoryId) && description.trim().length >= limits.descriptionMin;
   const whereDone = Boolean(arrondissementId) && Boolean(location);
+  const { step } = position;
+
+  useEffect(() => {
+    latestPhotos.current = photos;
+  }, [photos]);
+  useEffect(() => () => latestPhotos.current.forEach((item) => URL.revokeObjectURL(item.previewUrl)), []);
 
   // Move focus to the error summary after each rejected submission.
   useEffect(() => {
     if (invalidAttempts > 0) summary.current?.focus();
   }, [invalidAttempts]);
+
+  // After a step change, focus the requested field or the new step's heading.
+  useEffect(() => {
+    if (!position.moved) return;
+    const target = position.focus ? document.getElementById(anchors[position.focus]) : heading.current;
+    target?.focus({ preventScroll: true });
+    heading.current?.closest("form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [position]);
 
   if (reference.isPending) return <LoadingState />;
   if (reference.isError) return <div className="container-page py-10"><ErrorState error={reference.error} onRetry={() => void reference.refetch()} /></div>;
@@ -88,24 +152,39 @@ export default function SubmitReportPage() {
 
   const data = reference.data;
   const neighborhoods = data.neighborhoods.filter((n) => n.arrondissement_id === arrondissementId);
-  const errorText = (key: keyof ReportFormValues) => {
+  const errorText = (key: FieldName) => {
     const message = errors[key]?.message;
     return message ? t(message, { min: limits.descriptionMin, max: limits.photosMax }) : undefined;
   };
-  const errorEntries = (Object.keys(anchors) as Array<keyof ReportFormValues>).filter((key) => errors[key]);
+  const errorEntries = (Object.keys(anchors) as FieldName[]).filter((key) => errors[key]);
+  const stepLabels = [t("submit.sectionWhat"), t("submit.sectionWhere"), t("submit.sectionReview")];
+  const lastStep = stepLabels.length - 1;
+
+  const goTo = (next: number, focusField?: FieldName) => {
+    setPosition((current) => ({ step: next, direction: next >= current.step ? 1 : -1, moved: true, focus: focusField }));
+  };
+
+  const next = async () => {
+    const valid = await form.trigger(stepFields[step]);
+    if (valid) goTo(step + 1);
+    else {
+      const field = stepFields[step]!.find((key) => form.getFieldState(key).error);
+      if (field) document.getElementById(anchors[field])?.focus();
+    }
+  };
 
   const onSubmit = form.handleSubmit(
-    async (values) => {
+    async (submitted) => {
       try {
         const created = await createReport.mutateAsync({
           cityId: city.id,
-          arrondissementId: values.arrondissementId,
-          neighborhoodId: values.neighborhoodId || undefined,
-          categoryId: values.categoryId,
-          description: values.description,
-          address: values.address,
-          lat: values.location!.lat,
-          lng: values.location!.lng,
+          arrondissementId: submitted.arrondissementId,
+          neighborhoodId: submitted.neighborhoodId || undefined,
+          categoryId: submitted.categoryId,
+          description: submitted.description,
+          address: submitted.address,
+          lat: submitted.location!.lat,
+          lng: submitted.location!.lng,
           photos: photos.map((item) => item.photo),
         });
         toast(t("submit.successToast", { reference: created.reference }));
@@ -115,20 +194,47 @@ export default function SubmitReportPage() {
         toast(t(errorMessageKey(error)), "danger");
       }
     },
-    () => setInvalidAttempts((count) => count + 1),
+    (invalid) => {
+      const field = firstError(invalid);
+      if (field && stepOfField(field) !== step) goTo(stepOfField(field));
+      setInvalidAttempts((count) => count + 1);
+    },
   );
+
+  const category = data.categories.find((item) => item.id === values.categoryId);
+  const arrondissement = data.arrondissements.find((item) => item.id === arrondissementId);
+  const neighborhood = data.neighborhoods.find((item) => item.id === values.neighborhoodId);
 
   return (
     <div className="container-page max-w-3xl pb-10">
       <PageHeader title={t("submit.title")} description={t("submit.subtitle")} />
-      <form onSubmit={onSubmit} noValidate className="space-y-6">
+      <form
+        onSubmit={(event) => {
+          if (step < lastStep) {
+            event.preventDefault();
+            void next();
+          } else void onSubmit(event);
+        }}
+        noValidate
+        className="scroll-mt-24 space-y-6"
+      >
+        <Stepper step={step} done={[whatDone, whereDone, false]} labels={stepLabels} />
+
         {submitCount > 0 && errorEntries.length > 0 && (
           <div ref={summary} tabIndex={-1} className="focus:outline-none">
             <Alert tone="danger" title={t("submit.errorSummary")}>
               <ul className="list-disc space-y-1 ps-5">
                 {errorEntries.map((key) => (
                   <li key={key}>
-                    <a href={`#${anchors[key]}`} className="underline underline-offset-2">
+                    <a
+                      href={`#${anchors[key]}`}
+                      className="underline underline-offset-2"
+                      onClick={(event) => {
+                        if (stepOfField(key) === step) return;
+                        event.preventDefault();
+                        goTo(stepOfField(key), key);
+                      }}
+                    >
                       {errorText(key)}
                     </a>
                   </li>
@@ -139,171 +245,243 @@ export default function SubmitReportPage() {
         )}
         {createReport.isError && <Alert tone="danger">{t(errorMessageKey(createReport.error))}</Alert>}
 
-        <div aria-hidden className="flex items-center gap-2">
-          <span className={cn("h-1.5 flex-1 rounded-full transition-colors duration-500", whatDone ? "bg-success" : "bg-primary")} />
-          <span className={cn("h-1.5 flex-1 rounded-full transition-colors duration-500", whereDone ? "bg-success" : whatDone ? "bg-primary" : "bg-border")} />
-        </div>
-
-        <Card className="p-5 animate-fade-rise sm:p-7">
+        <Card
+          key={step}
+          className={cn("overflow-hidden p-5 sm:p-7", position.direction > 0 ? "animate-step-forward" : "animate-step-back")}
+        >
           <fieldset className="space-y-6">
-            <SectionLegend step={1} done={whatDone}>
-              {t("submit.sectionWhat")}
-            </SectionLegend>
-            <Controller
-              control={form.control}
-              name="categoryId"
-              render={({ field }) => (
-                <div
-                  id="field-category"
-                  role="radiogroup"
-                  tabIndex={-1}
-                  aria-labelledby="field-category-label"
-                  aria-describedby={describedBy("field-category", { error: errors.categoryId })}
-                  className="space-y-2"
+            <legend className="mb-6 w-full">
+              <span className="label-style block text-xs text-text-muted">{t("submit.stepOf", { current: step + 1, total: stepLabels.length })}</span>
+              <h2 ref={heading} tabIndex={-1} className="mt-1 text-2xl font-bold focus:outline-none">
+                {stepLabels[step]}
+              </h2>
+            </legend>
+
+            {step === 0 && (
+              <>
+                <Controller
+                  control={form.control}
+                  name="categoryId"
+                  render={({ field }) => (
+                    <div
+                      id="field-category"
+                      role="radiogroup"
+                      tabIndex={-1}
+                      aria-labelledby="field-category-label"
+                      aria-describedby={describedBy("field-category", { error: errors.categoryId })}
+                      className="space-y-2"
+                    >
+                      <p id="field-category-label" className="font-semibold">
+                        {t("submit.category")}
+                      </p>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {data.categories.map((item) => (
+                          <label
+                            key={item.id}
+                            className={cn(
+                              "group flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border-2 border-border bg-surface p-3 transition-[border-color,background-color,transform] duration-200",
+                              "hover:-translate-y-px hover:border-primary",
+                              "has-checked:border-primary has-checked:bg-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus",
+                            )}
+                          >
+                            <input
+                              type="radio"
+                              name={field.name}
+                              value={item.id}
+                              checked={field.value === item.id}
+                              onChange={() => field.onChange(item.id)}
+                              className="sr-only"
+                            />
+                            <CategoryIcon
+                              icon={item.icon}
+                              className="transition-colors duration-200 group-hover:bg-primary group-hover:text-on-primary group-has-checked:bg-primary group-has-checked:text-on-primary"
+                            />
+                            <span className="flex-1 font-medium">{format.label(item.labels)}</span>
+                            <Check aria-hidden className="size-5 shrink-0 text-on-accent opacity-0 transition-opacity group-has-checked:opacity-100" />
+                          </label>
+                        ))}
+                      </div>
+                      {errors.categoryId && <FieldError id="field-category-error">{errorText("categoryId")}</FieldError>}
+                    </div>
+                  )}
+                />
+
+                <Field
+                  id="field-description"
+                  label={t("submit.description")}
+                  hint={t("submit.descriptionHint", { min: limits.descriptionMin, max: limits.descriptionMax, count: description.trim().length })}
+                  error={errorText("description")}
                 >
-                  <p id="field-category-label" className="font-semibold">
-                    {t("submit.category")}
+                  <Textarea
+                    id="field-description"
+                    maxLength={limits.descriptionMax}
+                    dir="auto"
+                    placeholder={t("submit.descriptionPlaceholder")}
+                    aria-invalid={Boolean(errors.description)}
+                    aria-describedby={describedBy("field-description", { hint: true, error: errors.description })}
+                    {...form.register("description")}
+                  />
+                </Field>
+
+                <div id="field-photos" tabIndex={-1} className="space-y-2">
+                  <p className="font-semibold">
+                    {t("submit.photos")} <span className="text-sm font-normal text-text-muted">({t("common.optional")})</span>
                   </p>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    {data.categories.map((category) => (
-                      <label
-                        key={category.id}
-                        className={cn(
-                          "group flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border-2 border-border bg-surface p-3 transition-[border-color,background-color,transform] duration-200",
-                          "hover:-translate-y-px hover:border-primary",
-                          "has-checked:border-primary has-checked:bg-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus",
-                        )}
-                      >
-                        <input
-                          type="radio"
-                          name={field.name}
-                          value={category.id}
-                          checked={field.value === category.id}
-                          onChange={() => field.onChange(category.id)}
-                          className="sr-only"
-                        />
-                        <CategoryIcon
-                          icon={category.icon}
-                          className="transition-colors duration-200 group-hover:bg-primary group-hover:text-on-primary group-has-checked:bg-primary group-has-checked:text-on-primary"
-                        />
-                        <span className="flex-1 font-medium">{format.label(category.labels)}</span>
-                        <Check aria-hidden className="size-5 shrink-0 text-on-accent opacity-0 transition-opacity group-has-checked:opacity-100" />
-                      </label>
-                    ))}
-                  </div>
-                  {errors.categoryId && <FieldError id="field-category-error">{errorText("categoryId")}</FieldError>}
+                  <PhotoPicker
+                    photos={photos}
+                    onChange={(nextPhotos) => {
+                      setPhotos(nextPhotos);
+                      form.setValue("photoCount", nextPhotos.length, { shouldValidate: submitCount > 0 });
+                    }}
+                  />
+                  <p className="text-sm text-text-muted">{t("photos.privacy")}</p>
                 </div>
-              )}
-            />
+              </>
+            )}
 
-            <Field
-              id="field-description"
-              label={t("submit.description")}
-              hint={t("submit.descriptionHint", { min: limits.descriptionMin, max: limits.descriptionMax, count: description.trim().length })}
-              error={errorText("description")}
-            >
-              <Textarea
-                id="field-description"
-                maxLength={limits.descriptionMax}
-                dir="auto"
-                placeholder={t("submit.descriptionPlaceholder")}
-                aria-invalid={Boolean(errors.description)}
-                aria-describedby={describedBy("field-description", { hint: true, error: errors.description })}
-                {...form.register("description")}
-              />
-            </Field>
+            {step === 1 && (
+              <>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Field id="field-arrondissement" label={t("geo.arrondissement")} error={errorText("arrondissementId")}>
+                    <Select
+                      id="field-arrondissement"
+                      aria-invalid={Boolean(errors.arrondissementId)}
+                      aria-describedby={describedBy("field-arrondissement", { error: errors.arrondissementId })}
+                      {...form.register("arrondissementId", { onChange: () => form.setValue("neighborhoodId", "") })}
+                    >
+                      <option value="">{t("submit.chooseArrondissement")}</option>
+                      {data.prefectures
+                        .filter((prefecture) => prefecture.city_id === city.id)
+                        .map((prefecture) => (
+                          <optgroup key={prefecture.id} label={format.label(prefecture.labels)}>
+                            {data.arrondissements
+                              .filter((a) => a.prefecture_id === prefecture.id)
+                              .map((a) => (
+                                <option key={a.id} value={a.id}>
+                                  {format.label(a.labels)}
+                                </option>
+                              ))}
+                          </optgroup>
+                        ))}
+                    </Select>
+                  </Field>
+                  <Field id="field-neighborhood" label={t("geo.neighborhood")} optionalLabel={t("common.optional")} hint={t("submit.neighborhoodHint")}>
+                    <Select
+                      id="field-neighborhood"
+                      disabled={!arrondissementId}
+                      aria-describedby={describedBy("field-neighborhood", { hint: true })}
+                      {...form.register("neighborhoodId")}
+                    >
+                      <option value="">{t("submit.chooseNeighborhood")}</option>
+                      {neighborhoods.map((n) => (
+                        <option key={n.id} value={n.id}>
+                          {format.label(n.labels)}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                </div>
+                <Field id="field-address" label={t("submit.address")} optionalLabel={t("common.optional")} error={errorText("address")}>
+                  <Input
+                    id="field-address"
+                    maxLength={limits.addressMax}
+                    dir="auto"
+                    autoComplete="street-address"
+                    placeholder={t("submit.addressPlaceholder")}
+                    aria-invalid={Boolean(errors.address)}
+                    aria-describedby={describedBy("field-address", { error: errors.address })}
+                    {...form.register("address")}
+                  />
+                </Field>
+                <div id="field-location" tabIndex={-1} className="space-y-2">
+                  <p className="font-semibold">{t("submit.location")}</p>
+                  <Controller
+                    control={form.control}
+                    name="location"
+                    render={({ field }) => (
+                      <LocationSection city={city} value={field.value ?? null} onChange={field.onChange} errorId={errors.location ? "field-location-error" : undefined} />
+                    )}
+                  />
+                  {errors.location && <FieldError id="field-location-error">{errorText("location")}</FieldError>}
+                </div>
+              </>
+            )}
 
-            <div id="field-photos" tabIndex={-1} className="space-y-2">
-              <p className="font-semibold">
-                {t("submit.photos")} <span className="text-sm font-normal text-text-muted">({t("common.optional")})</span>
-              </p>
-              <PhotoPicker
-                photos={photos}
-                onChange={(next) => {
-                  setPhotos(next);
-                  form.setValue("photoCount", next.length, { shouldValidate: submitCount > 0 });
-                }}
-              />
-              <p className="text-sm text-text-muted">{t("photos.privacy")}</p>
-            </div>
-          </fieldset>
-        </Card>
-
-        <Card className="p-5 animate-fade-rise sm:p-7" style={{ animationDelay: "120ms" }}>
-          <fieldset className="space-y-6">
-            <SectionLegend step={2} done={whereDone}>
-              {t("submit.sectionWhere")}
-            </SectionLegend>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field id="field-arrondissement" label={t("geo.arrondissement")} error={errorText("arrondissementId")}>
-                <Select
-                  id="field-arrondissement"
-                  aria-invalid={Boolean(errors.arrondissementId)}
-                  aria-describedby={describedBy("field-arrondissement", { error: errors.arrondissementId })}
-                  {...form.register("arrondissementId", { onChange: () => form.setValue("neighborhoodId", "") })}
-                >
-                  <option value="">{t("submit.chooseArrondissement")}</option>
-                  {data.prefectures
-                    .filter((prefecture) => prefecture.city_id === city.id)
-                    .map((prefecture) => (
-                      <optgroup key={prefecture.id} label={format.label(prefecture.labels)}>
-                        {data.arrondissements
-                          .filter((a) => a.prefecture_id === prefecture.id)
-                          .map((a) => (
-                            <option key={a.id} value={a.id}>
-                              {format.label(a.labels)}
-                            </option>
+            {step === 2 && (
+              <>
+                <p className="text-text-muted">{t("submit.reviewIntro")}</p>
+                <dl className="divide-y divide-border border-y border-border">
+                  <ReviewRow label={t("submit.category")} onEdit={() => goTo(0, "categoryId")}>
+                    {category && (
+                      <span className="flex items-center gap-3 font-medium">
+                        <CategoryIcon icon={category.icon} />
+                        {format.label(category.labels)}
+                      </span>
+                    )}
+                  </ReviewRow>
+                  <ReviewRow label={t("submit.description")} onEdit={() => goTo(0, "description")}>
+                    <p dir="auto" className="break-words whitespace-pre-line">
+                      {description}
+                    </p>
+                  </ReviewRow>
+                  <ReviewRow label={t("submit.photos")} onEdit={() => goTo(0, "photoCount")}>
+                    <div className="space-y-2">
+                      <p>{t("submit.photosCount", { count: photos.length })}</p>
+                      {photos.length > 0 && (
+                        <ul className="flex flex-wrap gap-2">
+                          {photos.map((item) => (
+                            <li key={item.id}>
+                              <img src={item.previewUrl} alt="" className="size-16 rounded-md border border-border object-cover" />
+                            </li>
                           ))}
-                      </optgroup>
-                    ))}
-                </Select>
-              </Field>
-              <Field id="field-neighborhood" label={t("geo.neighborhood")} optionalLabel={t("common.optional")} hint={t("submit.neighborhoodHint")}>
-                <Select
-                  id="field-neighborhood"
-                  disabled={!arrondissementId}
-                  aria-describedby={describedBy("field-neighborhood", { hint: true })}
-                  {...form.register("neighborhoodId")}
-                >
-                  <option value="">{t("submit.chooseNeighborhood")}</option>
-                  {neighborhoods.map((n) => (
-                    <option key={n.id} value={n.id}>
-                      {format.label(n.labels)}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-            </div>
-            <Field id="field-address" label={t("submit.address")} optionalLabel={t("common.optional")} error={errorText("address")}>
-              <Input
-                id="field-address"
-                maxLength={limits.addressMax}
-                dir="auto"
-                autoComplete="street-address"
-                placeholder={t("submit.addressPlaceholder")}
-                aria-invalid={Boolean(errors.address)}
-                aria-describedby={describedBy("field-address", { error: errors.address })}
-                {...form.register("address")}
-              />
-            </Field>
-            <div id="field-location" tabIndex={-1} className="space-y-2">
-              <p className="font-semibold">{t("submit.location")}</p>
-              <Controller
-                control={form.control}
-                name="location"
-                render={({ field }) => (
-                  <LocationSection city={city} value={field.value ?? null} onChange={field.onChange} errorId={errors.location ? "field-location-error" : undefined} />
-                )}
-              />
-              {errors.location && <FieldError id="field-location-error">{errorText("location")}</FieldError>}
-            </div>
+                        </ul>
+                      )}
+                    </div>
+                  </ReviewRow>
+                  <ReviewRow label={t("submit.location")} onEdit={() => goTo(1, "location")}>
+                    <div className="space-y-1">
+                      {arrondissement && <p className="font-medium">{format.label(arrondissement.labels)}</p>}
+                      {neighborhood && <p className="text-text-muted">{format.label(neighborhood.labels)}</p>}
+                      {values.address && (
+                        <p dir="auto" className="text-text-muted">
+                          {values.address}
+                        </p>
+                      )}
+                      {location && (
+                        <p className="flex items-center gap-1.5 text-sm text-success">
+                          <MapPin aria-hidden className="size-4" />
+                          {t("submit.locationSet")}
+                        </p>
+                      )}
+                    </div>
+                  </ReviewRow>
+                </dl>
+              </>
+            )}
           </fieldset>
         </Card>
 
-        <Button type="submit" size="lg" block disabled={isSubmitting} className="sm:w-auto">
-          {isSubmitting ? <LoaderCircle aria-hidden className="size-5 animate-spin" /> : <Send aria-hidden className="size-5 rtl:-scale-x-100" />}
-          {isSubmitting ? t("submit.sending") : t("submit.send")}
-        </Button>
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {step > 0 ? (
+            <Button type="button" variant="ghost" onClick={() => goTo(step - 1)}>
+              <ArrowLeft aria-hidden className="size-5 rtl:-scale-x-100" />
+              {t("submit.back")}
+            </Button>
+          ) : (
+            <span />
+          )}
+          {step < lastStep ? (
+            <Button type="button" size="lg" onClick={() => void next()}>
+              {t("submit.next")}
+              <ArrowRight aria-hidden className="size-5 rtl:-scale-x-100" />
+            </Button>
+          ) : (
+            <Button type="submit" size="lg" disabled={isSubmitting}>
+              {isSubmitting ? <LoaderCircle aria-hidden className="size-5 animate-spin" /> : <Send aria-hidden className="size-5 rtl:-scale-x-100" />}
+              {isSubmitting ? t("submit.sending") : t("submit.send")}
+            </Button>
+          )}
+        </div>
       </form>
     </div>
   );

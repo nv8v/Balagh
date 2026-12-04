@@ -1,4 +1,4 @@
-import type { LocaleCode } from "@/data/database.types";
+import type { LabelLocaleCode, LocaleCode } from "@/data/database.types";
 
 export interface LanguageDefinition {
   code: LocaleCode;
@@ -11,13 +11,18 @@ export interface LanguageDefinition {
    * no CLDR data for "ary" and would silently fall back to en-US.
    */
   intlLocale: string;
+  /** Reference-data labels (categories, districts) only exist in fr, ar, ary and en. */
+  labelFallback: LabelLocaleCode;
 }
 
 export const languages: readonly LanguageDefinition[] = [
-  { code: "fr", nativeName: "Français", dir: "ltr", htmlLang: "fr", intlLocale: "fr-MA" },
-  { code: "ar", nativeName: "العربية", dir: "rtl", htmlLang: "ar", intlLocale: "ar-MA" },
-  { code: "ary", nativeName: "الدارجة", dir: "rtl", htmlLang: "ar-MA", intlLocale: "ar-MA" },
-  { code: "en", nativeName: "English", dir: "ltr", htmlLang: "en", intlLocale: "en-GB" },
+  { code: "fr", nativeName: "Français", dir: "ltr", htmlLang: "fr", intlLocale: "fr-MA", labelFallback: "fr" },
+  { code: "ar", nativeName: "العربية", dir: "rtl", htmlLang: "ar", intlLocale: "ar-MA", labelFallback: "ar" },
+  { code: "ary", nativeName: "الدارجة", dir: "rtl", htmlLang: "ar-MA", intlLocale: "ar-MA", labelFallback: "ary" },
+  { code: "zgh", nativeName: "ⵜⴰⵎⴰⵣⵉⵖⵜ", dir: "ltr", htmlLang: "zgh", intlLocale: "zgh-MA", labelFallback: "fr" },
+  { code: "en", nativeName: "English", dir: "ltr", htmlLang: "en", intlLocale: "en-GB", labelFallback: "en" },
+  { code: "es", nativeName: "Español", dir: "ltr", htmlLang: "es", intlLocale: "es-ES", labelFallback: "fr" },
+  { code: "de", nativeName: "Deutsch", dir: "ltr", htmlLang: "de", intlLocale: "de-DE", labelFallback: "en" },
 ];
 
 export const defaultLanguage: LocaleCode = "fr";
@@ -38,6 +43,7 @@ export function detectInitialLanguage(saved: string | null, browserLanguages: re
     const lower = tag.toLowerCase();
     if (lower === "ar-ma") return "ary";
     const primary = lower.split("-")[0];
+    if (primary === "tzm" || primary === "ber" || primary === "shi" || primary === "rif") return "zgh";
     if (isLocaleCode(primary)) return primary;
   }
   return defaultLanguage;

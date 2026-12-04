@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { palettes as themePalettes } from "@/theme/theme";
-import { generateThemesCss, palettes as generatedPalettes } from "../../scripts/generate-themes";
+import { generateThemesCss, palettes as generatedPalettes, styles } from "../../scripts/generate-themes";
 
 const css = readFileSync(join(process.cwd(), "src/styles/app.css"), "utf8");
 const themesCss = readFileSync(join(process.cwd(), "src/styles/themes.css"), "utf8");
@@ -67,6 +67,9 @@ export const textPairs: Array<[string, string]> = [
   ["color-warning", "color-warning-bg"],
   ["color-danger", "color-danger-bg"],
   ["color-info", "color-info-bg"],
+  ["color-on-band", "color-band"],
+  ["color-on-band-muted", "color-band"],
+  ["color-band-accent", "color-band"],
   ...statuses.map((s): [string, string] => [`color-status-${s}`, `color-status-${s}-bg`]),
 ];
 
@@ -125,6 +128,16 @@ describe("selectable palettes", () => {
   it("offer every palette listed in src/theme with Atlantic Civic as the default", () => {
     expect(themePalettes[0]).toBe("atlantic");
     expect(generatedPalettes.map((p) => p.id)).toEqual(themePalettes.slice(1));
+  });
+
+  it("give every palette a complete style: radius scale, fonts, label style, shadows and band pattern", () => {
+    for (const { id, style } of generatedPalettes) {
+      expect(paletteBlock(`html[data-palette="${id}"]`), id).toEqual(styles[style]);
+    }
+    const keys = Object.keys(styles.civic).sort();
+    for (const style of Object.values(styles)) expect(Object.keys(style).sort()).toEqual(keys);
+    const used = new Set(generatedPalettes.map((p) => p.style));
+    expect([...used].sort()).toEqual(Object.keys(styles).sort());
   });
 
   it("only override palette tokens, never the shared status colours", () => {

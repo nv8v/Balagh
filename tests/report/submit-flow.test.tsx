@@ -1,0 +1,103 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import i18n from "@/i18n";
+
+const labels = (en: string) => ({ fr: en, ar: en, ary: en, en });
+
+const data = {
+  cities: [{ id: "casablanca", labels: labels("Casablanca"), min_lat: 33.4, max_lat: 33.7, min_lng: -7.8, max_lng: -7.4 }],
+  prefectures: [{ id: "p1", city_id: "casablanca", labels: labels("Prefecture") }],
+  arrondissements: [{ id: "a1", prefecture_id: "p1", labels: labels("Maarif") }],
+  neighborhoods: [],
+  categories: [{ id: "pothole", icon: "construction", labels: labels("Pothole") }],
+  departments: [],
+};
+
+const mutateAsync = vi.fn(async () => ({ id: "r1", reference: "CAS-1", failedPhotos: 0 }));
+
+vi.mock("@/data/reference", () => ({
+  useReferenceData: () => ({ isPending: false, isError: false, data }),
+  defaultCity: (value: typeof data) => value.cities[0],
+}));
+vi.mock("@/data/reports", () => ({ useCreateReport: () => ({ mutateAsync, isError: false }) }));
+vi.mock("@/shared/ui/Toast", () => ({ useToast: () => vi.fn() }));
+vi.mock("@/features/report-submit/LocationSection", () => ({
+  LocationSection: ({ onChange }: { onChange: (value: { lat: number; lng: number }) => void }) => (
+    <button type="button" onClick={() => onChange({ lat: 33.58, lng: -7.62 })}>
+      place-pin
+    </button>
+  ),
+}));
+
+const { default: SubmitReportPage } = await import("@/features/report-submit/SubmitReportPage");
+
+beforeAll(async () => {
+  Element.prototype.scrollIntoView = vi.fn();
+  await i18n.changeLanguage("en");
+});
+afterEach(cleanup);
+
+const heading = (name: string) => screen.findByRole("heading", { level: 2, name });
+const description = "Deep pothole in front of the school gate";
+
+async function fillWhat() {
+  fireEvent.click(screen.getByRole("radio", { name: /Pothole/ }));
+  fireEvent.change(screen.getByLabelText("Description"), { target: { value: description } });
+  fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
+  await heading("Where is it?");
+}
+
+async function fillWhere() {
+  fireEvent.change(screen.getByLabelText("Arrondissement"), { target: { value: "a1" } });
+  fireEvent.click(screen.getByRole("button", { name: "place-pin" }));
+  fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
+  await heading("Check and send");
+}
+
+describe("stepped report form", () => {
+  it("validates each step before moving on and keeps values when going back", async () => {
+    render(<MemoryRouter><SubmitReportPage /></MemoryRouter>);
+    expect(await heading("What is the problem?")).toBeTruthy();
+    expect(screen.getByText("Step 1 of 3")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
+    await waitFor(() => expect(screen.getByLabelText("Description").getAttribute("aria-invalid")).toBe("true"));
+    expect(screen.getByRole("heading", { level: 2, name: "What is the problem?" })).toBeTruthy();
+
+    await fillWhat();
+    fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
+    await waitFor(() => expect(screen.getByLabelText("Arrondissement").getAttribute("aria-invalid")).toBe("true"));
+
+    await fillWhere();
+    expect(screen.getByText(description)).toBeTruthy();
+    expect(screen.getByText("Maarif")).toBeTruthy();
+    expect(screen.getByText("Pin placed on the map")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Change: Description/ }));
+    await heading("What is the problem?");
+    expect((screen.getByLabelText("Description") as HTMLTextAreaElement).value).toBe(description);
+  });
+
+  it("submits the same payload as before from the review step", async () => {
+    mutateAsync.mockClear();
+    render(<MemoryRouter><SubmitReportPage /></MemoryRouter>);
+    await heading("What is the problem?");
+    await fillWhat();
+    await fillWhere();
+    fireEvent.click(screen.getByRole("button", { name: /Send report|Send/ }));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+    expect(mutateAsync).toHaveBeenCalledWith({
+      cityId: "casablanca",
+      arrondissementId: "a1",
+      neighborhoodId: undefined,
+      categoryId: "pothole",
+      description,
+      address: "",
+      lat: 33.58,
+      lng: -7.62,
+      photos: [],
+    });
+  });
+});
