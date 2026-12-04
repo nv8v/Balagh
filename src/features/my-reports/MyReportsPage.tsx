@@ -25,7 +25,7 @@ export default function MyReportsPage() {
   const arrondissements = byId(reference.data?.arrondissements ?? []);
 
   return (
-    <div className="container-page max-w-3xl pb-10">
+    <div className="container-page max-w-4xl pb-10">
       <PageHeader
         title={t("myReports.title")}
         description={t("myReports.subtitle")}
@@ -39,38 +39,46 @@ export default function MyReportsPage() {
       {(reports.isPending || reference.isPending) && <LoadingState />}
       {reports.isError && <ErrorState error={reports.error} onRetry={() => void reports.refetch()} />}
       {reports.isSuccess && reports.data.length === 0 && (
-        <EmptyState title={t("myReports.emptyTitle")} body={t("myReports.emptyBody")} action={<ButtonLink to="/report">{t("nav.report")}</ButtonLink>} />
+        <EmptyState
+          icon={<FilePlus2 aria-hidden className="size-8" />}
+          title={t("myReports.emptyTitle")}
+          body={t("myReports.emptyBody")}
+          action={<ButtonLink to="/report">{t("nav.report")}</ButtonLink>}
+        />
       )}
       {reports.isSuccess && reports.data.length > 0 && (
         <ul className="space-y-3">
-          {reports.data.map((report) => {
+          {reports.data.map((report, index) => {
             const category = categories.get(report.category_id);
             const firstPath = [...report.report_images].sort((a, b) => a.position - b.position)[0]?.storage_path;
             const thumbnail = firstPath ? urls.data?.get(firstPath) : undefined;
             return (
-              <li key={report.id}>
+              <li key={report.id} className="animate-fade-rise" style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}>
                 <Link
                   to={`/my-reports/${report.id}`}
-                  className="flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 shadow-card hover:border-border-strong"
+                  className="group lift-card flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 shadow-card"
                 >
                   {thumbnail ? (
-                    <img src={thumbnail} alt="" className="size-16 shrink-0 rounded-xl object-cover" />
+                    <img src={thumbnail} alt="" className="size-16 shrink-0 rounded-2xl object-cover" loading="lazy" />
                   ) : (
-                    <CategoryIcon icon={category?.icon} className="size-16" />
+                    <CategoryIcon icon={category?.icon} size="xl" />
                   )}
-                  <div className="min-w-0 flex-1 space-y-1">
+                  <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-semibold">{format.label(category?.labels)}</p>
+                      <p className="text-lg font-semibold">{format.label(category?.labels)}</p>
                       <StatusBadge status={report.status} />
                     </div>
-                    <p className="text-sm text-text-muted">
+                    <p className="text-text-muted">
                       {format.label(arrondissements.get(report.arrondissement_id)?.labels)} · <time dateTime={report.created_at}>{format.date(report.created_at)}</time>
                     </p>
                     <p dir="ltr" className="font-mono text-sm text-text-muted rtl:text-end">
                       {report.reference}
                     </p>
                   </div>
-                  <ChevronRight aria-hidden className="size-5 shrink-0 text-text-muted rtl:-scale-x-100" />
+                  <ChevronRight
+                    aria-hidden
+                    className="size-5 shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                  />
                 </Link>
               </li>
             );

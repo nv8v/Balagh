@@ -1,10 +1,14 @@
 
+import { EyeOff, ListChecks, LoaderCircle, MapPinOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 
+import { LogoMark } from "@/app/layout/Logo";
 import { supabase } from "@/data/supabase";
+import { MapPreview } from "@/features/landing/MapPreview";
 import { isLocaleCode } from "@/i18n/languages";
+import { cn } from "@/shared/lib/cn";
 import { Alert } from "@/shared/ui/Alert";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
@@ -176,17 +180,45 @@ export default function SignInPage() {
   const title = t(`auth.title_${mode}`);
   const submitLabel = t(`auth.submit_${mode}`);
 
+  const panelPoints = [
+    { icon: EyeOff, text: t("landing.trust1Title") },
+    { icon: MapPinOff, text: t("landing.trust2Title") },
+    { icon: ListChecks, text: t("landing.trust3Title") },
+  ];
+
   return (
-    <div className="container-page max-w-md py-12">
-      <Card className="space-y-6 p-6 sm:p-8">
-        <div className="space-y-2 text-center">
-          <h1 className="text-2xl font-bold">{title}</h1>
-          <p className="text-sm text-text-muted">
+    <div className="container-page grid max-w-6xl items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1fr_28rem] lg:gap-16">
+      <section aria-labelledby="auth-panel-title" className="hidden space-y-8 animate-fade-rise lg:block">
+        <MapPreview compact className="aspect-[16/10]" />
+        <div className="space-y-3">
+          <h2 id="auth-panel-title" className="text-3xl font-bold">
+            {t("auth.panelTitle")}
+          </h2>
+          <p className="text-lg text-text-muted">{t("auth.panelBody")}</p>
+        </div>
+        <ul className="space-y-3">
+          {panelPoints.map((point) => (
+            <li key={point.text} className="flex items-center gap-3 font-medium">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-accent text-on-accent">
+                <point.icon aria-hidden className="size-5" />
+              </span>
+              {point.text}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Card className="mx-auto w-full max-w-md space-y-6 p-6 shadow-pop animate-fade-rise sm:p-8">
+        <div className="space-y-3 text-center">
+          <LogoMark className="mx-auto size-12" />
+          <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
+          <p className="text-text-muted">
             {t("auth.subtitle")}
           </p>
         </div>
 
         <div
+          role="group"
           className="grid grid-cols-3 gap-1 rounded-xl bg-surface-muted p-1"
           aria-label={t("auth.methods")}
         >
@@ -196,11 +228,10 @@ export default function SignInPage() {
               type="button"
               onClick={() => changeMode(item)}
               aria-pressed={mode === item}
-              className={`rounded-lg px-2 py-2 text-sm font-medium transition-colors ${
-                mode === item
-                  ? "bg-surface text-text shadow-sm"
-                  : "text-text-muted hover:text-text"
-              }`}
+              className={cn(
+                "min-h-11 rounded-lg px-2 py-2 text-sm font-semibold transition-[background-color,color,box-shadow] duration-200",
+                mode === item ? "bg-surface text-text shadow-card" : "text-text-muted hover:text-text",
+              )}
             >
               {t(`auth.tab_${item}`)}
             </button>
@@ -302,7 +333,8 @@ export default function SignInPage() {
             </Field>
           )}
 
-          <Button type="submit" block disabled={busy}>
+          <Button type="submit" size="lg" block disabled={busy}>
+            {busy && <LoaderCircle aria-hidden className="size-5 animate-spin" />}
             {busy ? t("common.loading") : submitLabel}
           </Button>
         </form>

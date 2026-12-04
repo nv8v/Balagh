@@ -2,12 +2,40 @@
 <html lang="fr" dir="ltr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="Balagh — signalez les problèmes urbains de Casablanca et suivez leur résolution." />
+    <meta name="theme-color" content="#fbf9f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1c26" media="(prefers-color-scheme: dark)" />
+    <title>Balagh — Signalez un problème à Casablanca</title>
+    <meta name="description" content="Balagh — signalez un nid-de-poule, un lampadaire en panne, des déchets ou une fuite d'eau à Casablanca, puis suivez sa résolution." />
+    <link rel="canonical" href="https://nv8v.github.io/Balagh/" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%icon.svg" />
-    <title>Balagh</title>
-    <!-- Applies the persisted theme and language direction before first paint. Keep in sync with src/theme and src/i18n. -->
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Balagh" />
+    <meta property="og:title" content="Balagh — Signalez un problème à Casablanca. Suivez la suite." />
+    <meta property="og:description" content="Envoyez une photo, placez le lieu sur la carte et suivez la progression de votre signalement jusqu'à sa résolution." />
+    <meta property="og:url" content="https://nv8v.github.io/Balagh/" />
+    <meta property="og:image" content="https://nv8v.github.io/Balagh/icon.svg" />
+    <meta property="og:locale" content="fr_MA" />
+    <meta property="og:locale:alternate" content="ar_MA" />
+    <meta property="og:locale:alternate" content="en_GB" />
+    <meta name="twitter:card" content="summary" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "GovernmentOrganization",
+        "name": "Balagh",
+        "alternateName": "بلاغ",
+        "url": "https://nv8v.github.io/Balagh/",
+        "logo": "https://nv8v.github.io/Balagh/icon.svg",
+        "description": "Citizen reporting platform for urban problems in Casablanca.",
+        "areaServed": { "@type": "City", "name": "Casablanca" }
+      }
+    </script>
+
+    <!-- Applies the persisted theme, palette and language direction before first paint. Keep in sync with src/theme and src/i18n. -->
     <script>
       (function () {
         try {
@@ -16,6 +44,8 @@
           if (theme !== "light" && theme !== "dark") theme = "system";
           var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
           root.setAttribute("data-theme", dark ? "dark" : "light");
+          var palette = localStorage.getItem("balagh.palette");
+          root.setAttribute("data-palette", palette && /^[a-z-]+$/.test(palette) ? palette : "atlantic");
           var lang = localStorage.getItem("balagh.lang");
           if (lang === "fr" || lang === "ar" || lang === "ary" || lang === "en") {
             root.lang = lang === "ary" ? "ar-MA" : lang;

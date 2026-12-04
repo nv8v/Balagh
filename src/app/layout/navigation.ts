@@ -1,17 +1,39 @@
 import { BarChart3, FilePlus2, House, ListChecks, Map, type LucideIcon } from "lucide-react";
 
+type NavLabelKey =
+  | "nav.home"
+  | "nav.report"
+  | "nav.reportShort"
+  | "nav.map"
+  | "nav.mapShort"
+  | "nav.howItWorks"
+  | "nav.myReports"
+  | "nav.dashboard"
+  | "nav.manageReports"
+  | "nav.citizenSite";
+
 export interface NavItem {
   to: string;
-  labelKey: "nav.home" | "nav.report" | "nav.map" | "nav.myReports" | "nav.dashboard" | "nav.manageReports" | "nav.citizenSite";
+  labelKey: NavLabelKey;
+  /** Shorter label for the mobile tab bar. */
+  shortLabelKey?: NavLabelKey;
   icon: LucideIcon;
   end?: boolean;
 }
 
+/** Mobile tab bar for citizens. */
 export const citizenNav: NavItem[] = [
   { to: "/", labelKey: "nav.home", icon: House, end: true },
-  { to: "/report", labelKey: "nav.report", icon: FilePlus2 },
-  { to: "/map", labelKey: "nav.map", icon: Map },
+  { to: "/report", labelKey: "nav.report", shortLabelKey: "nav.reportShort", icon: FilePlus2 },
+  { to: "/map", labelKey: "nav.map", shortLabelKey: "nav.mapShort", icon: Map },
   { to: "/my-reports", labelKey: "nav.myReports", icon: ListChecks },
+];
+
+/** Desktop header links for citizens; "Report an issue" is the separate primary button. */
+export const citizenHeaderNav: Array<Omit<NavItem, "icon">> = [
+  { to: "/map", labelKey: "nav.map" },
+  { to: "/#how-it-works", labelKey: "nav.howItWorks" },
+  { to: "/my-reports", labelKey: "nav.myReports" },
 ];
 
 export const adminNav: NavItem[] = [

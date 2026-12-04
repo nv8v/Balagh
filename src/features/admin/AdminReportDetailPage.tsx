@@ -36,20 +36,20 @@ export default function AdminReportDetailPage() {
 
   return (
     <div className="container-page space-y-6 py-6">
-      <Link to="/admin/reports" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-link hover:underline">
-        <ArrowLeft aria-hidden className="size-4 rtl:-scale-x-100" />
-        {t("admin.detail.back")}
+      <Link to="/admin/reports" className="group inline-flex min-h-11 items-center gap-1.5 font-medium text-link">
+        <ArrowLeft aria-hidden className="size-4 transition-transform group-hover:-translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:translate-x-0.5" />
+        <span className="link-underline">{t("admin.detail.back")}</span>
       </Link>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <CategoryIcon icon={category?.icon} />
+      <div className="flex flex-wrap items-center gap-4 animate-fade-rise">
+        <CategoryIcon icon={category?.icon} size="lg" />
         <div className="me-auto">
-          <h1 dir="ltr" className="font-mono text-2xl font-bold rtl:text-end">
+          <h1 dir="ltr" className="font-mono text-2xl font-bold sm:text-3xl rtl:text-end">
             {data.reference}
           </h1>
-          <p className="text-text-muted">{format.label(category?.labels)}</p>
+          <p className="text-lg text-text-muted">{format.label(category?.labels)}</p>
         </div>
-        <StatusBadge status={data.status} />
+        <StatusBadge status={data.status} size="md" />
       </div>
 
       {data.status === "rejected" && (
@@ -58,10 +58,10 @@ export default function AdminReportDetailPage() {
         </Alert>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-        <div className="space-y-6">
-          <Card className="space-y-4 p-5">
-            <dl className="grid gap-4 text-sm sm:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-[1fr_24rem] lg:items-start">
+        <div className="space-y-6 animate-fade-rise">
+          <Card className="space-y-5 p-5 sm:p-6">
+            <dl className="grid gap-5 sm:grid-cols-2 [&_dt]:text-sm [&_dt]:font-medium">
               <div className="sm:col-span-2">
                 <dt className="text-text-muted">{t("reportDetail.description")}</dt>
                 <dd dir="auto" className="text-base">{data.description}</dd>
@@ -75,7 +75,7 @@ export default function AdminReportDetailPage() {
                     href={`https://www.openstreetmap.org/?mlat=${data.lat}&mlon=${data.lng}#map=18/${data.lat}/${data.lng}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-11 items-center gap-1 text-link hover:underline"
+                    className="link-underline inline-flex min-h-11 items-center gap-1 font-medium text-link"
                   >
                     {t("admin.detail.openMap")}
                     <ExternalLink aria-hidden className="size-3.5" />
@@ -89,7 +89,7 @@ export default function AdminReportDetailPage() {
                 <dd>{data.is_public ? t("admin.detail.public") : t("admin.detail.hidden")}</dd>
               </div>
             </dl>
-            <h2 className="font-semibold">{t("photos.title")}</h2>
+            <h2 className="text-lg font-semibold">{t("photos.title")}</h2>
             <PhotoGallery photos={data.report_images} reference={data.reference} />
           </Card>
 
@@ -104,19 +104,19 @@ export default function AdminReportDetailPage() {
             </Suspense>
           )}
 
-          <Card className="p-5">
-            <h2 className="mb-4 font-semibold">{t("reportDetail.timeline")}</h2>
+          <Card className="p-5 sm:p-6">
+            <h2 className="mb-5 text-lg font-semibold">{t("reportDetail.timeline")}</h2>
             <StatusTimeline history={data.status_history} audience="staff" />
           </Card>
         </div>
 
-        <div className="space-y-6">
-          <Card className="p-5">
-            <h2 className="mb-4 font-semibold">{t("admin.detail.statusTitle")}</h2>
+        <div className="space-y-6 animate-slide-in-end" style={{ animationDelay: "100ms" }}>
+          <Card className="border-t-4 border-t-primary p-5 sm:p-6">
+            <h2 className="mb-5 text-lg font-semibold">{t("admin.detail.statusTitle")}</h2>
             <StatusActions key={data.status} report={data} />
           </Card>
-          <Card className="p-5">
-            <h2 className="mb-4 font-semibold">{t("admin.detail.assignmentTitle")}</h2>
+          <Card className="p-5 sm:p-6">
+            <h2 className="mb-5 text-lg font-semibold">{t("admin.detail.assignmentTitle")}</h2>
             <AssignmentForm key={`${data.category_id}-${data.department_id}-${data.is_public}`} report={data} reference={reference.data} />
           </Card>
         </div>

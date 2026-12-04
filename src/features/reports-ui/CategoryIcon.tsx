@@ -31,11 +31,17 @@ const registry: Record<string, LucideIcon> = {
   "circle-help": CircleHelp,
 };
 
-export function CategoryIcon({ icon, className }: { icon: string | undefined; className?: string }) {
+const sizes = {
+  md: { box: "size-10 rounded-xl", icon: "size-5" },
+  lg: { box: "size-14 rounded-2xl", icon: "size-7" },
+  xl: { box: "size-16 rounded-2xl", icon: "size-7" },
+};
+
+export function CategoryIcon({ icon, className, size = "md" }: { icon: string | undefined; className?: string; size?: keyof typeof sizes }) {
   const Icon = (icon && registry[icon]) || CircleHelp;
   return (
-    <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-on-accent", className)}>
-      <Icon aria-hidden className="size-5" />
+    <span className={cn("flex shrink-0 items-center justify-center bg-accent text-on-accent", sizes[size].box, className)}>
+      <Icon aria-hidden className={sizes[size].icon} />
     </span>
   );
 }

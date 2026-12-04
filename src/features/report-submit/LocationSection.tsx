@@ -61,7 +61,7 @@ export function LocationSection({ city, value, onChange, errorId }: Props) {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-start gap-3 rounded-xl bg-accent p-3 text-sm text-on-accent">
+      <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-accent p-4 text-on-accent">
         <ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0" />
         <p>{t("location.gpsExplanation")}</p>
       </div>
@@ -80,7 +80,7 @@ export function LocationSection({ city, value, onChange, errorId }: Props) {
         {gps === "unavailable" && <p className="text-danger">{t("location.gpsUnavailable")}</p>}
         {gps === "outside" && <p className="text-danger">{t("location.gpsOutside")}</p>}
         {value && (
-          <p className="text-success">
+          <p className="inline-flex flex-wrap items-center gap-1.5 rounded-full bg-success-bg px-3 py-1 font-medium text-success animate-fade-rise">
             {t("location.selected")}{" "}
             <span dir="ltr" className="font-mono">
               {value.lat.toFixed(5)}, {value.lng.toFixed(5)}

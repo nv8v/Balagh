@@ -66,7 +66,7 @@ export function PhotoPicker({ photos, onChange }: Props) {
     <div className="space-y-3">
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {photos.map((item, index) => (
-          <li key={item.id} className="relative">
+          <li key={item.id} className="relative animate-pop-in">
             <img src={item.previewUrl} alt={t("photos.previewAlt", { index: index + 1 })} className="aspect-square w-full rounded-xl border border-border object-cover" />
             <button
               type="button"
@@ -82,7 +82,7 @@ export function PhotoPicker({ photos, onChange }: Props) {
           <li>
             <label
               htmlFor={inputId}
-              className="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border-strong text-center text-sm text-text-muted hover:bg-surface-muted has-focus-visible:outline-3 has-focus-visible:outline-focus"
+              className="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border-strong p-1 text-center text-sm font-medium text-text-muted transition-colors hover:border-primary hover:bg-accent hover:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-focus"
             >
               {busy ? <LoaderCircle aria-hidden className="size-6 animate-spin" /> : <ImagePlus aria-hidden className="size-6" />}
               <span>{busy ? t("photos.processing") : t("photos.add")}</span>

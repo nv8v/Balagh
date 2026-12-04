@@ -1,8 +1,18 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { palettes as themePalettes } from "@/theme/theme";
+import { generateThemesCss, palettes as generatedPalettes } from "../../scripts/generate-themes";
 
 const css = readFileSync(join(process.cwd(), "src/styles/app.css"), "utf8");
+const themesCss = readFileSync(join(process.cwd(), "src/styles/themes.css"), "utf8");
+
+function paletteBlock(selector: string): Record<string, string> {
+  const start = themesCss.indexOf(`${selector} {`);
+  if (start === -1) throw new Error(`Palette block not found: ${selector}`);
+  const body = themesCss.slice(themesCss.indexOf("{", start) + 1, themesCss.indexOf("}", start));
+  return Object.fromEntries([...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()]));
+}
 
 function block(start: string): Record<string, string> {
   const index = css.indexOf(start);
@@ -104,5 +114,42 @@ describe.each([
 
   it.each(uiPairs)("UI --%s against --%s ≥ 3:1", (fg, bg) => {
     expect(contrast(resolve(tokens, fg), resolve(tokens, bg))).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("selectable palettes", () => {
+  it("themes.css is up to date with scripts/generate-themes.ts", () => {
+    expect(themesCss).toBe(generateThemesCss());
+  });
+
+  it("offer every palette listed in src/theme with Atlantic Civic as the default", () => {
+    expect(themePalettes[0]).toBe("atlantic");
+    expect(generatedPalettes.map((p) => p.id)).toEqual(themePalettes.slice(1));
+  });
+
+  it("only override palette tokens, never the shared status colours", () => {
+    for (const { id } of generatedPalettes) {
+      const keys = Object.keys(paletteBlock(`:root[data-palette="${id}"]`));
+      expect(keys.filter((key) => /status|success|warning|danger|info/.test(key)), id).toEqual([]);
+    }
+  });
+
+  describe.each(generatedPalettes.map((p) => p.id))("%s", (id) => {
+    const paletteLight = { ...light, ...paletteBlock(`:root[data-palette="${id}"]`) };
+    const paletteDark = { ...dark, ...paletteBlock(`:root[data-palette="${id}"][data-theme="dark"]`) };
+
+    it("defines the same tokens in light and dark", () => {
+      expect(Object.keys(paletteBlock(`:root[data-palette="${id}"][data-theme="dark"]`)).sort()).toEqual(
+        Object.keys(paletteBlock(`:root[data-palette="${id}"]`)).sort(),
+      );
+    });
+
+    it.each([
+      ["light", paletteLight],
+      ["dark", paletteDark],
+    ] as const)("%s mode meets WCAG AA for text and UI", (_mode, tokens) => {
+      for (const [fg, bg] of textPairs) expect(contrast(resolve(tokens, fg), resolve(tokens, bg)), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      for (const [fg, bg] of uiPairs) expect(contrast(resolve(tokens, fg), resolve(tokens, bg)), `${fg} on ${bg}`).toBeGreaterThanOrEqual(3);
+    });
   });
 });

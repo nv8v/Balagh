@@ -11,11 +11,23 @@ const tones: Record<ReportStatus, string> = {
   rejected: "bg-status-rejected-bg text-status-rejected",
 };
 
-export function StatusBadge({ status, className }: { status: ReportStatus; className?: string }) {
+const sizes = {
+  sm: "gap-1.5 px-2.5 py-0.5 text-sm",
+  md: "gap-2 px-3 py-1 text-base",
+};
+
+export function StatusBadge({ status, className, size = "sm" }: { status: ReportStatus; className?: string; size?: keyof typeof sizes }) {
   const { t } = useTranslation();
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-medium whitespace-nowrap", tones[status], className)}>
-      <span aria-hidden className="size-1.5 rounded-full bg-current" />
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full border border-current/15 font-semibold whitespace-nowrap",
+        sizes[size],
+        tones[status],
+        className,
+      )}
+    >
+      <span aria-hidden className="size-2 rounded-full bg-current" />
       {t(`status.${status}`)}
     </span>
   );
