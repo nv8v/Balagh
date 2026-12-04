@@ -62,7 +62,7 @@ export function IntroSplash() {
       <CityMap pinsOnly className="absolute inset-0 opacity-60" />
       <div className="relative flex flex-col items-center gap-5 text-center">
         <span className="relative flex">
-          <span className="absolute inset-0 rounded-[28%] bg-band-accent/40 animate-ring-pulse" style={{ animationDelay: "500ms" }} />
+          <span className="absolute inset-0 rounded-full bg-band-accent/30 animate-ring-pulse" style={{ animationDelay: "500ms" }} />
           <LogoMark tone="band" className="relative size-20 animate-pop-in" />
         </span>
         <p className="text-4xl font-bold tracking-tight animate-rise-in sm:text-5xl" style={{ animationDelay: "250ms" }}>
