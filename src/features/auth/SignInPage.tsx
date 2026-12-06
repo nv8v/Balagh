@@ -74,6 +74,8 @@ export default function SignInPage() {
         code?: string;
       };
 
+      console.error("Balagh resend error:", caught);
+
       if (
         authError.status === 429 ||
         authError.code === "over_email_send_rate_limit"
@@ -158,7 +160,16 @@ export default function SignInPage() {
       const authError = caught as {
         status?: number;
         code?: string;
+        message?: string;
       };
+
+      console.error("Balagh authentication error:", {
+        mode,
+        message: authError.message,
+        status: authError.status,
+        code: authError.code,
+        error: caught,
+      });
 
       if (
         authError.status === 429 ||
@@ -168,7 +179,17 @@ export default function SignInPage() {
       } else if (mode === "signIn") {
         setError(t("auth.errorInvalid"));
       } else if (mode === "signUp") {
-        setError(t("auth.errorSignUp"));
+        const details = [
+          authError.message,
+          authError.code ? `Code: ${authError.code}` : "",
+          authError.status ? `HTTP ${authError.status}` : "",
+        ].filter(Boolean);
+
+        setError(
+          details.length > 0
+            ? `Signup failed: ${details.join(" · ")}`
+            : t("auth.errorSignUp"),
+        );
       } else {
         setError(t("auth.errorMagicLink"));
       }
@@ -190,164 +211,159 @@ export default function SignInPage() {
     <div className="intro-gated band relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden">
       <CityMap className="absolute inset-0 -z-10 opacity-80" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-band/60 lg:bg-transparent lg:bg-linear-to-r lg:from-band/30 lg:via-band/50 lg:to-band/90 rtl:lg:bg-linear-to-l" />
+
       <div className="container-page grid w-full max-w-6xl items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1fr_28rem] lg:gap-16">
-      <section aria-labelledby="auth-panel-title" className="hidden max-w-lg space-y-8 lg:block">
-        <div className="space-y-4">
-          <p className="label-style text-xs text-band-accent animate-rise-in" style={{ animationDelay: "500ms" }}>
-            {t("common.appName")}
-          </p>
-          <h2 id="auth-panel-title" className="text-4xl font-bold text-on-band animate-rise-in xl:text-5xl" style={{ animationDelay: "600ms" }}>
-            {t("auth.panelTitle")}
-          </h2>
-          <p className="text-lg text-on-band-muted animate-rise-in" style={{ animationDelay: "700ms" }}>
-            {t("auth.panelBody")}
-          </p>
-        </div>
-        <ul className="divide-y divide-on-band/15 border-y border-on-band/15">
-          {panelPoints.map((point, index) => (
-            <li
-              key={point.text}
-              className="flex items-center gap-3 py-3 font-medium text-on-band animate-rise-in"
-              style={{ animationDelay: `${800 + index * 90}ms` }}
-            >
-              <point.icon aria-hidden className="size-5 text-band-accent" />
-              {point.text}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <Card className="mx-auto w-full max-w-md space-y-6 p-6 shadow-pop animate-rise-in sm:p-8" style={{ animationDelay: "300ms" }}>
-        <div className="space-y-3 text-center">
-          <LogoMark className="mx-auto size-12" />
-          <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
-          <p className="text-text-muted">
-            {t("auth.subtitle")}
-          </p>
-        </div>
-
-        <div
-          role="group"
-          className="grid grid-cols-3 gap-1 rounded-xl bg-surface-muted p-1"
-          aria-label={t("auth.methods")}
-        >
-          {(["signIn", "signUp", "magicLink"] as const).map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => changeMode(item)}
-              aria-pressed={mode === item}
-              className={cn(
-                "min-h-11 rounded-lg px-2 py-2 text-sm font-semibold transition-[background-color,color,box-shadow] duration-200",
-                mode === item ? "bg-surface text-text shadow-card" : "text-text-muted hover:text-text",
-              )}
-            >
-              {t(`auth.tab_${item}`)}
-            </button>
-          ))}
-        </div>
-
-        {error && <Alert tone="danger">{error}</Alert>}
-
-        {success && (
-          <Alert
-            tone="success"
-            title={
-              success === "confirm"
-                ? t("auth.confirmSentTitle")
-                : t("auth.magicSentTitle")
-            }
-          >
-            {t("auth.checkInbox", { email })}
-          </Alert>
-        )}
-
-        {success === "confirm" && (
-          <div className="space-y-3">
-            <Button
-              type="button"
-              block
-              variant="secondary"
-              disabled={resending}
-              onClick={handleResendConfirmation}
-            >
-              {resending
-                ? t("common.loading")
-                : t("auth.resendConfirmation")}
-            </Button>
-
-            {resendSent && (
-              <Alert tone="success">
-                {t("auth.resendSuccess")}
-              </Alert>
-            )}
+        <section aria-labelledby="auth-panel-title" className="hidden max-w-lg space-y-8 lg:block">
+          <div className="space-y-4">
+            <p className="label-style text-xs text-band-accent animate-rise-in" style={{ animationDelay: "500ms" }}>
+              {t("common.appName")}
+            </p>
+            <h2 id="auth-panel-title" className="text-4xl font-bold text-on-band animate-rise-in xl:text-5xl" style={{ animationDelay: "600ms" }}>
+              {t("auth.panelTitle")}
+            </h2>
+            <p className="text-lg text-on-band-muted animate-rise-in" style={{ animationDelay: "700ms" }}>
+              {t("auth.panelBody")}
+            </p>
           </div>
-        )}
 
-        <form key={mode} onSubmit={handleSubmit} className="space-y-4 animate-fade-rise">
-          {mode === "signUp" && (
-            <Field
-              id="displayName"
-              label={t("auth.displayName")}
+          <ul className="divide-y divide-on-band/15 border-y border-on-band/15">
+            {panelPoints.map((point, index) => (
+              <li
+                key={point.text}
+                className="flex items-center gap-3 py-3 font-medium text-on-band animate-rise-in"
+                style={{ animationDelay: `${800 + index * 90}ms` }}
+              >
+                <point.icon aria-hidden className="size-5 text-band-accent" />
+                {point.text}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <Card className="mx-auto w-full max-w-md space-y-6 p-6 shadow-pop animate-rise-in sm:p-8" style={{ animationDelay: "300ms" }}>
+          <div className="space-y-3 text-center">
+            <LogoMark className="mx-auto size-12" />
+            <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
+            <p className="text-text-muted">{t("auth.subtitle")}</p>
+          </div>
+
+          <div
+            role="group"
+            className="grid grid-cols-3 gap-1 rounded-xl bg-surface-muted p-1"
+            aria-label={t("auth.methods")}
+          >
+            {(["signIn", "signUp", "magicLink"] as const).map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => changeMode(item)}
+                aria-pressed={mode === item}
+                className={cn(
+                  "min-h-11 rounded-lg px-2 py-2 text-sm font-semibold transition-[background-color,color,box-shadow] duration-200",
+                  mode === item
+                    ? "bg-surface text-text shadow-card"
+                    : "text-text-muted hover:text-text",
+                )}
+              >
+                {t(`auth.tab_${item}`)}
+              </button>
+            ))}
+          </div>
+
+          {error && <Alert tone="danger">{error}</Alert>}
+
+          {success && (
+            <Alert
+              tone="success"
+              title={
+                success === "confirm"
+                  ? t("auth.confirmSentTitle")
+                  : t("auth.magicSentTitle")
+              }
             >
-              <Input
-                id="displayName"
-                name="displayName"
-                type="text"
-                autoComplete="name"
-                maxLength={80}
-                required
-                value={displayName}
-                onChange={(event) =>
-                  setDisplayName(event.target.value)
-                }
-              />
-            </Field>
+              {t("auth.checkInbox", { email })}
+            </Alert>
           )}
 
-          <Field id="email" label={t("auth.email")}>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </Field>
+          {success === "confirm" && (
+            <div className="space-y-3">
+              <Button
+                type="button"
+                block
+                variant="secondary"
+                disabled={resending}
+                onClick={handleResendConfirmation}
+              >
+                {resending
+                  ? t("common.loading")
+                  : t("auth.resendConfirmation")}
+              </Button>
 
-          {mode !== "magicLink" && (
-            <Field
-              id="password"
-              label={t("auth.password")}
-              hint={mode === "signUp" ? t("auth.passwordHint") : undefined}
-            >
+              {resendSent && (
+                <Alert tone="success">
+                  {t("auth.resendSuccess")}
+                </Alert>
+              )}
+            </div>
+          )}
+
+          <form key={mode} onSubmit={handleSubmit} className="space-y-4 animate-fade-rise">
+            {mode === "signUp" && (
+              <Field id="displayName" label={t("auth.displayName")}>
+                <Input
+                  id="displayName"
+                  name="displayName"
+                  type="text"
+                  autoComplete="name"
+                  maxLength={80}
+                  required
+                  value={displayName}
+                  onChange={(event) => setDisplayName(event.target.value)}
+                />
+              </Field>
+            )}
+
+            <Field id="email" label={t("auth.email")}>
               <Input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </Field>
+
+            {mode !== "magicLink" && (
+              <Field
                 id="password"
-                name="password"
-                type="password"
-                autoComplete={
-                  mode === "signUp"
-                    ? "new-password"
-                    : "current-password"
-                }
-                minLength={8}
-                required
-                value={password}
-                onChange={(event) =>
-                  setPassword(event.target.value)
-                }
-              />
-            </Field>
-          )}
+                label={t("auth.password")}
+                hint={mode === "signUp" ? t("auth.passwordHint") : undefined}
+              >
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete={
+                    mode === "signUp"
+                      ? "new-password"
+                      : "current-password"
+                  }
+                  minLength={8}
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </Field>
+            )}
 
-          <Button type="submit" size="lg" block disabled={busy}>
-            {busy && <LoaderCircle aria-hidden className="size-5 animate-spin" />}
-            {busy ? t("common.loading") : submitLabel}
-          </Button>
-        </form>
-      </Card>
+            <Button type="submit" size="lg" block disabled={busy}>
+              {busy && <LoaderCircle aria-hidden className="size-5 animate-spin" />}
+              {busy ? t("common.loading") : submitLabel}
+            </Button>
+          </form>
+        </Card>
       </div>
     </div>
   );
