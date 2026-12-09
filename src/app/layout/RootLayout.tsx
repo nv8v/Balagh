@@ -105,6 +105,7 @@ function SiteFooter() {
       links: [
         { to: "/#faq", label: t("footer.faq") },
         { to: "/contact", label: t("footer.contact") },
+        { to: "/settings", label: t("settings.title") },
       ],
     },
     {

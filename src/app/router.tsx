@@ -33,6 +33,10 @@ export const router = createBrowserRouter(
           lazy: page(() => import("@/features/legal/ContactPage")),
         },
         {
+          path: "settings",
+          lazy: page(() => import("@/features/settings/SettingsPage")),
+        },
+        {
           element: <RequireBackend />,
           children: [
             {
