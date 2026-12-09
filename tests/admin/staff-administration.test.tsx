@@ -129,6 +129,15 @@ describe("departments and categories page", () => {
     expect(saveDepartment.mutateAsync).not.toHaveBeenCalled();
   });
 
+  it("offers only the icons the app can draw for categories", () => {
+    renderPage(<AdminReferencePage />);
+    fireEvent.click(screen.getByRole("button", { name: "Add a category" }));
+    const dialog = screen.getByRole("dialog", { name: "Add a category" });
+    const icon = within(dialog).getByRole("combobox", { name: /Icon/ }) as HTMLSelectElement;
+    expect(icon.value).toBe("circle-help");
+    expect([...icon.options].map((option) => option.value)).toContain("lightbulb");
+  });
+
   it("saves trimmed names and drops empty optional languages", async () => {
     saveDepartment.mutateAsync.mockResolvedValue(undefined);
     renderPage(<AdminReferencePage />);

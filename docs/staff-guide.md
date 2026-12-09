@@ -76,7 +76,8 @@ The database applies the new role to the person's next request; their open pages
 - French, Arabic, Darija and English names are required; Tamazight, Spanish and German fall back to French when
   empty. The table shows how many languages are missing.
 - The identifier (`roads`, `street-lights`) cannot change after creation. Use lowercase letters, digits and hyphens.
-- Category icons are [Lucide](https://lucide.dev/icons/) names.
+- Category icons come from a fixed list with a preview. A new icon needs a code change in
+  `src/features/reports-ui/CategoryIcon.tsx`.
 - A department cannot be switched off while agents are assigned to it or an active category sends reports to it.
   Reassign those first.
 - Switching off a category hides it from the report form. Existing reports keep it.

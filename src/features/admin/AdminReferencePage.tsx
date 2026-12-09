@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAdminReference, useSaveCategory, useSaveDepartment, type Category, type Department } from "@/data/admin";
 import type { LabelLocaleCode, Labels, LocaleCode } from "@/data/database.types";
 import { errorMessageKey } from "@/domain/errors";
+import { CategoryIcon, categoryIconNames } from "@/features/reports-ui/CategoryIcon";
 import { languages } from "@/i18n/languages";
 import { useFormat } from "@/i18n/formatting";
 import { Alert } from "@/shared/ui/Alert";
@@ -39,12 +40,12 @@ function ReferenceDialog({ editing, departments, onClose }: { editing: Editing; 
   const [itemId, setItemId] = useState(item?.id ?? "");
   const [labels, setLabels] = useState<Partial<Record<LocaleCode, string>>>(item?.labels ?? {});
   const [active, setActive] = useState(item?.active ?? true);
-  const [icon, setIcon] = useState(category?.icon ?? "");
+  const [icon, setIcon] = useState(category?.icon ?? "circle-help");
   const [defaultDepartment, setDefaultDepartment] = useState(category?.default_department_id ?? "");
   const [submitted, setSubmitted] = useState(false);
 
   const idError = !ID_PATTERN.test(itemId) ? t("admin.reference.idInvalid") : undefined;
-  const iconError = editing.kind === "category" && !ID_PATTERN.test(icon) ? t("admin.reference.iconInvalid") : undefined;
+  const iconError = editing.kind === "category" && !categoryIconNames.includes(icon) ? t("admin.reference.iconInvalid") : undefined;
   const labelError = (code: LocaleCode) => {
     const value = labels[code]?.trim() ?? "";
     if (requiredLabels.includes(code as LabelLocaleCode) && !value) return t("admin.reference.labelRequired");
@@ -128,14 +129,24 @@ function ReferenceDialog({ editing, departments, onClose }: { editing: Editing; 
         {editing.kind === "category" && (
           <>
             <Field id={`${id}-icon`} label={t("admin.reference.icon")} hint={t("admin.reference.iconHint")} error={show(iconError)}>
-              <Input
-                id={`${id}-icon`}
-                value={icon}
-                dir="ltr"
-                onChange={(event) => setIcon(event.target.value.toLowerCase())}
-                aria-invalid={Boolean(show(iconError))}
-                aria-describedby={`${id}-icon-hint${show(iconError) ? ` ${id}-icon-error` : ""}`}
-              />
+              <div className="flex items-center gap-3">
+                <CategoryIcon icon={icon} />
+                <Select
+                  id={`${id}-icon`}
+                  value={icon}
+                  dir="ltr"
+                  onChange={(event) => setIcon(event.target.value)}
+                  aria-invalid={Boolean(show(iconError))}
+                  aria-describedby={`${id}-icon-hint${show(iconError) ? ` ${id}-icon-error` : ""}`}
+                >
+                  {!categoryIconNames.includes(icon) && <option value={icon}>{icon}</option>}
+                  {categoryIconNames.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
             </Field>
             <Field id={`${id}-department`} label={t("admin.reference.defaultDepartment")}>
               <Select id={`${id}-department`} value={defaultDepartment} onChange={(event) => setDefaultDepartment(event.target.value)}>
