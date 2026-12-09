@@ -8,7 +8,8 @@
     "retry": "Try again",
     "optional": "Optional",
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "opensNewTab": "(opens in a new tab)"
   },
   "nav": {
     "primary": "Main navigation",
@@ -251,7 +252,8 @@
     "gpsInsecure": "Location detection needs a secure (https) connection. Place the pin on the map instead.",
     "gpsTimeout": "Locating took too long. Try again or place the pin on the map.",
     "gpsImprecise": "Your device could only estimate your position roughly. Place the pin on the map instead.",
-    "pinOutside": "This spot is outside the area covered by Balagh. Choose a place inside the covered area."
+    "pinOutside": "This spot is outside the area covered by Balagh. Choose a place inside the covered area.",
+    "consentNotice": "Your browser only asks for your position when you tap “Use my position”. Staff handling the report see the exact spot; the public map shows it 15 to 35 m away."
   },
   "photos": {
     "title": "Photos",
@@ -281,7 +283,8 @@
     "cameraDenied": "Camera access was refused. Allow the camera for this site in your browser settings to add photos. Photos from the gallery are not accepted.",
     "cameraNotFound": "No camera was found on this device. Photos can only be taken with a camera.",
     "cameraInUse": "The camera is being used by another app. Close it and try again.",
-    "cameraFailed": "The camera could not be started. Please try again."
+    "cameraFailed": "The camera could not be started. Please try again.",
+    "consentNotice": "Photos are public: they appear on the map with your report. Avoid faces, number plates and the inside of homes."
   },
   "map": { "loading": "Loading the map…" },
   "publicMap": {
@@ -458,5 +461,8 @@
     "title": "Page not found",
     "body": "The link may be wrong or the page may have moved.",
     "home": "Back to home"
+  },
+  "consent": {
+    "privacyLink": "How we use your data"
   }
 }

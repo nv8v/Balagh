@@ -8,7 +8,8 @@
     "retry": "Reintentar",
     "optional": "Opcional",
     "cancel": "Cancelar",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "opensNewTab": "(se abre en una pestaña nueva)"
   },
   "nav": {
     "primary": "Navegación principal",
@@ -251,7 +252,8 @@
     "gpsInsecure": "Detectar la ubicación requiere una conexión segura (https). Coloca el marcador en el mapa.",
     "gpsTimeout": "La localización ha tardado demasiado. Inténtalo de nuevo o coloca el marcador en el mapa.",
     "gpsImprecise": "Tu dispositivo solo ha podido estimar tu posición de forma aproximada. Coloca el marcador en el mapa.",
-    "pinOutside": "Este lugar está fuera de la zona que cubre Balagh. Elige un lugar dentro de la zona cubierta."
+    "pinOutside": "Este lugar está fuera de la zona que cubre Balagh. Elige un lugar dentro de la zona cubierta.",
+    "consentNotice": "Tu navegador solo pide tu posición si tocas «Usar mi posición». El personal que tramita el aviso ve el punto exacto; el mapa público lo muestra desplazado entre 15 y 35 m."
   },
   "photos": {
     "title": "Fotos",
@@ -281,7 +283,8 @@
     "cameraDenied": "Se ha denegado el acceso a la cámara. Permítelo para este sitio en los ajustes del navegador para añadir fotos. No se aceptan fotos de la galería.",
     "cameraNotFound": "No se ha encontrado ninguna cámara en este dispositivo. Las fotos solo se pueden hacer con una cámara.",
     "cameraInUse": "Otra aplicación está usando la cámara. Ciérrala e inténtalo de nuevo.",
-    "cameraFailed": "No se pudo iniciar la cámara. Inténtalo de nuevo."
+    "cameraFailed": "No se pudo iniciar la cámara. Inténtalo de nuevo.",
+    "consentNotice": "Las fotos son públicas: aparecen en el mapa con tu aviso. Evita rostros, matrículas y el interior de viviendas."
   },
   "map": { "loading": "Cargando el mapa…" },
   "publicMap": {
@@ -458,5 +461,8 @@
     "title": "Página no encontrada",
     "body": "Puede que el enlace sea incorrecto o que la página se haya movido.",
     "home": "Volver al inicio"
+  },
+  "consent": {
+    "privacyLink": "Cómo usamos tus datos"
   }
 }

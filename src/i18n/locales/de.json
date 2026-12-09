@@ -8,7 +8,8 @@
     "retry": "Erneut versuchen",
     "optional": "Optional",
     "cancel": "Abbrechen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "opensNewTab": "(öffnet in einem neuen Tab)"
   },
   "nav": {
     "primary": "Hauptnavigation",
@@ -251,7 +252,8 @@
     "gpsInsecure": "Die Standortermittlung braucht eine sichere Verbindung (https). Setze die Markierung stattdessen auf der Karte.",
     "gpsTimeout": "Die Ortung hat zu lange gedauert. Versuch es noch einmal oder setze die Markierung auf der Karte.",
     "gpsImprecise": "Dein Gerät konnte deine Position nur grob schätzen. Setze die Markierung stattdessen auf der Karte.",
-    "pinOutside": "Dieser Ort liegt außerhalb des Gebiets von Balagh. Wähle einen Ort innerhalb des Gebiets."
+    "pinOutside": "Dieser Ort liegt außerhalb des Gebiets von Balagh. Wähle einen Ort innerhalb des Gebiets.",
+    "consentNotice": "Ihr Browser fragt nur nach Ihrer Position, wenn Sie auf „Meine Position verwenden“ tippen. Das bearbeitende Personal sieht den genauen Punkt; die öffentliche Karte zeigt ihn um 15 bis 35 m verschoben."
   },
   "photos": {
     "title": "Fotos",
@@ -281,7 +283,8 @@
     "cameraDenied": "Der Kamerazugriff wurde verweigert. Erlaube ihn für diese Seite in den Browsereinstellungen, um Fotos hinzuzufügen. Fotos aus der Galerie werden nicht akzeptiert.",
     "cameraNotFound": "Auf diesem Gerät wurde keine Kamera gefunden. Fotos können nur mit einer Kamera aufgenommen werden.",
     "cameraInUse": "Die Kamera wird von einer anderen App verwendet. Schließ sie und versuch es noch einmal.",
-    "cameraFailed": "Die Kamera konnte nicht gestartet werden. Bitte versuch es noch einmal."
+    "cameraFailed": "Die Kamera konnte nicht gestartet werden. Bitte versuch es noch einmal.",
+    "consentNotice": "Fotos sind öffentlich: Sie erscheinen mit Ihrer Meldung auf der Karte. Vermeiden Sie Gesichter, Kennzeichen und das Innere von Wohnungen."
   },
   "map": { "loading": "Karte wird geladen…" },
   "publicMap": {
@@ -458,5 +461,8 @@
     "title": "Seite nicht gefunden",
     "body": "Der Link ist vielleicht falsch oder die Seite wurde verschoben.",
     "home": "Zur Startseite"
+  },
+  "consent": {
+    "privacyLink": "Wie wir Ihre Daten verwenden"
   }
 }

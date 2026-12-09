@@ -1,4 +1,4 @@
-import { Camera, Check, LoaderCircle, RefreshCcw, SwitchCamera, X } from "lucide-react";
+import { Camera, Check, LoaderCircle, RefreshCcw, ShieldCheck, SwitchCamera, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cameraConstraints, cameraProblem, cameraSupportProblem, nextCameraId, type CameraProblem, type Facing } from "@/domain/camera";
@@ -6,6 +6,7 @@ import { captureVideoFrame, processPhoto, validatePhotoFile, type ProcessedPhoto
 import { limits } from "@/domain/limits";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/Button";
+import { PrivacyNoticeLink } from "./PrivacyNoticeLink";
 
 export interface PickedPhoto {
   id: string;
@@ -256,10 +257,18 @@ export function PhotoPicker({ photos, onAdd, onRemove }: Props) {
       </div>
 
       {!open && !full && (
-        <Button variant="secondary" onClick={() => void startStream({ facing: "environment" })}>
-          <Camera aria-hidden className="size-5" />
-          {photos.length === 0 ? t("photos.openCamera") : t("photos.addAnother")}
-        </Button>
+        <>
+          <p id="photo-consent" className="flex items-start gap-2 rounded-xl border border-primary/20 bg-accent p-3 text-sm text-on-accent">
+            <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <span>
+              {t("photos.consentNotice")} <PrivacyNoticeLink section="photos-location" />
+            </span>
+          </p>
+          <Button variant="secondary" onClick={() => void startStream({ facing: "environment" })} aria-describedby="photo-consent">
+            <Camera aria-hidden className="size-5" />
+            {photos.length === 0 ? t("photos.openCamera") : t("photos.addAnother")}
+          </Button>
+        </>
       )}
 
       <p className="text-sm text-text-muted">{t("photos.hint", { max: limits.photosMax, count: photos.length })}</p>

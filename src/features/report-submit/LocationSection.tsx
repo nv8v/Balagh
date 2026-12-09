@@ -7,6 +7,7 @@ import { evaluateFix, isValidLatLng, isWithinBounds, type LatLng } from "@/domai
 import { cityView } from "@/features/map/cityView";
 import { Button } from "@/shared/ui/Button";
 import { LoadingState } from "@/shared/ui/States";
+import { PrivacyNoticeLink } from "./PrivacyNoticeLink";
 
 const LocationPicker = lazy(() => import("@/features/map/LocationPicker"));
 
@@ -54,13 +55,14 @@ function geolocationSupport(): GpsState | null {
 }
 
 /**
- * Location step: on entry the browser is asked once for the position (unless a pin is already set),
- * the pin is placed and the map centred on it; the citizen can always move it or place it by hand.
- * A reading is only used when it is valid, precise enough and inside the city.
+ * Location step: the browser is only asked for the position after the citizen has read the notice and
+ * tapped "Use my position". If they already granted it on an earlier visit, the pin is placed on entry.
+ * The citizen can always move the pin or place it by hand. A reading is only used when it is valid,
+ * precise enough and inside the city.
  */
 export function LocationSection({ city, value, onChange, errorId }: Props) {
   const { t } = useTranslation();
-  const [gps, setGps] = useState<GpsState>(() => (value ? "idle" : (geolocationSupport() ?? "locating")));
+  const [gps, setGps] = useState<GpsState>(() => (value ? "idle" : (geolocationSupport() ?? "idle")));
   const [accuracy, setAccuracy] = useState<number | null>(null);
   const [recenterKey, setRecenterKey] = useState(0);
   const map = useRef<LeafletMap | null>(null);
@@ -94,20 +96,20 @@ export function LocationSection({ city, value, onChange, errorId }: Props) {
   }
 
   const autoLocate = useEffectEvent((isCancelled: () => boolean) => {
-    const permissions = navigator.permissions?.query({ name: "geolocation" });
-    if (!permissions) return locate();
-    permissions
+    navigator.permissions
+      ?.query({ name: "geolocation" })
       .then((status) => {
         if (isCancelled()) return;
         if (status.state === "denied") setGps("denied");
-        else locate();
+        else if (status.state === "granted") {
+          setGps("locating");
+          locate();
+        }
       })
-      .catch(() => {
-        if (!isCancelled()) locate();
-      });
+      .catch(() => undefined);
   });
 
-  // Ask for the position once when the step opens without a pin.
+  // Without a pin, reuse a permission the citizen already gave; never trigger the browser prompt unasked.
   const startedWithPin = useRef(Boolean(value));
   useEffect(() => {
     if (startedWithPin.current || geolocationSupport()) return;
@@ -147,12 +149,22 @@ export function LocationSection({ city, value, onChange, errorId }: Props) {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-accent p-4 text-on-accent">
+      <div id="location-consent" className="flex items-start gap-3 rounded-xl border border-primary/20 bg-accent p-4 text-on-accent">
         <ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0" />
-        <p>{t("location.gpsExplanation")}</p>
+        <div className="space-y-1">
+          <p>{t("location.gpsExplanation")}</p>
+          <p className="text-sm">
+            {t("location.consentNotice")} <PrivacyNoticeLink section="photos-location" />
+          </p>
+        </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" onClick={requestGpsLocation} disabled={gps === "locating"} aria-describedby={errorId}>
+        <Button
+          variant="secondary"
+          onClick={requestGpsLocation}
+          disabled={gps === "locating"}
+          aria-describedby={["location-consent", errorId].filter(Boolean).join(" ")}
+        >
           {gps === "locating" ? <LoaderCircle aria-hidden className="size-5 animate-spin" /> : <LocateFixed aria-hidden className="size-5" />}
           {gps === "locating" ? t("location.locating") : t("location.useGps")}
         </Button>

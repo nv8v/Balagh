@@ -8,7 +8,8 @@
     "retry": "Réessayer",
     "optional": "Facultatif",
     "cancel": "Annuler",
-    "close": "Fermer"
+    "close": "Fermer",
+    "opensNewTab": "(s'ouvre dans un nouvel onglet)"
   },
   "nav": {
     "primary": "Navigation principale",
@@ -251,7 +252,8 @@
     "gpsInsecure": "La détection de la position exige une connexion sécurisée (https). Placez le repère sur la carte.",
     "gpsTimeout": "La localisation a pris trop de temps. Réessayez ou placez le repère sur la carte.",
     "gpsImprecise": "Votre appareil n'a pu estimer votre position que grossièrement. Placez le repère sur la carte.",
-    "pinOutside": "Cet endroit est en dehors de la zone couverte par Balagh. Choisissez un lieu dans la zone couverte."
+    "pinOutside": "Cet endroit est en dehors de la zone couverte par Balagh. Choisissez un lieu dans la zone couverte.",
+    "consentNotice": "Votre navigateur ne demande votre position que si vous touchez « Utiliser ma position ». Les agents qui traitent le signalement voient le point exact ; la carte publique l'affiche décalé de 15 à 35 m."
   },
   "photos": {
     "title": "Photos",
@@ -281,7 +283,8 @@
     "cameraDenied": "L'accès à l'appareil photo a été refusé. Autorisez-le pour ce site dans les réglages du navigateur pour ajouter des photos. Les photos de la galerie ne sont pas acceptées.",
     "cameraNotFound": "Aucun appareil photo n'a été trouvé sur cet appareil. Les photos ne peuvent être prises qu'avec un appareil photo.",
     "cameraInUse": "L'appareil photo est utilisé par une autre application. Fermez-la et réessayez.",
-    "cameraFailed": "Impossible de démarrer l'appareil photo. Réessayez."
+    "cameraFailed": "Impossible de démarrer l'appareil photo. Réessayez.",
+    "consentNotice": "Les photos sont publiques : elles apparaissent sur la carte avec votre signalement. Évitez les visages, les plaques d'immatriculation et l'intérieur des habitations."
   },
   "map": { "loading": "Chargement de la carte…" },
   "publicMap": {
@@ -458,5 +461,8 @@
     "title": "Page introuvable",
     "body": "Le lien est peut-être erroné ou la page a été déplacée.",
     "home": "Retour à l'accueil"
+  },
+  "consent": {
+    "privacyLink": "Comment nous utilisons vos données"
   }
 }

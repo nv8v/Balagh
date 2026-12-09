@@ -49,7 +49,7 @@ const content: LegalContent = {
         title: "Fotos und Standort",
         paragraphs: [
           "Fotos werden mit der Kamera Ihres Telefons aufgenommen. Vor dem Hochladen werden sie verkleinert und ihre Metadaten (EXIF, einschließlich GPS-Position und Gerätemodell) entfernt. Fotografieren Sie möglichst keine Gesichter oder Kennzeichen.",
-          "Ihre Position wird nur abgefragt, wenn Sie auf „Meinen Standort verwenden“ tippen. Sie dient nur dazu, die Markierung für diese Meldung zu setzen; Sie können sie verschieben oder von Hand setzen. Den genauen Standort sieht nur das Personal, das die Meldung bearbeitet.",
+          "Ihre Position wird nur abgefragt, wenn Sie auf „Meine Position verwenden“ tippen. Sie dient nur dazu, die Markierung für diese Meldung zu setzen; Sie können sie verschieben oder von Hand setzen. Den genauen Standort sieht nur das Personal, das die Meldung bearbeitet.",
         ],
       },
       {
