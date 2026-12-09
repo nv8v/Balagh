@@ -490,5 +490,28 @@
   },
   "consent": {
     "privacyLink": "Wie wir Ihre Daten verwenden"
+  },
+  "faq": {
+    "description": "Antworten auf die häufigsten Fragen zu Meldungen, Datenschutz und Verfolgung.",
+    "topics": "Themen",
+    "allQuestions": "Alle Fragen",
+    "groupReporting": "Ein Problem melden",
+    "groupPrivacy": "Datenschutz und Ihre Daten",
+    "groupFollow": "Eine Meldung verfolgen",
+    "groupHelp": "Hilfe",
+    "notPostQ": "Was sollte ich nicht senden?",
+    "notPostA": "Keine Gesichter oder Kennzeichen auf Fotos, kein Inneres von Wohnungen, keine Namen oder Telefonnummern in der Beschreibung, keine Beleidigungen. Balagh ist kein Notdienst: Ist jemand in Gefahr, rufen Sie 19 oder 15 an.",
+    "locationQ": "Wer sieht den genauen Standort?",
+    "locationA": "Nur das Personal, das die Meldung bearbeitet. Die öffentliche Karte zeigt einen um 15 bis 35 Meter verschobenen Punkt. Ihre Position wird nur abgefragt, wenn Sie auf „Meine Position verwenden“ tippen.",
+    "dataQ": "Wie lade ich meine Daten herunter oder lösche sie?",
+    "dataA": "In den Einstellungen unter „Ihre Daten“. Beim Löschen des Kontos werden Name und E-Mail-Adresse entfernt; Ihre Meldungen bleiben ohne Verbindung zu Ihnen öffentlich.",
+    "emailsQ": "Bekomme ich E-Mails?",
+    "emailsA": "Ja, für Ihr Konto (Bestätigung, Anmeldelink, Passwort). Status-E-Mails kommen, wenn sich der Status einer Meldung ändert, sofern Sie sie in den Einstellungen eingeschaltet lassen. Jede E-Mail enthält einen Abmeldelink.",
+    "languagesQ": "In welchen Sprachen kann ich Balagh nutzen?",
+    "languagesA": "Französisch, Arabisch, Darija, Amazigh (Tifinagh), Englisch, Spanisch und Deutsch. Ändern Sie die Sprache im Seitenkopf oder in den Einstellungen; sie wird in Ihrem Konto gespeichert.",
+    "contactQ": "Wie erreiche ich das Team?",
+    "contactA": "Nutzen Sie das Formular auf der Kontaktseite für Fragen zu Balagh oder zu Ihren Daten. Für ein Problem im öffentlichen Raum nutzen Sie das Meldeformular: Es geht direkt an die zuständige Stelle.",
+    "stillQuestion": "Noch eine Frage?",
+    "contactCta": "Schreiben Sie uns"
   }
 }

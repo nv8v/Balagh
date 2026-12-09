@@ -490,5 +490,28 @@
   },
   "consent": {
     "privacyLink": "Comment nous utilisons vos données"
+  },
+  "faq": {
+    "description": "Les réponses aux questions les plus fréquentes sur les signalements, la vie privée et le suivi.",
+    "topics": "Thèmes",
+    "allQuestions": "Toutes les questions",
+    "groupReporting": "Signaler un problème",
+    "groupPrivacy": "Vie privée et données",
+    "groupFollow": "Suivre un signalement",
+    "groupHelp": "Aide",
+    "notPostQ": "Que faut-il éviter d'envoyer ?",
+    "notPostA": "Pas de visages ni de plaques d'immatriculation sur les photos, pas d'intérieur d'habitation, pas de nom ni de numéro de téléphone dans la description, pas d'insultes. Balagh n'est pas un service d'urgence : en cas de danger, appelez le 19 ou le 15.",
+    "locationQ": "Qui voit l'emplacement exact ?",
+    "locationA": "Seuls les agents qui traitent le signalement. La carte publique montre un point décalé de 15 à 35 mètres. Votre position n'est demandée que si vous touchez « Utiliser ma position ».",
+    "dataQ": "Comment télécharger ou supprimer mes données ?",
+    "dataA": "Dans Réglages, section « Vos données ». La suppression du compte efface votre nom et votre adresse e-mail ; vos signalements restent publics, sans lien avec vous.",
+    "emailsQ": "Vais-je recevoir des e-mails ?",
+    "emailsA": "Oui pour le compte (confirmation, lien de connexion, mot de passe). Les e-mails de suivi arrivent quand le statut d'un signalement change, si vous les gardez activés dans les Réglages. Chaque e-mail contient un lien de désinscription.",
+    "languagesQ": "Dans quelles langues puis-je utiliser Balagh ?",
+    "languagesA": "En français, arabe, darija, amazighe (tifinagh), anglais, espagnol et allemand. Changez de langue dans l'en-tête ou dans les Réglages ; elle est enregistrée sur votre compte.",
+    "contactQ": "Comment contacter l'équipe ?",
+    "contactA": "Utilisez le formulaire de la page Contact pour une question sur Balagh ou vos données. Pour un problème dans l'espace public, utilisez le formulaire de signalement : il arrive directement au service concerné.",
+    "stillQuestion": "Vous avez encore une question ?",
+    "contactCta": "Nous écrire"
   }
 }

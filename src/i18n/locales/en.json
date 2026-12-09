@@ -490,5 +490,28 @@
   },
   "consent": {
     "privacyLink": "How we use your data"
+  },
+  "faq": {
+    "description": "Answers to the most common questions about reporting, privacy and following a report.",
+    "topics": "Topics",
+    "allQuestions": "All questions",
+    "groupReporting": "Reporting a problem",
+    "groupPrivacy": "Privacy and your data",
+    "groupFollow": "Following a report",
+    "groupHelp": "Help",
+    "notPostQ": "What should I avoid sending?",
+    "notPostA": "No faces or number plates in photos, no inside of homes, no names or phone numbers in the description, no insults. Balagh is not an emergency service: if someone is in danger, call 19 or 15.",
+    "locationQ": "Who sees the exact location?",
+    "locationA": "Only the staff handling the report. The public map shows a point 15 to 35 metres away. Your position is only requested when you tap “Use my position”.",
+    "dataQ": "How do I download or delete my data?",
+    "dataA": "In Settings, under “Your data”. Deleting your account erases your name and email address; your reports stay public, with no link to you.",
+    "emailsQ": "Will I receive emails?",
+    "emailsA": "Yes for your account (confirmation, sign-in link, password). Follow-up emails arrive when a report's status changes, if you keep them on in Settings. Every email has an unsubscribe link.",
+    "languagesQ": "Which languages can I use Balagh in?",
+    "languagesA": "French, Arabic, Darija, Amazigh (Tifinagh), English, Spanish and German. Change the language in the header or in Settings; it is saved on your account.",
+    "contactQ": "How do I contact the team?",
+    "contactA": "Use the form on the Contact page for a question about Balagh or your data. For a problem in a public space, use the report form: it goes straight to the responsible service.",
+    "stillQuestion": "Still have a question?",
+    "contactCta": "Write to us"
   }
 }

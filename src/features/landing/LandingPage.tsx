@@ -313,6 +313,10 @@ export default function LandingPage() {
                 </div>
               </details>
             ))}
+            <Link to="/faq" className="link-underline mt-6 inline-flex min-h-11 items-center gap-2 font-semibold">
+              {t("faq.allQuestions")}
+              <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+            </Link>
           </Reveal>
         </div>
       </section>

@@ -490,5 +490,28 @@
   },
   "consent": {
     "privacyLink": "Cómo usamos tus datos"
+  },
+  "faq": {
+    "description": "Respuestas a las preguntas más frecuentes sobre los avisos, la privacidad y el seguimiento.",
+    "topics": "Temas",
+    "allQuestions": "Todas las preguntas",
+    "groupReporting": "Avisar de un problema",
+    "groupPrivacy": "Privacidad y datos",
+    "groupFollow": "Seguir un aviso",
+    "groupHelp": "Ayuda",
+    "notPostQ": "¿Qué debo evitar enviar?",
+    "notPostA": "Nada de rostros ni matrículas en las fotos, ni interiores de viviendas, ni nombres o teléfonos en la descripción, ni insultos. Balagh no es un servicio de emergencias: si alguien está en peligro, llama al 19 o al 15.",
+    "locationQ": "¿Quién ve la ubicación exacta?",
+    "locationA": "Solo el personal que tramita el aviso. El mapa público muestra un punto desplazado entre 15 y 35 metros. Tu posición solo se pide si tocas «Usar mi posición».",
+    "dataQ": "¿Cómo descargo o elimino mis datos?",
+    "dataA": "En Ajustes, en «Tus datos». Al eliminar la cuenta se borran tu nombre y tu correo; tus avisos siguen siendo públicos, sin vínculo contigo.",
+    "emailsQ": "¿Recibiré correos?",
+    "emailsA": "Sí, los de la cuenta (confirmación, enlace de acceso, contraseña). Los correos de seguimiento llegan cuando cambia el estado de un aviso, si los mantienes activados en Ajustes. Cada correo incluye un enlace para darte de baja.",
+    "languagesQ": "¿En qué idiomas puedo usar Balagh?",
+    "languagesA": "En francés, árabe, dariya, amazigh (tifinagh), inglés, español y alemán. Cambia el idioma en la cabecera o en Ajustes; se guarda en tu cuenta.",
+    "contactQ": "¿Cómo contacto con el equipo?",
+    "contactA": "Usa el formulario de la página de contacto para preguntas sobre Balagh o tus datos. Para un problema en el espacio público, usa el formulario de aviso: llega directamente al servicio responsable.",
+    "stillQuestion": "¿Te queda alguna pregunta?",
+    "contactCta": "Escríbenos"
   }
 }
