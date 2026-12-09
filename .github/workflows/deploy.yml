@@ -68,6 +68,9 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
           VITE_SECURE_PHOTO_UPLOAD: ${{ vars.VITE_SECURE_PHOTO_UPLOAD }}
+          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+          VITE_SENTRY_ENVIRONMENT: production
+          VITE_APP_RELEASE: ${{ github.sha }}
 
       - name: Configure SPA fallback for GitHub Pages
         run: cp dist/index.html dist/404.html

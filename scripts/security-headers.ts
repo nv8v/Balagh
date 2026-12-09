@@ -34,7 +34,17 @@ export function supabaseOrigins(url: string | undefined): { https: string; wss: 
   }
 }
 
-export function buildCsp(options: { supabaseUrl?: string; scriptHashes: string[]; meta?: boolean }): string {
+/** Origin that receives error reports, or nothing when the DSN is missing or not https. */
+export function sentryOrigin(dsn: string | undefined): string[] {
+  try {
+    const parsed = new URL(dsn ?? "");
+    return parsed.protocol === "https:" && parsed.username ? [parsed.origin] : [];
+  } catch {
+    return [];
+  }
+}
+
+export function buildCsp(options: { supabaseUrl?: string; sentryDsn?: string; scriptHashes: string[]; meta?: boolean }): string {
   const supabase = supabaseOrigins(options.supabaseUrl);
   const directives: Array<[string, string[]]> = [
     ["default-src", ["'self'"]],
@@ -42,7 +52,7 @@ export function buildCsp(options: { supabaseUrl?: string; scriptHashes: string[]
     ["style-src", ["'self'", "'unsafe-inline'"]],
     ["img-src", ["'self'", "data:", "blob:", supabase.https, OSM_TILES]],
     ["font-src", ["'self'"]],
-    ["connect-src", ["'self'", supabase.https, supabase.wss, TURNSTILE]],
+    ["connect-src", ["'self'", supabase.https, supabase.wss, TURNSTILE, ...sentryOrigin(options.sentryDsn)]],
     ["frame-src", [TURNSTILE]],
     ["worker-src", ["'self'", "blob:"]],
     ["media-src", ["'self'", "blob:"]],

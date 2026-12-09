@@ -74,8 +74,12 @@ Confirm each point with a Moroccan lawyer; the list is a starting point, not adv
 - [ ] Create the organisation and a browser project in the EU region; sign the DPA.
 - [ ] Turn off "Store IP addresses" / enable "Prevent storing of IP addresses" in project settings,
       and enable server-side data scrubbing (defaults plus `email`, `lat`, `lng`).
-- [ ] Set `VITE_SENTRY_DSN` (repository variable) and `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`,
-      `SENTRY_PROJECT` (repository secrets) for source-map upload from CI only.
+- [ ] Set `VITE_SENTRY_DSN` as a repository **variable** (the DSN is public). Builds without it send
+      nothing. Source maps are published with the site, so Sentry resolves stack traces without an
+      upload token; no Sentry secret is needed in CI.
+- [ ] If production moves to Vercel or Cloudflare Pages, add the Sentry ingest origin to
+      `connect-src` in `vercel.json` / `public/_headers` (the GitHub Pages meta CSP adds it automatically).
+- [ ] Set an alert rule (new issue, or more than 20 events in 5 minutes) to the on-call channel.
 
 ## Uptime and on-call
 
