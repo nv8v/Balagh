@@ -25,6 +25,12 @@ Confirm each point with a Moroccan lawyer; the list is a starting point, not adv
 - [ ] Approve the staff public-data rules (privacy policy section and `docs/staff-guide.md`).
 - [ ] Decide on anonymous reporting: choose (a), (b) or (c) in `docs/adr/0005-anonymous-reporting.md`.
 - [ ] Sign data-processing agreements with Supabase, the host, Resend and Sentry.
+- [ ] **Telegram new-report alerts** (`telegram-report-notify`, already live): every new report's
+      description, address, exact coordinates and photos are posted to a Telegram chat. This is not in
+      the privacy policy yet. Decide with the lawyer whether it may continue as is (Telegram is outside
+      Morocco; transfer authorisation, who is in the chat), should send less (for example no exact
+      coordinates or description), or should be replaced by staff email. Then update the privacy policy.
+      The feature is unchanged until you decide.
 
 ## Supabase
 

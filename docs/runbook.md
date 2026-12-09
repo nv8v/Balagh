@@ -113,6 +113,14 @@ where state = 'failed' order by updated_at desc limit 20;
 - **Resend manually**: `select public.retry_status_emails(100);`
 - Logs carry codes only. Do not add addresses or report content to logs while debugging.
 
+## Telegram new-report alerts
+
+A dashboard database webhook (`balagh-telegram-reports`, after insert on `public.reports`) calls
+`telegram-report-notify`, which waits up to about 12 seconds for the photos, then posts the report to
+`TELEGRAM_CHAT_ID`. The webhook is not in a migration because its definition holds the service-role
+key; recreate it in **Dashboard → Database → Webhooks** if it is ever lost. If alerts stop, check the
+function logs for `Telegram API error` (bot removed from the chat, token revoked).
+
 ## Uptime alerts
 
 `uptime.yml` checks every 10 minutes and posts to `ONCALL_WEBHOOK_URL` when one fails:

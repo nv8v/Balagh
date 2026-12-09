@@ -6,7 +6,7 @@
 Controller: the administration operating Balagh (to be named — see `docs/owner-checklist.md`).
 Processors: Supabase (database, auth, storage, Edge Functions), the hosting provider (Vercel or
 GitHub Pages), Cloudflare (if the zone is proxied), the email provider (Resend), the error tracker
-(Sentry, if enabled). Cross-border transfer to these processors needs CNDP authorisation or a
+(Sentry, if enabled), Telegram (new-report alerts to a staff chat, see below). Cross-border transfer to these processors needs CNDP authorisation or a
 recognised safeguard (Law 09-08, articles 43–44).
 
 | Data | Where it lives | Purpose | Proposed legal basis | Retention | Who can access |
@@ -22,6 +22,7 @@ recognised safeguard (Law 09-08, articles 43–44).
 | Photos | Storage bucket `report-images`, `report_images` | Show the problem | Public task | Same as the report | Reporter, responsible staff; the public for public, non-rejected reports. EXIF/GPS removed before upload |
 | Photo capture time | Storage object metadata `captured_at` | Help staff judge freshness | Public task | Same as the photo | Responsible staff |
 | Status history notes | `status_history.note` | Explain decisions | Public task | Same as the report | Reporter for non-internal notes; staff for all |
+| New-report alert | Telegram chat set by `TELEGRAM_CHAT_ID` (function `telegram-report-notify`, database webhook `balagh-telegram-reports`) | Tell staff a report arrived | Public task (to confirm) | Telegram keeps messages until deleted in the chat | Every member of the Telegram chat. Contains reference, category, description, address, **exact coordinates** (Google Maps link) and photos (10-minute signed links) |
 | Author of a status change | `status_history.changed_by` | Accountability | Public task | Same as the report; set to null on account deletion | Staff |
 | Notification records | `private.notification_outbox` (report, recipient id, state, error code; never the email content or address) | Deliver, retry and cap status emails (5 per report per 24 h) | Performance | 90 days (purged when new emails are queued) | Database owner and the `notify-status` function only; listed in the data export |
 | Contact form message | Not stored by Balagh; forwarded by email | Answer the question | Consent | Mailbox retention (proposed: 12 months) | Recipients of the contact mailbox |

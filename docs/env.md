@@ -53,6 +53,7 @@ values). `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are
 | `SECURITY_ALERT_EMAIL_TO`, `SECURITY_ALERT_EMAIL_FROM` | `security-responder` | Optional email alerts. |
 | `SECURITY_SIEM_URL`, `SECURITY_SIEM_TOKEN` | `security-responder` | Optional log forwarding. |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ZONE_ID` | `security-responder` | Optional IP blocks at the edge. |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | `telegram-report-notify` | Bot and chat for new-report alerts. |
 
 ## Database settings
 

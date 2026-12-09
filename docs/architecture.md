@@ -64,6 +64,7 @@ are right-to-left; the layout uses logical properties only. See ADR 0003.
 | `notify-status` | Database (`pg_net`) | Sends one status email from the outbox. |
 | `unsubscribe` | Link in emails | One-click opt-out with a signed token. |
 | `security-responder` | Database webhook | Scores security events, alerts, optional Cloudflare blocks. |
+| `telegram-report-notify` | Database webhook `balagh-telegram-reports` (Dashboard → Database → Webhooks) | Posts each new report, with photos, to the staff Telegram chat. |
 
 ## Data flows that carry personal data
 
