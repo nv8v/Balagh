@@ -43,6 +43,10 @@ Confirm each point with a Moroccan lawyer; the list is a starting point, not adv
       First time: run **Actions → Database → Run workflow → staging** and read the `--dry-run` output.
       The Supabase CLI is pinned to 3.5.0 and was not run from this environment; if `link` or
       `db push` complain, adjust the version in `.github/workflows/database.yml`.
+- [ ] Before the first CI migration on the current project (`smsepkbdhxpjfqlnmeew`): its migration
+      history was written by the dashboard/MCP with apply-time versions (for example `20261203182353`)
+      instead of the file names (`20261201000100`). Run `supabase migration list` and
+      `supabase migration repair` so the CLI does not try to re-apply migrations that already ran.
 - [ ] Production migrations: **Actions → Database → Run workflow → production**. It re-applies to
       staging first, then waits for a reviewer on the `production` environment.
 - [ ] Load `supabase/seed/staging.sql` into staging only (fake citizens). Never copy production data.
