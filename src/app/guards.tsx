@@ -19,6 +19,12 @@ export function RequireAuth() {
   return <Outlet />;
 }
 
+/** Inside RequireStaff. UX only: every admin function checks is_admin() in the database. */
+export function RequireAdmin() {
+  const { isAdmin } = useAuth();
+  return isAdmin ? <Outlet /> : <Navigate to="/admin" replace />;
+}
+
 /** UX guard only: the database enforces staff permissions through RLS and function checks. */
 export function RequireStaff() {
   const { session, loading, profileLoading, isStaff } = useAuth();

@@ -10,6 +10,15 @@ const serverCodes = [
   "report_locked",
   "too_many_images",
   "report_not_found",
+  "last_admin",
+  "department_required",
+  "department_invalid",
+  "department_in_use",
+  "invalid_labels",
+  "invalid_icon",
+  "invalid_id",
+  "invalid_selection",
+  "profile_not_found",
 ] as const;
 
 export type ServerErrorCode = (typeof serverCodes)[number];

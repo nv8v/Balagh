@@ -54,6 +54,12 @@ Confirm each point with a Moroccan lawyer; the list is a starting point, not adv
       secrets (`docs/env.md`).
 - [ ] Send one status email and one auth email of each type to a test account on staging, in French and
       in Arabic (right-to-left), and check that they display correctly and that the unsubscribe link works.
+- [ ] Staff administration: after migration `20261210000400`, departments and categories can be changed
+      only from `/admin/reference` (or the SQL editor). Make sure at least **two** administrators exist
+      and have enrolled two-step verification before switching on `staff_mfa_required`.
+- [ ] Have the Darija and Tamazight admin labels (users, departments, export) reviewed by native speakers.
+- [ ] Decide where staff may keep CSV exports and for how long (the guide says work systems only,
+      deleted after use).
 - [ ] Backups: confirm the plan's daily backups; enable Point-in-Time Recovery if the plan allows.
       Run the restore drill on staging and record the time in `docs/runbook.md`.
 

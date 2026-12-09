@@ -1,4 +1,4 @@
-import { BarChart3, FilePlus2, House, ListChecks, Map, type LucideIcon } from "lucide-react";
+import { BarChart3, FilePlus2, House, ListChecks, Map, Tags, UsersRound, type LucideIcon } from "lucide-react";
 
 type NavLabelKey =
   | "nav.home"
@@ -10,6 +10,8 @@ type NavLabelKey =
   | "nav.myReports"
   | "nav.dashboard"
   | "nav.manageReports"
+  | "nav.users"
+  | "nav.reference"
   | "nav.citizenSite";
 
 export interface NavItem {
@@ -19,6 +21,7 @@ export interface NavItem {
   shortLabelKey?: NavLabelKey;
   icon: LucideIcon;
   end?: boolean;
+  adminOnly?: boolean;
 }
 
 /** Mobile tab bar for citizens. */
@@ -39,8 +42,15 @@ export const citizenHeaderNav: Array<Omit<NavItem, "icon">> = [
 export const adminNav: NavItem[] = [
   { to: "/admin", labelKey: "nav.dashboard", icon: BarChart3, end: true },
   { to: "/admin/reports", labelKey: "nav.manageReports", icon: ListChecks },
+  { to: "/admin/users", labelKey: "nav.users", icon: UsersRound, adminOnly: true },
+  { to: "/admin/reference", labelKey: "nav.reference", icon: Tags, adminOnly: true },
   { to: "/", labelKey: "nav.citizenSite", icon: House, end: true },
 ];
+
+/** Agents do not see the administrator-only pages (the database refuses them anyway). */
+export function adminNavFor(isAdmin: boolean): NavItem[] {
+  return adminNav.filter((item) => isAdmin || !item.adminOnly);
+}
 
 export function isAdminPath(pathname: string) {
   return pathname === "/admin" || pathname.startsWith("/admin/");

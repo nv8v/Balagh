@@ -1,7 +1,7 @@
 
 import type { ComponentType } from "react";
 import { createBrowserRouter } from "react-router";
-import { RequireAuth, RequireBackend, RequireStaff } from "./guards";
+import { RequireAdmin, RequireAuth, RequireBackend, RequireStaff } from "./guards";
 import { RootLayout } from "./layout/RootLayout";
 import { RouteError } from "./RouteError";
 
@@ -95,6 +95,19 @@ export const router = createBrowserRouter(
                 {
                   path: "reports/:id",
                   lazy: page(() => import("@/features/admin/AdminReportDetailPage")),
+                },
+                {
+                  element: <RequireAdmin />,
+                  children: [
+                    {
+                      path: "users",
+                      lazy: page(() => import("@/features/admin/AdminUsersPage")),
+                    },
+                    {
+                      path: "reference",
+                      lazy: page(() => import("@/features/admin/AdminReferencePage")),
+                    },
+                  ],
                 },
               ],
             },

@@ -11,7 +11,7 @@ import { GithubMark } from "@/shared/ui/GithubMark";
 import { site } from "../site";
 import { IntroSplash } from "./IntroSplash";
 import { LogoMark } from "./Logo";
-import { adminNav, citizenHeaderNav, citizenNav, isAdminPath, type NavItem } from "./navigation";
+import { adminNavFor, citizenHeaderNav, citizenNav, isAdminPath, type NavItem } from "./navigation";
 import { SettingsMenu } from "./SettingsMenu";
 import { useThemedFavicon } from "./useThemedFavicon";
 
@@ -220,8 +220,9 @@ export function RootLayout() {
   const { t } = useTranslation();
   useThemedFavicon();
   const { pathname } = useLocation();
-  const { session, isStaff, signOut, recoveryPending } = useAuth();
+  const { session, isStaff, isAdmin, signOut, recoveryPending } = useAuth();
   const admin = isAdminPath(pathname);
+  const adminNav = adminNavFor(isAdmin);
   const scrolled = useScrolled();
   // A recovery link that Supabase sent to another page (e.g. the Site URL fallback) still ends on the reset form.
   const redirectToReset = recoveryPending && pathname !== RESET_PASSWORD_PATH;

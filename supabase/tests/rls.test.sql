@@ -343,13 +343,21 @@ select rls_test.check(
 select rls_test.check(((public.report_stats()) ->> 'total')::int = 2, 'admin statistics cover every report');
 update public.reports set department_id = 'green-spaces' where id = rls_test.ctx_id('report_a');
 update public.reports set department_id = 'roads' where id = rls_test.ctx_id('report_a');
-insert into public.categories (id, labels, icon) values ('graffiti', '{"fr":"Graffiti","ar":"كتابات حائطية","ary":"الكتيبة على الحيوط","en":"Graffiti"}', 'spray-can');
+select public.admin_save_category('graffiti', '{"fr":"Graffiti","ar":"كتابات حائطية","ary":"الكتيبة على الحيوط","en":"Graffiti"}', 'spray-can', null);
 select rls_test.expect_error(
-  $$insert into public.categories (id, labels, icon) values ('bad', '{"fr":"Incomplet"}', 'x')$$,
-  'categories_labels_check', 'labels must exist in all four languages'
+  $$select public.admin_save_category('bad', '{"fr":"Incomplet"}', 'x', null)$$,
+  'invalid_labels', 'labels must exist in all four languages'
 );
-update public.profiles set role = 'agent', department_id = 'cleanliness' where id = '00000000-0000-4000-8000-00000000000b';
-update public.profiles set role = 'citizen', department_id = null where id = '00000000-0000-4000-8000-00000000000b';
+select rls_test.expect_error(
+  $$insert into public.categories (id, labels, icon) values ('direct', '{"fr":"x","ar":"x","ary":"x","en":"x"}', 'x')$$,
+  'permission denied', 'reference data is only written through the admin functions'
+);
+select public.admin_set_role('00000000-0000-4000-8000-00000000000b', 'agent', 'cleanliness');
+select public.admin_set_role('00000000-0000-4000-8000-00000000000b', 'citizen');
+select rls_test.expect_error(
+  $$update public.profiles set role = 'agent', department_id = 'roads' where id = '00000000-0000-4000-8000-00000000000b'$$,
+  'role_change_requires_function', 'admins change roles through admin_set_role only'
+);
 reset role;
 
 -- Mandatory staff MFA: agents on an aal1 session lose staff access.
@@ -723,6 +731,129 @@ delete from auth.users where id = '00000000-0000-4000-8000-00000000000e';
 select rls_test.check(
   not exists (select 1 from private.notification_outbox where recipient_id = '00000000-0000-4000-8000-00000000000e'),
   'deleting an account deletes its queued emails'
+);
+
+------------------------------------------------------------------------------
+-- Staff administration (audited functions only)
+------------------------------------------------------------------------------
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-4000-8000-00000000000f', 'future.admin@example.test', '{"display_name":"Fatima 100%_test"}');
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+select rls_test.expect_error('select * from public.admin_list_users()', 'forbidden', 'agents cannot list accounts');
+select rls_test.expect_error(
+  $$select public.admin_set_role('00000000-0000-4000-8000-00000000000c', 'admin')$$, 'forbidden', 'agents cannot change roles'
+);
+select rls_test.expect_error(
+  $$select public.admin_save_department('lighting', '{"fr":"Éclairage","ar":"الإنارة","ary":"الضو","en":"Lighting"}')$$,
+  'forbidden', 'agents cannot configure departments'
+);
+select rls_test.expect_error(
+  format('select public.admin_bulk_assign(array[%L]::uuid[], %L)', rls_test.ctx_id('report_a'), 'cleanliness'),
+  'forbidden', 'agents cannot bulk-assign reports'
+);
+create temporary table agent_export on commit drop as select * from public.staff_export_reports();
+select rls_test.check(
+  (select count(*) > 0 and bool_and(department_id = 'roads') from agent_export),
+  'agents export only the reports of their department'
+);
+reset role;
+select rls_test.check(
+  not exists (
+    select 1 from information_schema.columns
+    where table_name = 'agent_export' and column_name in ('description', 'address', 'lat', 'lng', 'location', 'reporter_id', 'note')
+  ),
+  'the CSV export has no description, address, coordinates, reporter or notes'
+);
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000d","role":"authenticated","aal":"aal2"}', true);
+select rls_test.check(
+  (select count(*) = 3 and bool_or(email = 'admin@example.test' and mfa_enrolled) from public.admin_list_users()),
+  'admins list every account with its email and MFA state'
+);
+select rls_test.check(
+  (select count(*) = 1 and min(total_count) = 1 from public.admin_list_users('100%_')),
+  'user search treats % and _ literally'
+);
+select rls_test.check(
+  (select count(*) = 1 from public.admin_list_users(null, 'agent')),
+  'users can be filtered by role'
+);
+select rls_test.expect_error(
+  $$select public.admin_set_role('00000000-0000-4000-8000-00000000000d', 'citizen')$$, 'last_admin', 'the last admin cannot be demoted'
+);
+select rls_test.expect_error(
+  $$select public.admin_set_role('00000000-0000-4000-8000-00000000000f', 'agent')$$, 'department_required', 'agents need a department'
+);
+select rls_test.expect_error(
+  $$select public.admin_set_role('00000000-0000-4000-8000-00000000000f', 'agent', 'nowhere')$$, 'department_invalid', 'agents need an existing department'
+);
+select rls_test.check(
+  (select role = 'admin' and department_id is null from public.admin_set_role('00000000-0000-4000-8000-00000000000f', 'admin', 'roads')),
+  'admins are promoted without a department'
+);
+select rls_test.check(
+  (select role = 'citizen' from public.admin_set_role('00000000-0000-4000-8000-00000000000f', 'citizen')),
+  'an admin can be demoted while another admin remains'
+);
+
+select rls_test.check(
+  (select active and labels ->> 'de' = 'Beleuchtung' from public.admin_save_department(
+     'lighting', '{"fr":"Éclairage public","ar":"الإنارة العمومية","ary":"الضو ديال الزنقة","zgh":"ⴰⵙⵙⵉⴷⵏ","en":"Street lighting","es":"Alumbrado","de":"Beleuchtung"}')),
+  'admins add a department with labels in seven languages'
+);
+select rls_test.expect_error(
+  $$select public.admin_save_department('lighting', '{"fr":"x","ar":"x","ary":"x","en":"x","it":"x"}')$$,
+  'invalid_labels', 'labels only accept the interface languages'
+);
+select rls_test.expect_error(
+  $$select public.admin_save_department('lighting', '{"fr":" ","ar":"x","ary":"x","en":"x"}')$$,
+  'invalid_labels', 'labels cannot be blank'
+);
+select rls_test.check(
+  (select default_department_id = 'lighting' from public.admin_save_category(
+     'street-lights', '{"fr":"Lampadaires","ar":"أعمدة الإنارة","ary":"البوطوات ديال الضو","en":"Street lights"}', 'lamp', 'lighting')),
+  'admins add a category routed to a department'
+);
+select rls_test.expect_error(
+  $$select public.admin_save_department('lighting', '{"fr":"Éclairage","ar":"الإنارة","ary":"الضو","en":"Lighting"}', false)$$,
+  'department_in_use', 'a department used by an active category cannot be switched off'
+);
+select rls_test.check(
+  public.admin_bulk_assign(array[rls_test.ctx_id('report_a'), rls_test.ctx_id('report_b')], 'lighting') = 2,
+  'admins move several reports to another department at once'
+);
+select rls_test.expect_error(
+  format('select public.admin_bulk_assign(array_fill(%L::uuid, array[101]), %L)', rls_test.ctx_id('report_a'), 'roads'),
+  'invalid_selection', 'bulk assignment is limited to 100 reports'
+);
+select rls_test.check(
+  (select count(*) = 1 from public.staff_export_reports(p_limit => 1)),
+  'the export is row-limited'
+);
+reset role;
+
+select rls_test.check(
+  (select count(*) from private.security_audit_logs
+   where event_type = 'role_changed' and actor_id = '00000000-0000-4000-8000-00000000000d'
+     and metadata -> 'detail' ->> 'profile_id' = '00000000-0000-4000-8000-00000000000f') = 2,
+  'every role change is audited with the acting admin'
+);
+select rls_test.check(
+  (select count(*) from private.security_audit_logs where event_type = 'reference_data_changed'
+     and actor_id = '00000000-0000-4000-8000-00000000000d'
+     and metadata -> 'detail' ->> 'table' in ('departments', 'categories') and metadata -> 'detail' ->> 'id' in ('lighting', 'street-lights')) = 2,
+  'reference data changes are audited'
+);
+select rls_test.check(
+  exists (select 1 from private.security_audit_logs where event_type = 'reports_bulk_assigned' and (metadata -> 'detail' ->> 'changed')::int = 2),
+  'bulk assignments are audited'
+);
+select rls_test.check(
+  (select count(*) from private.security_audit_logs where event_type = 'reports_exported') = 2,
+  'report exports are audited'
 );
 
 select 'RLS tests passed' as result;
