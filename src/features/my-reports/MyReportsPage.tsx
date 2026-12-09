@@ -53,7 +53,7 @@ export default function MyReportsPage() {
             const firstPath = [...report.report_images].sort((a, b) => a.position - b.position)[0]?.storage_path;
             const thumbnail = firstPath ? urls.data?.get(firstPath) : undefined;
             return (
-              <li key={report.id} className="animate-fade-rise" style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}>
+              <li key={report.id} className="animate-fade-rise" style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}>
                 <Link
                   to={`/my-reports/${report.id}`}
                   className="group lift-card flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 shadow-card"

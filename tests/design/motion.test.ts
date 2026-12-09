@@ -36,3 +36,20 @@ describe("loading", () => {
     expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.skeleton\s*\{\s*animation: none;\s*background-image: none;/);
   });
 });
+
+describe("timing", () => {
+  const utility = (name: string) => css.slice(css.indexOf(`@utility ${name} {`), css.indexOf("\n}\n", css.indexOf(`@utility ${name} {`)));
+
+  it("keeps button hover feedback at 150 ms and presses down on click", () => {
+    expect(utility("lift")).toMatch(/transform 150ms/);
+    expect(utility("lift")).toMatch(/&:active:not\(:disabled\) \{\s*transform: scale\(0\.97\);/);
+  });
+
+  it("keeps routine entrances under 300 ms", () => {
+    expect(utility("animate-fade-rise")).toMatch(/fade-rise 280ms/);
+  });
+
+  it("fills the gap under a lifted card so the hover cannot flicker", () => {
+    expect(utility("lift-card")).toMatch(/&:hover::after \{[^}]*top: 100%;/);
+  });
+});

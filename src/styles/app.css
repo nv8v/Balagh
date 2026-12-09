@@ -284,7 +284,9 @@
   }
 }
 
-/* ---------- Motion (150–600 ms; neutralised by prefers-reduced-motion above) ---------- */
+/* ---------- Motion ----------
+   Feedback 80–150 ms, routine changes 150–300 ms, overlays up to 400 ms; only the one-off brand moments
+   (intro, hero) run longer. Exits are faster than entrances. Neutralised by prefers-reduced-motion above. */
 
 @keyframes fade-rise {
   from { opacity: 0; transform: translateY(8px); }
@@ -556,7 +558,7 @@
 }
 
 @utility animate-fade-rise {
-  animation: fade-rise 400ms var(--ease-civic) both;
+  animation: fade-rise 280ms var(--ease-enter) both;
 }
 
 @utility animate-fade-in {
@@ -597,8 +599,8 @@
   opacity: 0;
   transform: translateY(16px);
   transition:
-    opacity 550ms var(--ease-civic),
-    transform 550ms var(--ease-civic);
+    opacity 450ms var(--ease-enter),
+    transform 450ms var(--ease-enter);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
@@ -616,14 +618,14 @@
 
 /* ---------- Interaction utilities ---------- */
 
-/* Buttons: lift 1 px with a subtle shadow. */
+/* Buttons: lift 1 px with a subtle shadow on hover (150 ms), press down into the page on click (80 ms). */
 @utility lift {
   transition:
-    transform 180ms var(--ease-civic),
-    box-shadow 180ms var(--ease-civic),
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease;
+    transform 150ms var(--ease-civic),
+    box-shadow 150ms var(--ease-civic),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 
   &:hover:not(:disabled) {
     transform: translateY(-1px);
@@ -631,22 +633,33 @@
   }
 
   &:active:not(:disabled) {
-    transform: none;
+    transform: scale(0.97);
     box-shadow: none;
+    transition-duration: 80ms;
   }
 }
 
-/* Cards: lift 3 px with a stronger border. */
+/* Cards: lift 3 px with a stronger border. While lifted, a strip fills the gap below so a pointer
+   near the bottom edge stays on the card instead of making it flicker. */
 @utility lift-card {
+  position: relative;
   transition:
-    transform 220ms var(--ease-civic),
-    box-shadow 220ms var(--ease-civic),
-    border-color 220ms ease;
+    transform 200ms var(--ease-civic),
+    box-shadow 200ms var(--ease-civic),
+    border-color 200ms ease;
 
   &:hover {
     transform: translateY(-3px);
     border-color: var(--color-border-strong);
     box-shadow: var(--shadow-lift);
+  }
+
+  &:hover::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 4px;
   }
 }
 

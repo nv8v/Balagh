@@ -10,7 +10,7 @@ import { ContactForm } from "./ContactForm";
 
 function Channel({ icon, title, body, action, index }: { icon: ReactNode; title: string; body: string; action: ReactNode; index: number }) {
   return (
-    <li className="flex flex-col gap-4 bg-surface p-6 animate-fade-rise sm:p-8" style={{ animationDelay: `${index * 80}ms` }}>
+    <li className="flex flex-col gap-4 bg-surface p-6 animate-fade-rise sm:p-8" style={{ animationDelay: `${index * 60}ms` }}>
       <span className="flex size-11 items-center justify-center rounded-lg bg-accent text-on-accent">{icon}</span>
       <h2 className="text-xl font-bold">{title}</h2>
       <p className="flex-1 text-text-muted">{body}</p>
