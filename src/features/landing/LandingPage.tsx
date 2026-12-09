@@ -23,6 +23,7 @@ import { useReferenceData } from "@/data/reference";
 import { CategoryIcon } from "@/features/reports-ui/CategoryIcon";
 import { useFormat } from "@/i18n/formatting";
 import { cn } from "@/shared/lib/cn";
+import { MaskRise } from "@/shared/ui/MaskRise";
 import { ButtonLink } from "@/shared/ui/Button";
 import { Reveal } from "@/shared/ui/Reveal";
 import { CityMap } from "./CityMap";
@@ -107,9 +108,7 @@ function Hero() {
             <span aria-hidden className="h-px w-8 bg-band-accent" />
             {t("landing.eyebrow")}
           </p>
-          <h1 id="hero-title" className="text-[2.5rem] leading-[1.05] font-bold sm:text-6xl lg:text-7xl animate-rise-in" style={{ animationDelay: "350ms" }}>
-            {t("landing.title")}
-          </h1>
+          <MaskRise as="h1" id="hero-title" text={t("landing.title")} delay={350} className="text-[2.5rem] leading-[1.05] font-bold sm:text-6xl lg:text-7xl" />
           <p className="max-w-xl text-lg text-on-band-muted sm:text-xl animate-rise-in" style={{ animationDelay: "500ms" }}>
             {t("landing.subtitle")}
           </p>
