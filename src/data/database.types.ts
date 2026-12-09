@@ -217,6 +217,10 @@ export interface Database {
         Args: { p_kind: string; p_detail?: Json };
         Returns: undefined;
       };
+      export_my_data: {
+        Args: Record<never, never>;
+        Returns: Json;
+      };
     };
     Enums: { report_status: ReportStatus; app_role: AppRole; locale_code: LocaleCode };
     CompositeTypes: Record<never, never>;

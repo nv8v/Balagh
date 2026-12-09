@@ -103,3 +103,7 @@ verify_jwt = false
 
 [functions.report-photo-upload]
 verify_jwt = true
+
+# Citizen account deletion; also checks for a sign-in within the last 15 minutes.
+[functions.delete-account]
+verify_jwt = true

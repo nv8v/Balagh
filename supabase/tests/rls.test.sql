@@ -7,10 +7,10 @@
 begin;
 
 create schema rls_test;
-grant usage on schema rls_test to anon, authenticated;
+grant usage on schema rls_test to anon, authenticated, service_role;
 
 create table rls_test.ctx (key text primary key, id uuid not null);
-grant select, insert on rls_test.ctx to anon, authenticated;
+grant select, insert on rls_test.ctx to anon, authenticated, service_role;
 
 create function rls_test.check(condition boolean, message text) returns void
 language plpgsql as $$
@@ -50,7 +50,7 @@ create function rls_test.ctx_id(p_key text) returns uuid language sql stable as 
   select id from rls_test.ctx where key = p_key;
 $$;
 
-grant execute on all functions in schema rls_test to anon, authenticated;
+grant execute on all functions in schema rls_test to anon, authenticated, service_role;
 
 -- Users: two citizens, one roads agent, one admin. Profiles are created by trigger.
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -490,6 +490,76 @@ select rls_test.expect_error(
   $$insert into public.reports (city_id, arrondissement_id, category_id, description, lat, lng)
     values ('casablanca', 'casablanca.anfa', 'other', 'One report too many today', 33.59, -7.66)$$,
   'rate_limited', 'eleventh report within 24 hours is refused'
+);
+reset role;
+
+------------------------------------------------------------------------------
+-- Privacy rights: data export and account deletion
+------------------------------------------------------------------------------
+set local role anon;
+select set_config('request.jwt.claims', '', true);
+select rls_test.expect_error('select public.export_my_data()', 'permission denied', 'anon cannot export data');
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+create temporary table export_a on commit drop as select public.export_my_data() as data;
+select rls_test.check(
+  (select data -> 'account' ->> 'email' = 'citizen.a@example.test' and jsonb_array_length(data -> 'reports') = 3 from export_a),
+  'export contains the caller''s account and all their reports'
+);
+select rls_test.check(
+  (select jsonb_array_length(r -> 'history') = 2 and jsonb_array_length(r -> 'photos') = 1
+   from export_a, jsonb_array_elements(data -> 'reports') r where r ->> 'id' = rls_test.ctx_id('report_a')::text),
+  'export lists the photos and the non-internal history of a report'
+);
+select rls_test.check(
+  (select position('Crew booked' in data::text) = 0 and position('citizen.b@' in data::text) = 0
+   and position('00000000-0000-4000-8000-00000000000d' in data::text) = 0 from export_a),
+  'export leaves out internal notes, other citizens and the staff who handled the report'
+);
+select rls_test.expect_error(
+  'select public.account_deletion_detach(auth.uid())', 'permission denied', 'citizens cannot call the deletion function directly'
+);
+select rls_test.expect_error(
+  format($$update public.reports set reporter_id = null where id = %L$$, rls_test.ctx_id('report_a')),
+  'permission denied', 'citizens cannot unlink a report from its reporter themselves'
+);
+reset role;
+
+set local role service_role;
+select rls_test.expect_error(
+  $$select public.account_deletion_detach('00000000-0000-4000-8000-00000000000c')$$, 'staff_account', 'staff accounts cannot be deleted'
+);
+select rls_test.check(
+  (public.account_deletion_detach('00000000-0000-4000-8000-00000000000b') ->> 'reports_detached')::int = 10,
+  'deletion unlinks every report of the account'
+);
+reset role;
+delete from auth.users where id = '00000000-0000-4000-8000-00000000000b';
+select rls_test.check(
+  not exists (select 1 from public.profiles where id = '00000000-0000-4000-8000-00000000000b')
+  and (select reporter_id is null and status = 'rejected' from public.reports where id = rls_test.ctx_id('report_b')),
+  'deleted account leaves its reports in place without the link'
+);
+select rls_test.check(
+  (select count(*) from private.security_audit_logs where event_type = 'account_deleted') = 1
+  and not exists (select 1 from private.security_audit_logs where metadata::text like '%citizen.b@%'),
+  'account deletion is audited without the email address'
+);
+
+-- A user removed straight from the Supabase dashboard keeps the same guarantees.
+delete from auth.users where id = '00000000-0000-4000-8000-00000000000a';
+select rls_test.check(
+  (select reporter_id is null from public.reports where id = rls_test.ctx_id('report_a'))
+  and (select count(*) from public.report_images where report_id = rls_test.ctx_id('report_a')) = 1,
+  'dashboard deletion also keeps the report and its photo without the reporter'
+);
+set local role anon;
+select set_config('request.jwt.claims', '', true);
+select rls_test.check(
+  (select count(*) from public.public_reports() where id = rls_test.ctx_id('report_a')) = 1,
+  'a public report stays on the map after its reporter deletes their account'
 );
 reset role;
 
