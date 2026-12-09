@@ -481,6 +481,28 @@
   animation: step-back 380ms var(--ease-civic) both;
 }
 
+/* Toast stack (Toast.tsx): slots move with transitions so stacking and spreading can reverse mid-way. */
+.toast-slot {
+  transform-origin: bottom center;
+  transition: transform 250ms var(--ease-enter);
+}
+
+.toast-slot[data-behind="true"] :is(p, button, span) {
+  opacity: 0;
+}
+
+.toast-slot[data-behind="true"] button {
+  visibility: hidden;
+}
+
+@keyframes toast-out {
+  to { opacity: 0; transform: translateY(8px) scale(0.96); }
+}
+
+@utility animate-toast-out {
+  animation: toast-out 150ms var(--ease-exit) forwards;
+}
+
 /* Menus grow from the corner nearest their trigger (top end). */
 @keyframes menu-in {
   from { opacity: 0; transform: translateY(-4px) scale(0.96); }
