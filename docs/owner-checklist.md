@@ -99,8 +99,12 @@ Confirm each point with a Moroccan lawyer; the list is a starting point, not adv
       config is in `.github/dependabot.yml`.
 - [ ] Enable secret scanning and push protection.
 - [ ] Protect `main`: require the `verify`, `secrets` and `database-tests` checks and one review.
-- [ ] Preview deploys: connect the repository to Vercel (preview per pull request), or set
-      `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` for `.github/workflows/preview.yml`.
+- [ ] Preview builds: set repository **variables** `STAGING_SUPABASE_URL`, `STAGING_SUPABASE_ANON_KEY`
+      (and `STAGING_TURNSTILE_SITE_KEY` if staging uses captcha). Every pull request then uploads a
+      `preview-dist` artifact built against staging. Never point these at production.
+- [ ] Optional, a third-party account decision: hosted preview URLs on Vercel. Set the secrets
+      `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`; production stays on GitHub Pages.
+      Add the Vercel preview domain to staging Auth → URL configuration and to `ALLOWED_ORIGINS`.
 
 ## Accessibility
 
