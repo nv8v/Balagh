@@ -1,0 +1,87 @@
+# Owner checklist
+
+Everything below needs a legal decision, a dashboard setting or a third-party account. None of it
+was done automatically. Tick items as they are completed and record who did them.
+
+## Legal and compliance (Law 09-08, CNDP)
+
+Confirm each point with a Moroccan lawyer; the list is a starting point, not advice.
+
+- [ ] Name the data controller (the commune, a delegated body or the project) and a contact for
+      data-protection requests. Put it in the privacy policy (`src/content/legal/*`, section "Who is
+      responsible").
+- [ ] CNDP prior formality: declaration (déclaration préalable) or authorisation (autorisation
+      préalable) for the processing. Location data, photos of public space and staff accounts may
+      raise the level; ask whether a public-body exemption applies.
+- [ ] Cross-border transfer authorisation: Supabase, Vercel, Cloudflare, Resend and Sentry host data
+      outside Morocco. Ask whether a CNDP transfer authorisation is needed for each and which
+      region to choose (EU regions are generally preferred).
+- [ ] Information notice (article 5): confirm the privacy policy covers identity of the controller,
+      purposes, recipients, rights, and whether answers are mandatory.
+- [ ] Display the CNDP receipt or authorisation number in the privacy policy once received.
+- [ ] Approve the retention periods marked "proposed" in `docs/data-inventory.md`.
+- [ ] Have the privacy policy, terms and retention schedule reviewed in every language; zgh, es and de
+      also need a native-speaker review.
+- [ ] Approve the staff public-data rules (privacy policy section and `docs/staff-guide.md`).
+- [ ] Decide on anonymous reporting: choose (a), (b) or (c) in `docs/adr/0005-anonymous-reporting.md`.
+- [ ] Sign data-processing agreements with Supabase, the host, Resend and Sentry.
+
+## Supabase
+
+- [ ] Create a **staging** project in the same region as production. Record its ref in GitHub
+      environment `staging` (secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`,
+      `SUPABASE_PROJECT_REF`).
+- [ ] Create GitHub environment `production` with **required reviewers**; add the same three secrets
+      for the production project. The migration workflow waits for this approval.
+- [ ] Apply the new migrations to staging first (the workflow does this on merge to `main`).
+- [ ] Load `supabase/seed/staging.sql` into staging only (fake citizens). Never copy production data.
+- [ ] Auth → Email templates: paste `supabase/templates/*.html` (or run `supabase config push`
+      after reviewing `supabase/config.toml`). Set the subjects listed in `supabase/templates/README.md`.
+- [ ] Auth → SMTP: configure the email provider (below) so templates and rate limits apply.
+- [ ] Auth → URL configuration: add `/settings` and `/auth/callback` of production and staging.
+- [ ] Database → Extensions: enable `pg_net` and `pg_cron` (notifications and sweeps).
+- [ ] Vault: create `notify_webhook_secret`; set `private.notification_settings.function_url`.
+- [ ] Schedule the notification sweep (SQL in `docs/runbook.md`, section "Notifications").
+- [ ] Deploy Edge Functions `delete-account`, `contact`, `notify-status` and set their secrets
+      (`docs/env.md`).
+- [ ] Backups: confirm the plan's daily backups; enable Point-in-Time Recovery if the plan allows.
+      Run the restore drill on staging and record the time in `docs/runbook.md`.
+
+## Email provider (Resend or equivalent)
+
+- [ ] Create the account, verify the sender domain (SPF, DKIM, DMARC).
+- [ ] Create an API key restricted to sending; store it as `RESEND_API_KEY` in Edge Function secrets.
+- [ ] Choose the contact recipient address (`CONTACT_TO_EMAIL`) and the sender (`EMAIL_FROM`).
+
+## Error tracking (Sentry or equivalent)
+
+- [ ] Create the organisation and a browser project in the EU region; sign the DPA.
+- [ ] Turn off "Store IP addresses" / enable "Prevent storing of IP addresses" in project settings,
+      and enable server-side data scrubbing (defaults plus `email`, `lat`, `lng`).
+- [ ] Set `VITE_SENTRY_DSN` (repository variable) and `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`,
+      `SENTRY_PROJECT` (repository secrets) for source-map upload from CI only.
+
+## Uptime and on-call
+
+- [ ] Choose the on-call channel (Slack, Discord or email) and set `ONCALL_WEBHOOK_URL` as a
+      repository secret for `.github/workflows/uptime.yml`.
+- [ ] Optional but recommended: an external uptime service (Better Stack, UptimeRobot) with the
+      three checks in `docs/runbook.md`, because GitHub's scheduled workflows can be delayed.
+
+## GitHub
+
+- [ ] Enable Dependabot alerts and security updates (Settings → Code security). The version-update
+      config is in `.github/dependabot.yml`.
+- [ ] Enable secret scanning and push protection.
+- [ ] Protect `main`: require the `verify`, `secrets` and `database-tests` checks and one review.
+- [ ] Preview deploys: connect the repository to Vercel (preview per pull request), or set
+      `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` for `.github/workflows/preview.yml`.
+
+## Accessibility
+
+- [ ] Run the screen-reader test plan in `docs/a11y-test-log.md` with real assistive technology
+      (NVDA + Firefox, VoiceOver macOS and iOS, TalkBack) and record the results.
+
+## Security hardening rollout
+
+- [ ] The earlier security checklist in `docs/security/README.md` still applies.
