@@ -63,7 +63,7 @@ export default function ContactPage() {
 
       {supabase && <ContactForm />}
 
-      <section aria-labelledby="emergency" className="mt-10 rounded-xl border-s-4 border-danger bg-danger-bg p-6 sm:p-8">
+      <section aria-labelledby="emergency" className="mt-10 rounded-xl border border-danger/40 bg-danger-bg p-6 sm:p-8">
         <div className="flex items-start gap-3">
           <Siren aria-hidden className="mt-1 size-6 shrink-0 text-danger" />
           <div className="space-y-2">

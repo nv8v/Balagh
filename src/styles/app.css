@@ -248,6 +248,20 @@
     color: var(--color-on-accent);
   }
 
+  /* Browser-drawn parts follow the palette too: checkboxes, radios, the caret, scrollbars, underlines. */
+  :root {
+    accent-color: var(--color-primary);
+    scrollbar-color: var(--color-border-strong) var(--color-bg);
+  }
+
+  :is(input, textarea) {
+    caret-color: var(--color-primary);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
