@@ -7,8 +7,9 @@ async function loadWith(search: string) {
   // The i18next singleton outlives vi.resetModules(); drop the previous run's listener.
   (await import("i18next")).default.off("languageChanged");
   vi.resetModules();
-  const { default: i18n } = await import("@/i18n");
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  const { default: i18n, i18nReady } = await import("@/i18n");
+  // Catalogues other than French load lazily; i18next switches language only once it has arrived.
+  await i18nReady;
   return i18n;
 }
 
