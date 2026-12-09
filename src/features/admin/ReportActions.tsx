@@ -76,7 +76,7 @@ export function StatusActions({ report }: { report: ReportDetail }) {
         )}
       </div>
 
-      <Dialog open={rejecting} onClose={() => setRejecting(false)} title={t("admin.detail.rejectTitle")}>
+      <Dialog open={rejecting} onClose={() => setRejecting(false)} title={t("admin.detail.rejectTitle")} closeOnBackdrop={false}>
         <form onSubmit={rejectForm.handleSubmit(({ reason }) => move("rejected", reason))} noValidate className="space-y-4">
           <p className="text-text-muted">{t("admin.detail.rejectBody")}</p>
           <Field id="reject-reason" label={t("admin.detail.rejectReason")} hint={t("admin.detail.rejectReasonHint")} error={reasonError ? t(reasonError) : undefined}>

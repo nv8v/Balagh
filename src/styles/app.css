@@ -78,6 +78,7 @@
   --color-on-band: #fcfcf7;
   --color-on-band-muted: #c3c4c8;
   --color-band-accent: #e89d89;
+  --color-scrim: rgb(29 30 44 / 0.36);
 
   --shadow-card: 0 1px 3px var(--elevation-color), 0 6px 16px -10px var(--elevation-color);
   --shadow-lift: 0 16px 32px -14px var(--elevation-color), 0 3px 8px var(--elevation-color);
@@ -89,6 +90,8 @@
   color-scheme: light;
   --elevation-color: rgb(29 30 44 / 0.1);
   --ease-civic: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
   --dir-sign: 1;
 
   /* Style tokens: "soft" (rounded corners, sans-serif labels in sentence case). */
@@ -171,6 +174,8 @@
   --color-on-band: #fcfcf7;
   --color-on-band-muted: #bcbdbf;
   --color-band-accent: var(--brand-primary);
+  /* A dark page barely changes under a light scrim, so it needs a much denser one. */
+  --color-scrim: rgb(0 0 0 / 0.68);
 
   --elevation-color: rgb(0 0 0 / 0.45);
 }
@@ -623,13 +628,60 @@
   color: var(--color-on-band);
 }
 
-/* Native <dialog> entrance. */
+/* Native <dialog>: transitions (not keyframes) so a quick close reverses from where the entrance is.
+   Opens in 220 ms with ease-out, closes in 140 ms with ease-in. */
+dialog {
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition:
+    opacity 140ms var(--ease-exit),
+    transform 140ms var(--ease-exit),
+    overlay 140ms allow-discrete,
+    display 140ms allow-discrete;
+}
+
 dialog[open] {
-  animation: fade-rise 220ms var(--ease-civic) both;
+  opacity: 1;
+  transform: none;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-enter);
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+dialog::backdrop {
+  background-color: var(--color-scrim);
+  opacity: 0;
+  transition:
+    opacity 140ms var(--ease-exit),
+    overlay 140ms allow-discrete,
+    display 140ms allow-discrete;
 }
 
 dialog[open]::backdrop {
-  animation: fade-in 220ms ease-out both;
+  opacity: 1;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* The page behind a modal does not scroll; the reserved gutter stops the layout jumping when it locks. */
+html {
+  scrollbar-gutter: stable;
+}
+
+html:has(dialog:modal) {
+  overflow: hidden;
 }
 
 /* FAQ accordion built on <details>. */
