@@ -73,7 +73,7 @@ export function SettingsMenu() {
           role="dialog"
           aria-label={t("settings.open")}
           className={cn(
-            "fixed inset-x-3 top-[4.25rem] z-50 max-h-[calc(100dvh-6rem)] space-y-6 overflow-y-auto rounded-2xl border border-border bg-surface p-4 shadow-pop animate-fade-rise",
+            "fixed inset-x-3 top-[4.25rem] z-50 max-h-[calc(100dvh-6rem)] space-y-6 overflow-y-auto rounded-2xl border border-border bg-surface p-4 shadow-pop animate-menu-in",
             "sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-96",
           )}
         >

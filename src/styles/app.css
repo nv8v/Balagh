@@ -481,6 +481,20 @@
   animation: step-back 380ms var(--ease-civic) both;
 }
 
+/* Menus grow from the corner nearest their trigger (top end). */
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.96); }
+}
+
+@utility animate-menu-in {
+  transform-origin: top right;
+  animation: menu-in 180ms var(--ease-enter) both;
+
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    transform-origin: top left;
+  }
+}
+
 @utility animate-fade-rise {
   animation: fade-rise 400ms var(--ease-civic) both;
 }

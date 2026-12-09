@@ -17,3 +17,12 @@ describe("motion", () => {
     expect(block).toContain("transition-delay: 0ms !important");
   });
 });
+
+describe("menus", () => {
+  it("grow from the corner nearest their trigger, mirrored in RTL", () => {
+    const utility = css.slice(css.indexOf("@utility animate-menu-in"), css.indexOf("@utility animate-fade-rise"));
+    expect(utility).toContain("transform-origin: top right");
+    expect(utility).toMatch(/\[dir="rtl"\][^{]*\{\s*transform-origin: top left/);
+    expect(utility).toMatch(/menu-in 180ms/);
+  });
+});
