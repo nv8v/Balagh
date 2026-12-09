@@ -34,6 +34,11 @@ Confirm each point with a Moroccan lawyer; the list is a starting point, not adv
 - [ ] Create GitHub environment `production` with **required reviewers**; add the same three secrets
       for the production project. The migration workflow waits for this approval.
 - [ ] Apply the new migrations to staging first (the workflow does this on merge to `main`).
+      First time: run **Actions → Database → Run workflow → staging** and read the `--dry-run` output.
+      The Supabase CLI is pinned to 3.5.0 and was not run from this environment; if `link` or
+      `db push` complain, adjust the version in `.github/workflows/database.yml`.
+- [ ] Production migrations: **Actions → Database → Run workflow → production**. It re-applies to
+      staging first, then waits for a reviewer on the `production` environment.
 - [ ] Load `supabase/seed/staging.sql` into staging only (fake citizens). Never copy production data.
 - [ ] Auth → Email templates: paste `supabase/templates/*.html` (or run `supabase config push`
       after reviewing `supabase/config.toml`). Set the subjects listed in `supabase/templates/README.md`.
