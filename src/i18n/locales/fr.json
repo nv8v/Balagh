@@ -95,7 +95,29 @@
     "emergencyBody": "Balagh n'est pas un service d'urgence. Si une personne est en danger, appelez :",
     "police": "Police",
     "civilProtection": "Protection civile (pompiers, ambulance)",
-    "gendarmerie": "Gendarmerie royale"
+    "gendarmerie": "Gendarmerie royale",
+    "formTitle": "Nous écrire",
+    "formBody": "Pour une question sur Balagh, vos données ou l'accessibilité. Nous répondons par e-mail. Pour un problème dans l'espace public, utilisez plutôt le formulaire de signalement.",
+    "name": "Votre nom",
+    "email": "Votre adresse e-mail",
+    "emailHint": "Utilisée uniquement pour vous répondre.",
+    "topic": "Sujet",
+    "topic_question": "Question sur Balagh",
+    "topic_privacy": "Mes données personnelles",
+    "topic_accessibility": "Accessibilité",
+    "topic_partnership": "Presse ou partenariat",
+    "topic_other": "Autre",
+    "message": "Message",
+    "messageHint": "Entre {min} et {max} caractères. N'indiquez ni mot de passe ni données d'une autre personne.",
+    "privacyNote": "Votre message est envoyé par e-mail à l'équipe Balagh et n'est pas enregistré dans l'application.",
+    "send": "Envoyer",
+    "sending": "Envoi…",
+    "sent": "Merci, votre message a été envoyé.",
+    "sentBody": "Nous vous répondrons à l'adresse indiquée.",
+    "another": "Écrire un autre message",
+    "errorRateLimited": "Trop de messages envoyés depuis cette connexion. Réessayez plus tard.",
+    "errorUnavailable": "Le formulaire de contact n'est pas disponible pour le moment. Vous pouvez ouvrir un ticket sur GitHub.",
+    "errorGeneric": "Votre message n'a pas pu être envoyé. Réessayez dans quelques minutes."
   },
   "setup": {
     "title": "Configuration requise",
@@ -464,7 +486,9 @@
     "passwordTooLong": "Le mot de passe est trop long.",
     "passwordBlank": "Le mot de passe ne peut pas contenir uniquement des espaces.",
     "passwordMismatch": "Les deux mots de passe ne correspondent pas.",
-    "passwordLettersDigits": "Le mot de passe doit contenir au moins une lettre (a–z) et un chiffre (0–9)."
+    "passwordLettersDigits": "Le mot de passe doit contenir au moins une lettre (a–z) et un chiffre (0–9).",
+    "messageTooShort": "Ajoutez quelques détails (au moins {min} caractères).",
+    "messageTooLong": "Le message est trop long."
   },
   "errors": {
     "title": "Une erreur est survenue",

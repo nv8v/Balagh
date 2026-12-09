@@ -107,3 +107,7 @@ verify_jwt = true
 # Citizen account deletion; also checks for a sign-in within the last 15 minutes.
 [functions.delete-account]
 verify_jwt = true
+
+# Public contact form: no account needed; origin allowlist, rate limit and optional Turnstile instead.
+[functions.contact]
+verify_jwt = false

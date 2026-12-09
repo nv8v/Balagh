@@ -563,5 +563,32 @@ select rls_test.check(
 );
 reset role;
 
+------------------------------------------------------------------------------
+-- Contact form rate limit (called by the contact Edge Function with the service role)
+------------------------------------------------------------------------------
+set local role anon;
+select rls_test.expect_error(
+  $$select public.contact_rate_limit_hit(repeat('a', 64))$$, 'permission denied', 'visitors cannot call the contact rate limit'
+);
+select rls_test.expect_error('select * from private.contact_rate_limits', 'permission denied', 'visitors cannot read contact rate limits');
+reset role;
+
+set local role service_role;
+select rls_test.check(
+  public.contact_rate_limit_hit(repeat('a', 64)) and public.contact_rate_limit_hit(repeat('a', 64))
+  and public.contact_rate_limit_hit(repeat('a', 64)),
+  'three contact messages per hour are accepted'
+);
+select rls_test.check(not public.contact_rate_limit_hit(repeat('a', 64)), 'the fourth contact message within an hour is refused');
+select rls_test.check(public.contact_rate_limit_hit(repeat('b', 64)), 'another sender is not affected');
+select rls_test.expect_error(
+  $$select public.contact_rate_limit_hit('203.0.113.7')$$, 'invalid_ip_hash', 'a plain IP address is never accepted'
+);
+reset role;
+select rls_test.check(
+  not exists (select 1 from private.contact_rate_limits where bucket <> 'all' and bucket !~ '^ip:[0-9a-f]{64}$'),
+  'only hashed senders are stored'
+);
+
 select 'RLS tests passed' as result;
 rollback;

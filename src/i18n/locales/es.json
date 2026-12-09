@@ -95,7 +95,29 @@
     "emergencyBody": "Balagh no es un servicio de emergencias. Si alguien está en peligro, llama al:",
     "police": "Policía",
     "civilProtection": "Protección civil (bomberos, ambulancia)",
-    "gendarmerie": "Gendarmería Real"
+    "gendarmerie": "Gendarmería Real",
+    "formTitle": "Escríbenos",
+    "formBody": "Para preguntas sobre Balagh, tus datos o la accesibilidad. Respondemos por correo. Para un problema en el espacio público, usa el formulario de aviso.",
+    "name": "Tu nombre",
+    "email": "Tu correo electrónico",
+    "emailHint": "Solo se usa para responderte.",
+    "topic": "Tema",
+    "topic_question": "Pregunta sobre Balagh",
+    "topic_privacy": "Mis datos personales",
+    "topic_accessibility": "Accesibilidad",
+    "topic_partnership": "Prensa o colaboración",
+    "topic_other": "Otro tema",
+    "message": "Mensaje",
+    "messageHint": "Entre {min} y {max} caracteres. No incluyas contraseñas ni datos de otras personas.",
+    "privacyNote": "Tu mensaje se envía por correo al equipo de Balagh y no se guarda en la aplicación.",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "sent": "Gracias, tu mensaje se ha enviado.",
+    "sentBody": "Te responderemos a la dirección que has indicado.",
+    "another": "Escribir otro mensaje",
+    "errorRateLimited": "Se han enviado demasiados mensajes desde esta conexión. Inténtalo más tarde.",
+    "errorUnavailable": "El formulario de contacto no está disponible ahora. Puedes abrir una incidencia en GitHub.",
+    "errorGeneric": "No se pudo enviar tu mensaje. Inténtalo de nuevo en unos minutos."
   },
   "setup": {
     "title": "Configuración necesaria",
@@ -464,7 +486,9 @@
     "passwordTooLong": "La contraseña es demasiado larga.",
     "passwordBlank": "La contraseña no puede tener solo espacios.",
     "passwordMismatch": "Las dos contraseñas no coinciden.",
-    "passwordLettersDigits": "La contraseña debe incluir al menos una letra (a–z) y un número (0–9)."
+    "passwordLettersDigits": "La contraseña debe incluir al menos una letra (a–z) y un número (0–9).",
+    "messageTooShort": "Añade algunos detalles (al menos {min} caracteres).",
+    "messageTooLong": "El mensaje es demasiado largo."
   },
   "errors": {
     "title": "Algo ha ido mal",

@@ -95,7 +95,29 @@
     "emergencyBody": "Balagh ist kein Notdienst. Wenn jemand in Gefahr ist, ruf an:",
     "police": "Polizei",
     "civilProtection": "Zivilschutz (Feuerwehr, Rettungsdienst)",
-    "gendarmerie": "Königliche Gendarmerie"
+    "gendarmerie": "Königliche Gendarmerie",
+    "formTitle": "Schreiben Sie uns",
+    "formBody": "Für Fragen zu Balagh, zu Ihren Daten oder zur Barrierefreiheit. Wir antworten per E-Mail. Für ein Problem im öffentlichen Raum nutzen Sie bitte das Meldeformular.",
+    "name": "Ihr Name",
+    "email": "Ihre E-Mail-Adresse",
+    "emailHint": "Wird nur für die Antwort verwendet.",
+    "topic": "Thema",
+    "topic_question": "Frage zu Balagh",
+    "topic_privacy": "Meine persönlichen Daten",
+    "topic_accessibility": "Barrierefreiheit",
+    "topic_partnership": "Presse oder Partnerschaft",
+    "topic_other": "Etwas anderes",
+    "message": "Nachricht",
+    "messageHint": "Zwischen {min} und {max} Zeichen. Geben Sie keine Passwörter oder Daten anderer Personen an.",
+    "privacyNote": "Ihre Nachricht wird per E-Mail an das Balagh-Team gesendet und nicht in der App gespeichert.",
+    "send": "Senden",
+    "sending": "Wird gesendet…",
+    "sent": "Danke, Ihre Nachricht wurde gesendet.",
+    "sentBody": "Wir antworten an die angegebene Adresse.",
+    "another": "Weitere Nachricht schreiben",
+    "errorRateLimited": "Von dieser Verbindung wurden zu viele Nachrichten gesendet. Bitte versuchen Sie es später erneut.",
+    "errorUnavailable": "Das Kontaktformular ist gerade nicht verfügbar. Sie können stattdessen ein Issue auf GitHub eröffnen.",
+    "errorGeneric": "Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es in ein paar Minuten erneut."
   },
   "setup": {
     "title": "Einrichtung erforderlich",
@@ -464,7 +486,9 @@
     "passwordTooLong": "Das Passwort ist zu lang.",
     "passwordBlank": "Das Passwort darf nicht nur aus Leerzeichen bestehen.",
     "passwordMismatch": "Die beiden Passwörter stimmen nicht überein.",
-    "passwordLettersDigits": "Das Passwort muss mindestens einen Buchstaben (a–z) und eine Ziffer (0–9) enthalten."
+    "passwordLettersDigits": "Das Passwort muss mindestens einen Buchstaben (a–z) und eine Ziffer (0–9) enthalten.",
+    "messageTooShort": "Fügen Sie ein paar Details hinzu (mindestens {min} Zeichen).",
+    "messageTooLong": "Die Nachricht ist zu lang."
   },
   "errors": {
     "title": "Etwas ist schiefgelaufen",

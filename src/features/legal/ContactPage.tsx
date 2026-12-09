@@ -2,9 +2,11 @@ import { ArrowRight, ListChecks, Phone, Plus, Siren } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { emergencyNumbers, site } from "@/app/site";
+import { supabase } from "@/data/supabase";
 import { ButtonLink, buttonClasses } from "@/shared/ui/Button";
 import { GithubMark } from "@/shared/ui/GithubMark";
 import { PageHeader } from "@/shared/ui/PageHeader";
+import { ContactForm } from "./ContactForm";
 
 function Channel({ icon, title, body, action, index }: { icon: ReactNode; title: string; body: string; action: ReactNode; index: number }) {
   return (
@@ -58,6 +60,8 @@ export default function ContactPage() {
           }
         />
       </ul>
+
+      {supabase && <ContactForm />}
 
       <section aria-labelledby="emergency" className="mt-10 rounded-xl border-s-4 border-danger bg-danger-bg p-6 sm:p-8">
         <div className="flex items-start gap-3">

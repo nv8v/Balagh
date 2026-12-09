@@ -95,7 +95,29 @@
     "emergencyBody": "Balagh is not an emergency service. If someone is in danger, call:",
     "police": "Police",
     "civilProtection": "Civil protection (fire, ambulance)",
-    "gendarmerie": "Royal Gendarmerie"
+    "gendarmerie": "Royal Gendarmerie",
+    "formTitle": "Write to us",
+    "formBody": "For a question about Balagh, your data or accessibility. We reply by email. For a problem in a public space, use the report form instead.",
+    "name": "Your name",
+    "email": "Your email address",
+    "emailHint": "Only used to reply to you.",
+    "topic": "Topic",
+    "topic_question": "Question about Balagh",
+    "topic_privacy": "My personal data",
+    "topic_accessibility": "Accessibility",
+    "topic_partnership": "Press or partnership",
+    "topic_other": "Something else",
+    "message": "Message",
+    "messageHint": "Between {min} and {max} characters. Do not include passwords or another person's details.",
+    "privacyNote": "Your message is emailed to the Balagh team and is not stored in the app.",
+    "send": "Send",
+    "sending": "Sending…",
+    "sent": "Thank you, your message has been sent.",
+    "sentBody": "We will reply to the address you entered.",
+    "another": "Write another message",
+    "errorRateLimited": "Too many messages from this connection. Please try again later.",
+    "errorUnavailable": "The contact form is not available right now. You can open an issue on GitHub instead.",
+    "errorGeneric": "Your message could not be sent. Please try again in a few minutes."
   },
   "setup": {
     "title": "Configuration required",
@@ -464,7 +486,9 @@
     "passwordTooLong": "The password is too long.",
     "passwordBlank": "The password cannot be only spaces.",
     "passwordMismatch": "The two passwords do not match.",
-    "passwordLettersDigits": "The password must include at least one letter (a–z) and one digit (0–9)."
+    "passwordLettersDigits": "The password must include at least one letter (a–z) and one digit (0–9).",
+    "messageTooShort": "Add a few more details (at least {min} characters).",
+    "messageTooLong": "The message is too long."
   },
   "errors": {
     "title": "Something went wrong",
