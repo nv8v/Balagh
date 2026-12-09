@@ -7,11 +7,31 @@ import { Button } from "./Button";
 export function LoadingState({ label }: { label?: string }) {
   const { t } = useTranslation();
   return (
-    <div role="status" aria-live="polite" className="flex flex-col items-center justify-center gap-3 py-16 text-text-muted animate-fade-in">
+    <div role="status" aria-live="polite" className="flex flex-col items-center justify-center gap-3 py-16 text-text-muted animate-spinner-in">
       <span className="flex size-12 items-center justify-center rounded-full bg-accent text-on-accent">
         <LoaderCircle aria-hidden className="size-6 animate-spin" />
       </span>
       <span className="font-medium">{label ?? t("common.loading")}</span>
+    </div>
+  );
+}
+
+/** Placeholder rows shaped like the report cards, for whole-page list loads. */
+export function ListSkeleton({ rows = 3 }: { rows?: number }) {
+  const { t } = useTranslation();
+  return (
+    <div role="status" aria-live="polite" className="space-y-3">
+      <span className="sr-only">{t("common.loading")}</span>
+      {Array.from({ length: rows }, (_, row) => (
+        <div key={row} aria-hidden className="flex items-center gap-4 rounded-2xl border border-border bg-surface p-4">
+          <span className="skeleton size-16 shrink-0 rounded-2xl" />
+          <span className="flex-1 space-y-2.5">
+            <span className="skeleton block h-5 w-2/5 rounded-md" />
+            <span className="skeleton block h-4 w-3/5 rounded-md" />
+            <span className="skeleton block h-3.5 w-1/4 rounded-md" />
+          </span>
+        </div>
+      ))}
     </div>
   );
 }

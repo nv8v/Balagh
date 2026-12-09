@@ -26,3 +26,13 @@ describe("menus", () => {
     expect(utility).toMatch(/menu-in 180ms/);
   });
 });
+
+describe("loading", () => {
+  it("waits 300 ms before showing a spinner", () => {
+    expect(css).toMatch(/@utility animate-spinner-in \{\s*animation: fade-in 200ms ease-out 300ms both;/);
+  });
+
+  it("drops the skeleton shimmer under reduced motion", () => {
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.skeleton\s*\{\s*animation: none;\s*background-image: none;/);
+  });
+});

@@ -9,7 +9,7 @@ import { StatusBadge } from "@/features/reports-ui/StatusBadge";
 import { useFormat } from "@/i18n/formatting";
 import { ButtonLink } from "@/shared/ui/Button";
 import { PageHeader } from "@/shared/ui/PageHeader";
-import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/States";
+import { EmptyState, ErrorState, ListSkeleton } from "@/shared/ui/States";
 
 export default function MyReportsPage() {
   const { t } = useTranslation();
@@ -36,7 +36,7 @@ export default function MyReportsPage() {
           </ButtonLink>
         }
       />
-      {(reports.isPending || reference.isPending) && <LoadingState />}
+      {(reports.isPending || reference.isPending) && <ListSkeleton />}
       {reports.isError && <ErrorState error={reports.error} onRetry={() => void reports.refetch()} />}
       {reports.isSuccess && reports.data.length === 0 && (
         <EmptyState
