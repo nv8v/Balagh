@@ -1,0 +1,114 @@
+{{ $locale := printf "%v" .Data.preferred_locale }}
+{{ if eq $locale "ar" }}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>رمز التأكيد</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">رمز التأكيد</h1>
+<p style="margin:0 0 16px">أدخل هذا الرمز في بلاغ لتأكيد هويتك. تنتهي صلاحيته بعد ساعة.</p>
+<p style="margin:0 0 16px;font-size:28px;letter-spacing:6px;font-weight:700" dir="ltr">{{ .Token }}</p>
+<p style="margin:0 0 16px;color:#55554f">إذا لم تطلب رمزًا، غيّر كلمة مرورك.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">رسالة تلقائية تخص حسابك على بلاغ، وليست نشرة إخبارية. يرجى عدم الرد عليها.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=ar" style="color:#0b5d4b">الخصوصية</a> · <a href="{{ .SiteURL }}settings?lang=ar#notifications" style="color:#0b5d4b">تفضيلات الرسائل</a></p>
+</div>
+</body>
+</html>
+{{ else if eq $locale "ary" }}
+<!doctype html>
+<html lang="ar-MA" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الكود ديال التأكيد</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">الكود ديال التأكيد</h1>
+<p style="margin:0 0 16px">دخل هاد الكود فبلاغ باش تأكد بلي راك نتا. كيسالي من بعد ساعة.</p>
+<p style="margin:0 0 16px;font-size:28px;letter-spacing:6px;font-weight:700" dir="ltr">{{ .Token }}</p>
+<p style="margin:0 0 16px;color:#55554f">إلا ما طلبتيش شي كود، بدل كلمة السر ديالك.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">ميساج أوتوماتيكي على الحساب ديالك فبلاغ، ماشي نشرة. عافاك ما تجاوبش عليه.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=ar-MA" style="color:#0b5d4b">الخصوصية ديالك</a> · <a href="{{ .SiteURL }}settings?lang=ar-MA#notifications" style="color:#0b5d4b">الاختيارات ديال الإيمايلات</a></p>
+</div>
+</body>
+</html>
+{{ else if eq $locale "zgh" }}
+<!doctype html>
+<html lang="zgh" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ⵜⴰⵏⴳⵍⴰ ⵏ ⵓⵙⵖⵓⴷⵓ</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">ⵜⴰⵏⴳⵍⴰ ⵏ ⵓⵙⵖⵓⴷⵓ</h1>
+<p style="margin:0 0 16px">ⵙⴽⵛⵎ ⵜⴰⵏⴳⵍⴰ ⴰⴷ ⴳ ⴱⵍⴰⵖ ⵃⵎⴰ ⴰⴷ ⵜⵙⵖⵓⴷⵓⴷ ⵉⵙ ⴷ ⵛⴽ. ⵜⵜⵎⵎⵜ ⴷⴼⴼⵉⵔ ⵢⴰⵜ ⵜⵙⵔⴰⴳⵜ.</p>
+<p style="margin:0 0 16px;font-size:28px;letter-spacing:6px;font-weight:700" dir="ltr">{{ .Token }}</p>
+<p style="margin:0 0 16px;color:#55554f">ⵎⴽ ⵓⵔ ⵜⵙⵓⵜⵔⴷ ⵜⴰⵏⴳⵍⴰ, ⴱⴷⴷⵍ ⴰⵡⴰⵍ ⵏ ⵓⵣⵔⴰⵢ ⵏⵏⴽ.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">ⵜⵓⵣⵉⵏⵜ ⵜⴰⵡⵓⵔⵎⴰⵏⵜ ⵅⴼ ⵓⵎⵉⴹⴰⵏ ⵏⵏⴽ ⴳ ⴱⵍⴰⵖ, ⵓⵔ ⵜⴳⵉ ⵜⴰⴱⵔⴰⵜ ⵏ ⵉⵙⴰⵍⵏ. ⵓⵔ ⵜⵔⴰⵔ ⴼⵍⵍⴰⵙ.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=zgh" style="color:#0b5d4b">ⵜⵓⴷⵔⵉⵜ ⵜⵓⵙⵍⵉⴳⵜ</a> · <a href="{{ .SiteURL }}settings?lang=zgh#notifications" style="color:#0b5d4b">ⵉⵙⵏⵢⴰⵜⵏ ⵏ ⵜⵉⵣⵉⵏⵉⵏ</a></p>
+</div>
+</body>
+</html>
+{{ else if eq $locale "en" }}
+<!doctype html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your confirmation code</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">Your confirmation code</h1>
+<p style="margin:0 0 16px">Enter this code in Balagh to confirm it is you. It expires in one hour.</p>
+<p style="margin:0 0 16px;font-size:28px;letter-spacing:6px;font-weight:700" dir="ltr">{{ .Token }}</p>
+<p style="margin:0 0 16px;color:#55554f">If you did not ask for a code, change your password.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">An automatic message about your Balagh account, not a newsletter. Please do not reply.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=en" style="color:#0b5d4b">Privacy</a> · <a href="{{ .SiteURL }}settings?lang=en#notifications" style="color:#0b5d4b">Email preferences</a></p>
+</div>
+</body>
+</html>
+{{ else if eq $locale "es" }}
+<!doctype html>
+<html lang="es" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tu código de confirmación</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">Tu código de confirmación</h1>
+<p style="margin:0 0 16px">Introduce este código en Balagh para confirmar que eres tú. Caduca en una hora.</p>
+<p style="margin:0 0 16px;font-size:28px;letter-spacing:6px;font-weight:700" dir="ltr">{{ .Token }}</p>
+<p style="margin:0 0 16px;color:#55554f">Si no pediste un código, cambia tu contraseña.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">Mensaje automático sobre tu cuenta de Balagh, no es un boletín. No respondas a este mensaje.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=es" style="color:#0b5d4b">Privacidad</a> · <a href="{{ .SiteURL }}settings?lang=es#notifications" style="color:#0b5d4b">Preferencias de correo</a></p>
+</div>
+</body>
+</html>
+{{ else if eq $locale "de" }}
+<!doctype html>
+<html lang="de" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ihr Bestätigungscode</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">Ihr Bestätigungscode</h1>
+<p style="margin:0 0 16px">Geben Sie diesen Code in Balagh ein, um zu bestätigen, dass Sie es sind. Er läuft nach einer Stunde ab.</p>
+<p style="margin:0 0 16px;font-size:28px;letter-spacing:6px;font-weight:700" dir="ltr">{{ .Token }}</p>
+<p style="margin:0 0 16px;color:#55554f">Wenn Sie keinen Code angefordert haben, ändern Sie Ihr Passwort.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">Automatische Nachricht zu Ihrem Balagh-Konto, kein Newsletter. Bitte antworten Sie nicht darauf.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=de" style="color:#0b5d4b">Datenschutz</a> · <a href="{{ .SiteURL }}settings?lang=de#notifications" style="color:#0b5d4b">E-Mail-Einstellungen</a></p>
+</div>
+</body>
+</html>
+{{ else }}
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Votre code de confirmation</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">Votre code de confirmation</h1>
+<p style="margin:0 0 16px">Saisissez ce code dans Balagh pour confirmer que c'est bien vous. Il expire dans une heure.</p>
+<p style="margin:0 0 16px;font-size:28px;letter-spacing:6px;font-weight:700" dir="ltr">{{ .Token }}</p>
+<p style="margin:0 0 16px;color:#55554f">Si vous n'avez pas demandé de code, changez votre mot de passe.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">Message automatique concernant votre compte Balagh, pas une lettre d'information. Merci de ne pas y répondre.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=fr" style="color:#0b5d4b">Confidentialité</a> · <a href="{{ .SiteURL }}settings?lang=fr#notifications" style="color:#0b5d4b">Préférences d'emails</a></p>
+</div>
+</body>
+</html>
+{{ end }}

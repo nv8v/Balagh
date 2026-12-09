@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
+import { dayRangeUtc } from "@/domain/dates";
 import type { ProcessedPhoto } from "@/domain/images";
+import { referenceSearchTerm } from "@/domain/search";
 import type { ReportStatus } from "./database.types";
 import { REPORT_IMAGES_BUCKET, db } from "./supabase";
 
@@ -80,8 +82,11 @@ export interface NewReport {
   address?: string;
   lat: number;
   lng: number;
-  photos: ProcessedPhoto[];
+  photos: ReportPhoto[];
 }
+
+/** `capturedAt` is the device clock at capture time: informative only, never proof of when or where a photo was taken. */
+export type ReportPhoto = ProcessedPhoto & { capturedAt?: string };
 
 export interface CreatedReport {
   id: string;
@@ -109,10 +114,16 @@ export async function createReport(input: NewReport): Promise<CreatedReport> {
 
   let failedPhotos = 0;
   for (const [position, photo] of input.photos.entries()) {
+    if (secureUploads) {
+      if (!(await uploadThroughEdgeFunction(client, data.id, position, photo))) failedPhotos += 1;
+      continue;
+    }
     const path = `reports/${data.id}/${crypto.randomUUID()}.${photo.extension}`;
-    const upload = await client.storage
-      .from(REPORT_IMAGES_BUCKET)
-      .upload(path, photo.blob, { contentType: photo.mime, upsert: false });
+    const upload = await client.storage.from(REPORT_IMAGES_BUCKET).upload(path, photo.blob, {
+      contentType: photo.mime,
+      upsert: false,
+      metadata: { source: "in_app_camera", ...(photo.capturedAt ? { captured_at: photo.capturedAt } : {}) },
+    });
     if (upload.error) {
       failedPhotos += 1;
       continue;
@@ -126,10 +137,47 @@ export async function createReport(input: NewReport): Promise<CreatedReport> {
       height: photo.height,
       position,
     });
-    if (row.error) failedPhotos += 1;
+    if (row.error) {
+      failedPhotos += 1;
+      await removeOrphanedUpload(client, path);
+    }
   }
 
   return { id: data.id, reference: data.reference, failedPhotos };
+}
+
+const secureUploads = import.meta.env.VITE_SECURE_PHOTO_UPLOAD === "true";
+
+/**
+ * The report-photo-upload Edge Function checks the file signature, strips EXIF/XMP/IPTC
+ * (including GPS) on the server, stores the file and attaches it to the report.
+ */
+async function uploadThroughEdgeFunction(client: ReturnType<typeof db>, reportId: string, position: number, photo: ReportPhoto) {
+  const body = new FormData();
+  body.set("report_id", reportId);
+  body.set("position", String(position));
+  body.set("file", photo.blob, `photo.${photo.extension}`);
+  if (photo.capturedAt) body.set("captured_at", photo.capturedAt);
+  try {
+    const { error } = await client.functions.invoke("report-photo-upload", { body });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Deletes an uploaded file whose report_images row could not be created, so no unreferenced
+ * object stays in the bucket. Allowed by the "report-images: owner delete orphan" policy.
+ * Best effort: the report itself is already saved and the failure is reported to the user.
+ */
+async function removeOrphanedUpload(client: ReturnType<typeof db>, path: string) {
+  try {
+    const { error } = await client.storage.from(REPORT_IMAGES_BUCKET).remove([path]);
+    if (error) console.warn("Balagh: could not remove orphaned upload", path, error);
+  } catch (error) {
+    console.warn("Balagh: could not remove orphaned upload", path, error);
+  }
 }
 
 export function useCreateReport() {
@@ -167,9 +215,11 @@ export function useAdminReports(filters: AdminReportFilters, page: number) {
       if (filters.categoryId) query = query.eq("category_id", filters.categoryId);
       if (filters.departmentId) query = query.eq("department_id", filters.departmentId);
       if (filters.arrondissementId) query = query.eq("arrondissement_id", filters.arrondissementId);
-      if (filters.from) query = query.gte("created_at", `${filters.from}T00:00:00+01:00`);
-      if (filters.to) query = query.lte("created_at", `${filters.to}T23:59:59+01:00`);
-      if (filters.search) query = query.ilike("reference", `%${filters.search.replace(/[%_]/g, "")}%`);
+      const created = dayRangeUtc(filters);
+      if (created.gte) query = query.gte("created_at", created.gte);
+      if (created.lt) query = query.lt("created_at", created.lt);
+      const search = referenceSearchTerm(filters.search);
+      if (search) query = query.ilike("reference", `%${search}%`);
       const fromRow = (page - 1) * ADMIN_PAGE_SIZE;
       const { data, error, count } = await query
         .order("created_at", { ascending: false })
@@ -266,9 +316,11 @@ export function useReportStats(range: { from?: string; to?: string }) {
     queryKey: ["report-stats", range],
     placeholderData: keepPreviousData,
     queryFn: async () => {
+      // report_stats() treats p_to as exclusive.
+      const created = dayRangeUtc(range);
       const { data, error } = await db().rpc("report_stats", {
-        p_from: range.from ? `${range.from}T00:00:00+01:00` : null,
-        p_to: range.to ? `${range.to}T23:59:59+01:00` : null,
+        p_from: created.gte ?? null,
+        p_to: created.lt ?? null,
       });
       if (error) throw error;
       return statsSchema.parse(data);

@@ -1,27 +1,626 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://nv8v.github.io/Balagh/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/" />
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/?lang=fr</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/" />
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/?lang=ar</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/" />
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/?lang=ar-MA</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/" />
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/?lang=zgh</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/" />
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/" />
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/" />
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/?lang=de</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/" />
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://nv8v.github.io/Balagh/map</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/map?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/map?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/map?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/map?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/map?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/map?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/map?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/map" />
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nv8v.github.io/Balagh/map?lang=fr</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/map?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/map?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/map?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/map?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/map?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/map?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/map?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/map" />
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/map?lang=ar</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/map?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/map?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/map?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/map?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/map?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/map?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/map?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/map" />
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/map?lang=ar-MA</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/map?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/map?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/map?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/map?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/map?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/map?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/map?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/map" />
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/map?lang=zgh</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/map?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/map?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/map?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/map?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/map?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/map?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/map?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/map" />
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/map?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/map?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/map?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/map?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/map?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/map?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/map?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/map?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/map" />
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/map?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/map?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/map?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/map?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/map?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/map?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/map?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/map?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/map" />
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/map?lang=de</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/map?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/map?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/map?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/map?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/map?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/map?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/map?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/map" />
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/faq</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/faq?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/faq?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/faq?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/faq?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/faq?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/faq?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/faq?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/faq" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/faq?lang=fr</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/faq?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/faq?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/faq?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/faq?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/faq?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/faq?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/faq?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/faq" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/faq?lang=ar</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/faq?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/faq?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/faq?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/faq?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/faq?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/faq?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/faq?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/faq" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/faq?lang=ar-MA</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/faq?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/faq?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/faq?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/faq?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/faq?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/faq?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/faq?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/faq" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/faq?lang=zgh</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/faq?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/faq?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/faq?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/faq?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/faq?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/faq?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/faq?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/faq" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/faq?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/faq?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/faq?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/faq?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/faq?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/faq?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/faq?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/faq?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/faq" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/faq?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/faq?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/faq?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/faq?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/faq?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/faq?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/faq?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/faq?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/faq" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/faq?lang=de</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/faq?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/faq?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/faq?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/faq?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/faq?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/faq?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/faq?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/faq" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://nv8v.github.io/Balagh/contact</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/contact?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/contact?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/contact?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/contact?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/contact?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/contact?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/contact?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/contact" />
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/contact?lang=fr</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/contact?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/contact?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/contact?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/contact?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/contact?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/contact?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/contact?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/contact" />
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/contact?lang=ar</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/contact?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/contact?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/contact?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/contact?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/contact?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/contact?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/contact?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/contact" />
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/contact?lang=ar-MA</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/contact?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/contact?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/contact?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/contact?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/contact?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/contact?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/contact?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/contact" />
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/contact?lang=zgh</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/contact?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/contact?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/contact?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/contact?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/contact?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/contact?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/contact?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/contact" />
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/contact?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/contact?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/contact?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/contact?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/contact?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/contact?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/contact?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/contact?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/contact" />
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/contact?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/contact?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/contact?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/contact?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/contact?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/contact?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/contact?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/contact?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/contact" />
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/contact?lang=de</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/contact?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/contact?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/contact?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/contact?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/contact?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/contact?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/contact?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/contact" />
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://nv8v.github.io/Balagh/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/privacy?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/privacy?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/privacy?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/privacy?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/privacy?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/privacy?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/privacy?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/privacy" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/privacy?lang=fr</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/privacy?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/privacy?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/privacy?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/privacy?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/privacy?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/privacy?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/privacy?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/privacy" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/privacy?lang=ar</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/privacy?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/privacy?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/privacy?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/privacy?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/privacy?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/privacy?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/privacy?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/privacy" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/privacy?lang=ar-MA</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/privacy?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/privacy?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/privacy?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/privacy?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/privacy?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/privacy?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/privacy?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/privacy" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/privacy?lang=zgh</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/privacy?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/privacy?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/privacy?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/privacy?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/privacy?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/privacy?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/privacy?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/privacy" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/privacy?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/privacy?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/privacy?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/privacy?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/privacy?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/privacy?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/privacy?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/privacy?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/privacy" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/privacy?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/privacy?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/privacy?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/privacy?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/privacy?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/privacy?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/privacy?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/privacy?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/privacy" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/privacy?lang=de</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/privacy?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/privacy?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/privacy?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/privacy?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/privacy?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/privacy?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/privacy?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/privacy" />
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://nv8v.github.io/Balagh/terms</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/terms?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/terms?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/terms?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/terms?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/terms?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/terms?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/terms?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/terms" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/terms?lang=fr</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/terms?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/terms?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/terms?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/terms?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/terms?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/terms?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/terms?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/terms" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/terms?lang=ar</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/terms?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/terms?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/terms?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/terms?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/terms?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/terms?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/terms?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/terms" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/terms?lang=ar-MA</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/terms?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/terms?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/terms?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/terms?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/terms?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/terms?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/terms?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/terms" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/terms?lang=zgh</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/terms?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/terms?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/terms?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/terms?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/terms?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/terms?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/terms?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/terms" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/terms?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/terms?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/terms?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/terms?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/terms?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/terms?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/terms?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/terms?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/terms" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/terms?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/terms?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/terms?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/terms?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/terms?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/terms?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/terms?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/terms?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/terms" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nv8v.github.io/Balagh/terms?lang=de</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nv8v.github.io/Balagh/terms?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nv8v.github.io/Balagh/terms?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://nv8v.github.io/Balagh/terms?lang=ar-MA" />
+    <xhtml:link rel="alternate" hreflang="zgh" href="https://nv8v.github.io/Balagh/terms?lang=zgh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nv8v.github.io/Balagh/terms?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nv8v.github.io/Balagh/terms?lang=es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://nv8v.github.io/Balagh/terms?lang=de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nv8v.github.io/Balagh/terms" />
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

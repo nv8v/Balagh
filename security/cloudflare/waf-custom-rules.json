@@ -1,0 +1,40 @@
+{
+  "description": "Balagh custom WAF rules. PUT /zones/{zone_id}/rulesets/phases/http_request_firewall_custom/entrypoint. See docs/security/README.md before applying.",
+  "rules": [
+    {
+      "ref": "balagh_block_exploit_probes",
+      "description": "Block exploit probes for software Balagh does not run (decoy paths such as /wp-login.php, /.env and /.git are left to the decoy function)",
+      "expression": "(ends_with(http.request.uri.path, \".php\") and http.request.uri.path ne \"/wp-login.php\") or starts_with(http.request.uri.path, \"/cgi-bin/\") or http.request.uri.path contains \"/vendor/phpunit\" or starts_with(http.request.uri.path, \"/.aws\") or starts_with(http.request.uri.path, \"/server-status\")",
+      "action": "block",
+      "enabled": true
+    },
+    {
+      "ref": "balagh_block_methods",
+      "description": "Only the HTTP methods used by the SPA and the Supabase APIs",
+      "expression": "not http.request.method in {\"GET\" \"HEAD\" \"POST\" \"PUT\" \"PATCH\" \"DELETE\" \"OPTIONS\"}",
+      "action": "block",
+      "enabled": true
+    },
+    {
+      "ref": "balagh_block_empty_user_agent_api",
+      "description": "Browsers and supabase-js always send a User-Agent to the API",
+      "expression": "http.user_agent eq \"\" and (starts_with(http.request.uri.path, \"/auth/v1/\") or starts_with(http.request.uri.path, \"/rest/v1/\") or starts_with(http.request.uri.path, \"/storage/v1/\") or starts_with(http.request.uri.path, \"/functions/v1/\"))",
+      "action": "block",
+      "enabled": true
+    },
+    {
+      "ref": "balagh_challenge_likely_bots_auth",
+      "description": "Bot Management (Enterprise) only: challenge automated clients on Auth. Delete this rule on other plans.",
+      "expression": "starts_with(http.request.uri.path, \"/auth/v1/\") and cf.bot_management.score lt 30 and not cf.bot_management.verified_bot",
+      "action": "managed_challenge",
+      "enabled": false
+    },
+    {
+      "ref": "balagh_decoys_static_hosting",
+      "description": "Only for static hosting without the decoy function (GitHub Pages): log and block decoy paths at the edge",
+      "expression": "http.request.uri.path in {\"/.env\" \"/wp-login.php\" \"/api/v1/admin/export\" \"/api/debug/config\" \"/admin/backup.sql\"} or starts_with(http.request.uri.path, \"/.git/\") or starts_with(http.request.uri.path, \"/wp-admin\") or starts_with(http.request.uri.path, \"/phpmyadmin\")",
+      "action": "block",
+      "enabled": false
+    }
+  ]
+}

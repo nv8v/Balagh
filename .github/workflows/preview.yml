@@ -1,0 +1,77 @@
+name: Preview
+
+# Every pull request gets a production build wired to the STAGING Supabase project (never
+# production), uploaded as an artifact. If the owner adds Vercel credentials, the same build is also
+# deployed to a Vercel preview URL. Production hosting is unchanged (GitHub Pages, deploy.yml).
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build against staging
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.STAGING_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.STAGING_SUPABASE_ANON_KEY }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.STAGING_TURNSTILE_SITE_KEY }}
+          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+          VITE_SENTRY_ENVIRONMENT: preview
+          VITE_APP_RELEASE: ${{ github.sha }}
+
+      - name: Keep previews out of search engines and serve the SPA
+        run: |
+          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+          rm -f dist/sitemap.xml
+          cp dist/index.html dist/404.html
+          cp vercel.json dist/vercel.json
+
+      - name: Upload preview build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview-dist
+          path: dist
+          retention-days: 7
+
+      - name: Deploy to a Vercel preview URL (optional)
+        if: env.VERCEL_TOKEN != ''
+        run: |
+          url=$(npx --yes vercel@68.9.0 deploy dist --yes --token "$VERCEL_TOKEN")
+          echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: How to open the artifact
+        if: env.VERCEL_TOKEN == ''
+        run: |
+          {
+            echo "Download **preview-dist** from this run, then:"
+            echo '```'
+            echo "npx vite preview --outDir <unzipped folder>"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

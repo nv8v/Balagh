@@ -35,13 +35,31 @@ export const rejectionSchema = z.object({
 
 export const noteSchema = z.string().trim().max(limits.noteMax, "validation.noteTooLong");
 
+// Sign-in never applies the current policy: accounts created under an older, weaker policy must still get in.
 export const signInSchema = z.object({
   email: z.email("validation.emailInvalid"),
-  password: z.string().min(limits.passwordMin, "validation.passwordTooShort"),
+  password: z.string().min(1, "validation.passwordBlank"),
 });
 
 export const magicLinkSchema = z.object({ email: z.email("validation.emailInvalid") });
 
+/** Policy for new passwords (Supabase "letters_digits"), plus the 72-byte bcrypt ceiling of Supabase Auth. */
+export const passwordPolicySchema = z
+  .string()
+  .min(limits.passwordMin, "validation.passwordTooShort")
+  .refine((value) => new TextEncoder().encode(value).length <= limits.passwordMaxBytes, "validation.passwordTooLong")
+  .refine((value) => value.trim().length > 0, "validation.passwordBlank")
+  // Supabase Auth counts only ASCII letters and digits for "letters_digits".
+  .refine((value) => /[A-Za-z]/.test(value) && /[0-9]/.test(value), "validation.passwordLettersDigits");
+
+export const newPasswordSchema = z
+  .object({
+    password: passwordPolicySchema,
+    confirm: z.string(),
+  })
+  .refine((value) => value.password === value.confirm, { path: ["confirm"], message: "validation.passwordMismatch" });
+
 export const signUpSchema = signInSchema.extend({
+  password: passwordPolicySchema,
   displayName: z.string().trim().max(limits.displayNameMax, "validation.displayNameTooLong").optional(),
 });

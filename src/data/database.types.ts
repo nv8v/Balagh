@@ -80,9 +80,16 @@ export interface Database {
           department_id: string | null;
           display_name: string | null;
           preferred_locale: LocaleCode;
+          email_notifications: boolean;
         } & Timestamps;
         Insert: never;
-        Update: { display_name?: string | null; preferred_locale?: LocaleCode; role?: AppRole; department_id?: string | null };
+        Update: {
+          display_name?: string | null;
+          preferred_locale?: LocaleCode;
+          email_notifications?: boolean;
+          role?: AppRole;
+          department_id?: string | null;
+        };
         Relationships: [];
       };
       reports: {
@@ -208,6 +215,79 @@ export interface Database {
       report_stats: {
         Args: { p_from?: string | null; p_to?: string | null };
         Returns: Json;
+      };
+      security_policy: {
+        Args: Record<never, never>;
+        Returns: Json;
+      };
+      client_telemetry: {
+        Args: { p_kind: string; p_detail?: Json };
+        Returns: undefined;
+      };
+      export_my_data: {
+        Args: Record<never, never>;
+        Returns: Json;
+      };
+      admin_list_users: {
+        Args: { p_search?: string | null; p_role?: AppRole | null; p_limit?: number; p_offset?: number };
+        Returns: {
+          id: string;
+          email: string;
+          display_name: string | null;
+          role: AppRole;
+          department_id: string | null;
+          created_at: string;
+          last_sign_in_at: string | null;
+          mfa_enrolled: boolean;
+          total_count: number;
+        }[];
+      };
+      admin_set_role: {
+        Args: { p_user: string; p_role: AppRole; p_department?: string | null };
+        Returns: Database["public"]["Tables"]["profiles"]["Row"];
+      };
+      admin_save_department: {
+        Args: { p_id: string; p_labels: Labels; p_active?: boolean; p_sort_order?: number | null };
+        Returns: Database["public"]["Tables"]["departments"]["Row"];
+      };
+      admin_save_category: {
+        Args: {
+          p_id: string;
+          p_labels: Labels;
+          p_icon: string;
+          p_default_department: string | null;
+          p_active?: boolean;
+          p_sort_order?: number | null;
+        };
+        Returns: Database["public"]["Tables"]["categories"]["Row"];
+      };
+      staff_export_reports: {
+        Args: {
+          p_status?: ReportStatus | null;
+          p_category?: string | null;
+          p_department?: string | null;
+          p_arrondissement?: string | null;
+          p_from?: string | null;
+          p_to?: string | null;
+          p_limit?: number;
+        };
+        Returns: {
+          reference: string;
+          status: ReportStatus;
+          category_id: string;
+          department_id: string | null;
+          arrondissement_id: string;
+          neighborhood_id: string | null;
+          is_public: boolean;
+          photo_count: number;
+          created_at: string;
+          updated_at: string;
+          status_changed_at: string | null;
+        }[];
+      };
+      admin_bulk_assign: {
+        Args: { p_report_ids: string[]; p_department: string };
+        Returns: number;
       };
     };
     Enums: { report_status: ReportStatus; app_role: AppRole; locale_code: LocaleCode };

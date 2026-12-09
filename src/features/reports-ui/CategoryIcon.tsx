@@ -31,6 +31,9 @@ const registry: Record<string, LucideIcon> = {
   "circle-help": CircleHelp,
 };
 
+/** Names an administrator can pick for a category. */
+export const categoryIconNames = Object.keys(registry);
+
 const sizes = {
   md: { box: "size-10 rounded-xl", icon: "size-5" },
   lg: { box: "size-14 rounded-2xl", icon: "size-7" },

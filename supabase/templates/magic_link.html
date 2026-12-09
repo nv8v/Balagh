@@ -1,0 +1,114 @@
+{{ $locale := printf "%v" .Data.preferred_locale }}
+{{ if eq $locale "ar" }}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>رابط تسجيل الدخول</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">رابط تسجيل الدخول</h1>
+<p style="margin:0 0 16px">استعمل هذا الرابط لتسجيل الدخول إلى بلاغ. يصلح مرة واحدة وتنتهي صلاحيته بعد ساعة.</p>
+<p style="margin:0 0 16px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0b5d4b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px">تسجيل الدخول</a></p>
+<p style="margin:0 0 16px;color:#55554f">إذا لم تطلب تسجيل الدخول، تجاهل هذه الرسالة؛ حسابك يبقى محميًا.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">رسالة تلقائية تخص حسابك على بلاغ، وليست نشرة إخبارية. يرجى عدم الرد عليها.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=ar" style="color:#0b5d4b">الخصوصية</a> · <a href="{{ .SiteURL }}settings?lang=ar#notifications" style="color:#0b5d4b">تفضيلات الرسائل</a></p>
+</div>
+</body>
+</html>
+{{ else if eq $locale "ary" }}
+<!doctype html>
+<html lang="ar-MA" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اللينك باش تدخل</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">اللينك باش تدخل</h1>
+<p style="margin:0 0 16px">خدم بهاد اللينك باش تدخل لبلاغ. كيخدم مرة وحدة وكيسالي من بعد ساعة.</p>
+<p style="margin:0 0 16px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0b5d4b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px">دخل</a></p>
+<p style="margin:0 0 16px;color:#55554f">إلا ما طلبتيش تدخل، ما تدّيش على هاد الإيمايل؛ الحساب ديالك محمي.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">ميساج أوتوماتيكي على الحساب ديالك فبلاغ، ماشي نشرة. عافاك ما تجاوبش عليه.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=ar-MA" style="color:#0b5d4b">الخصوصية ديالك</a> · <a href="{{ .SiteURL }}settings?lang=ar-MA#notifications" style="color:#0b5d4b">الاختيارات ديال الإيمايلات</a></p>
+</div>
+</body>
+</html>
+{{ else if eq $locale "zgh" }}
+<!doctype html>
+<html lang="zgh" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ⴰⵙⵖⵓⵏ ⵏ ⵓⴽⵛⵛⵓⵎ</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">ⴰⵙⵖⵓⵏ ⵏ ⵓⴽⵛⵛⵓⵎ</h1>
+<p style="margin:0 0 16px">ⵙⵎⵔⵙ ⴰⵙⵖⵓⵏ ⴰⴷ ⵃⵎⴰ ⴰⴷ ⵜⴽⵛⵎⴷ ⵖⵔ ⴱⵍⴰⵖ. ⵉⵜⵜⵡⴰⵙⵎⵔⴰⵙ ⵢⴰⵜ ⵜⵉⴽⴽⵍⵜ ⴷ ⵉⵜⵜⵎⵎⵜ ⴷⴼⴼⵉⵔ ⵢⴰⵜ ⵜⵙⵔⴰⴳⵜ.</p>
+<p style="margin:0 0 16px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0b5d4b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px">ⴽⵛⵎ</a></p>
+<p style="margin:0 0 16px;color:#55554f">ⵎⴽ ⵓⵔ ⵜⵙⵓⵜⵔⴷ ⴰⴷ ⵜⴽⵛⵎⴷ, ⵙⵙⵓⵔⴼ ⵜⵓⵣⵉⵏⵜ ⴰⴷ; ⴰⵎⵉⴹⴰⵏ ⵏⵏⴽ ⵉⵃⵟⵟⵓ.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">ⵜⵓⵣⵉⵏⵜ ⵜⴰⵡⵓⵔⵎⴰⵏⵜ ⵅⴼ ⵓⵎⵉⴹⴰⵏ ⵏⵏⴽ ⴳ ⴱⵍⴰⵖ, ⵓⵔ ⵜⴳⵉ ⵜⴰⴱⵔⴰⵜ ⵏ ⵉⵙⴰⵍⵏ. ⵓⵔ ⵜⵔⴰⵔ ⴼⵍⵍⴰⵙ.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=zgh" style="color:#0b5d4b">ⵜⵓⴷⵔⵉⵜ ⵜⵓⵙⵍⵉⴳⵜ</a> · <a href="{{ .SiteURL }}settings?lang=zgh#notifications" style="color:#0b5d4b">ⵉⵙⵏⵢⴰⵜⵏ ⵏ ⵜⵉⵣⵉⵏⵉⵏ</a></p>
+</div>
+</body>
+</html>
+{{ else if eq $locale "en" }}
+<!doctype html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your sign-in link</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">Your sign-in link</h1>
+<p style="margin:0 0 16px">Use this link to sign in to Balagh. It works once and expires in one hour.</p>
+<p style="margin:0 0 16px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0b5d4b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px">Sign in</a></p>
+<p style="margin:0 0 16px;color:#55554f">If you did not ask to sign in, ignore this email; your account stays safe.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">An automatic message about your Balagh account, not a newsletter. Please do not reply.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=en" style="color:#0b5d4b">Privacy</a> · <a href="{{ .SiteURL }}settings?lang=en#notifications" style="color:#0b5d4b">Email preferences</a></p>
+</div>
+</body>
+</html>
+{{ else if eq $locale "es" }}
+<!doctype html>
+<html lang="es" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tu enlace para entrar</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">Tu enlace para entrar</h1>
+<p style="margin:0 0 16px">Usa este enlace para entrar en Balagh. Sirve una sola vez y caduca en una hora.</p>
+<p style="margin:0 0 16px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0b5d4b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px">Entrar</a></p>
+<p style="margin:0 0 16px;color:#55554f">Si no pediste entrar, ignora este correo; tu cuenta sigue protegida.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">Mensaje automático sobre tu cuenta de Balagh, no es un boletín. No respondas a este mensaje.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=es" style="color:#0b5d4b">Privacidad</a> · <a href="{{ .SiteURL }}settings?lang=es#notifications" style="color:#0b5d4b">Preferencias de correo</a></p>
+</div>
+</body>
+</html>
+{{ else if eq $locale "de" }}
+<!doctype html>
+<html lang="de" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ihr Anmeldelink</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">Ihr Anmeldelink</h1>
+<p style="margin:0 0 16px">Melden Sie sich mit diesem Link bei Balagh an. Er gilt einmal und läuft nach einer Stunde ab.</p>
+<p style="margin:0 0 16px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0b5d4b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px">Anmelden</a></p>
+<p style="margin:0 0 16px;color:#55554f">Wenn Sie keine Anmeldung angefordert haben, ignorieren Sie diese E-Mail; Ihr Konto bleibt geschützt.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">Automatische Nachricht zu Ihrem Balagh-Konto, kein Newsletter. Bitte antworten Sie nicht darauf.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=de" style="color:#0b5d4b">Datenschutz</a> · <a href="{{ .SiteURL }}settings?lang=de#notifications" style="color:#0b5d4b">E-Mail-Einstellungen</a></p>
+</div>
+</body>
+</html>
+{{ else }}
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Votre lien de connexion</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">Votre lien de connexion</h1>
+<p style="margin:0 0 16px">Utilisez ce lien pour vous connecter à Balagh. Il ne sert qu'une fois et expire dans une heure.</p>
+<p style="margin:0 0 16px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0b5d4b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px">Me connecter</a></p>
+<p style="margin:0 0 16px;color:#55554f">Si vous n'avez pas demandé à vous connecter, ignorez cet email : votre compte reste protégé.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">Message automatique concernant votre compte Balagh, pas une lettre d'information. Merci de ne pas y répondre.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=fr" style="color:#0b5d4b">Confidentialité</a> · <a href="{{ .SiteURL }}settings?lang=fr#notifications" style="color:#0b5d4b">Préférences d'emails</a></p>
+</div>
+</body>
+</html>
+{{ end }}

@@ -1,0 +1,7 @@
+{
+  "$comment": "Gzip sizes in bytes. 'initial' is what index.html loads or preloads before any route chunk. Raise a limit only with a reason in the pull request.",
+  "initialJs": 240000,
+  "initialCss": 20000,
+  "anyChunk": 75000,
+  "catalogue": 16000
+}

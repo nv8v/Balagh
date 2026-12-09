@@ -1,0 +1,114 @@
+{{ $locale := printf "%v" .Data.preferred_locale }}
+{{ if eq $locale "ar" }}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>أكّد بريدك الجديد</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">أكّد بريدك الجديد</h1>
+<p style="margin:0 0 16px">أكّد هذا العنوان لاستعماله مع حسابك على بلاغ.</p>
+<p style="margin:0 0 16px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0b5d4b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px">تأكيد التغيير</a></p>
+<p style="margin:0 0 16px;color:#55554f">إذا لم تطلب هذا التغيير، تجاهل هذه الرسالة وغيّر كلمة مرورك.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">رسالة تلقائية تخص حسابك على بلاغ، وليست نشرة إخبارية. يرجى عدم الرد عليها.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=ar" style="color:#0b5d4b">الخصوصية</a> · <a href="{{ .SiteURL }}settings?lang=ar#notifications" style="color:#0b5d4b">تفضيلات الرسائل</a></p>
+</div>
+</body>
+</html>
+{{ else if eq $locale "ary" }}
+<!doctype html>
+<html lang="ar-MA" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>أكّد الإيمايل الجديد ديالك</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">أكّد الإيمايل الجديد ديالك</h1>
+<p style="margin:0 0 16px">أكّد هاد العنوان باش تخدم بيه فالحساب ديالك فبلاغ.</p>
+<p style="margin:0 0 16px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0b5d4b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px">أكّد التبديل</a></p>
+<p style="margin:0 0 16px;color:#55554f">إلا ما طلبتيش هاد التبديل، ما تدّيش على هاد الإيمايل وبدل كلمة السر ديالك.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">ميساج أوتوماتيكي على الحساب ديالك فبلاغ، ماشي نشرة. عافاك ما تجاوبش عليه.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=ar-MA" style="color:#0b5d4b">الخصوصية ديالك</a> · <a href="{{ .SiteURL }}settings?lang=ar-MA#notifications" style="color:#0b5d4b">الاختيارات ديال الإيمايلات</a></p>
+</div>
+</body>
+</html>
+{{ else if eq $locale "zgh" }}
+<!doctype html>
+<html lang="zgh" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ⵙⵖⵓⴷⵓ ⵜⴰⵏⵙⴰ ⵏⵏⴽ ⵜⴰⵎⴰⵢⵏⵓⵜ</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">ⵙⵖⵓⴷⵓ ⵜⴰⵏⵙⴰ ⵏⵏⴽ ⵜⴰⵎⴰⵢⵏⵓⵜ</h1>
+<p style="margin:0 0 16px">ⵙⵖⵓⴷⵓ ⵜⴰⵏⵙⴰ ⴰⴷ ⵃⵎⴰ ⴰⴷ ⵜⵙⵎⵔⵙⴷ ⴳ ⵓⵎⵉⴹⴰⵏ ⵏⵏⴽ ⴳ ⴱⵍⴰⵖ.</p>
+<p style="margin:0 0 16px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0b5d4b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px">ⵙⵖⵓⴷⵓ ⴰⴱⴷⴷⵍ</a></p>
+<p style="margin:0 0 16px;color:#55554f">ⵎⴽ ⵓⵔ ⵜⵙⵓⵜⵔⴷ ⴰⴱⴷⴷⵍ ⴰⴷ, ⵙⵙⵓⵔⴼ ⵜⵓⵣⵉⵏⵜ ⴰⴷ ⵜⴱⴷⴷⵍⴷ ⴰⵡⴰⵍ ⵏ ⵓⵣⵔⴰⵢ ⵏⵏⴽ.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">ⵜⵓⵣⵉⵏⵜ ⵜⴰⵡⵓⵔⵎⴰⵏⵜ ⵅⴼ ⵓⵎⵉⴹⴰⵏ ⵏⵏⴽ ⴳ ⴱⵍⴰⵖ, ⵓⵔ ⵜⴳⵉ ⵜⴰⴱⵔⴰⵜ ⵏ ⵉⵙⴰⵍⵏ. ⵓⵔ ⵜⵔⴰⵔ ⴼⵍⵍⴰⵙ.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=zgh" style="color:#0b5d4b">ⵜⵓⴷⵔⵉⵜ ⵜⵓⵙⵍⵉⴳⵜ</a> · <a href="{{ .SiteURL }}settings?lang=zgh#notifications" style="color:#0b5d4b">ⵉⵙⵏⵢⴰⵜⵏ ⵏ ⵜⵉⵣⵉⵏⵉⵏ</a></p>
+</div>
+</body>
+</html>
+{{ else if eq $locale "en" }}
+<!doctype html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Confirm your new email address</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">Confirm your new email address</h1>
+<p style="margin:0 0 16px">Confirm this address to use it with your Balagh account.</p>
+<p style="margin:0 0 16px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0b5d4b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px">Confirm the change</a></p>
+<p style="margin:0 0 16px;color:#55554f">If you did not ask for this change, ignore this email and change your password.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">An automatic message about your Balagh account, not a newsletter. Please do not reply.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=en" style="color:#0b5d4b">Privacy</a> · <a href="{{ .SiteURL }}settings?lang=en#notifications" style="color:#0b5d4b">Email preferences</a></p>
+</div>
+</body>
+</html>
+{{ else if eq $locale "es" }}
+<!doctype html>
+<html lang="es" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Confirma tu nueva dirección</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">Confirma tu nueva dirección</h1>
+<p style="margin:0 0 16px">Confirma esta dirección para usarla con tu cuenta de Balagh.</p>
+<p style="margin:0 0 16px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0b5d4b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px">Confirmar el cambio</a></p>
+<p style="margin:0 0 16px;color:#55554f">Si no pediste este cambio, ignora este correo y cambia tu contraseña.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">Mensaje automático sobre tu cuenta de Balagh, no es un boletín. No respondas a este mensaje.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=es" style="color:#0b5d4b">Privacidad</a> · <a href="{{ .SiteURL }}settings?lang=es#notifications" style="color:#0b5d4b">Preferencias de correo</a></p>
+</div>
+</body>
+</html>
+{{ else if eq $locale "de" }}
+<!doctype html>
+<html lang="de" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neue E-Mail-Adresse bestätigen</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">Neue E-Mail-Adresse bestätigen</h1>
+<p style="margin:0 0 16px">Bestätigen Sie diese Adresse, um sie für Ihr Balagh-Konto zu verwenden.</p>
+<p style="margin:0 0 16px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0b5d4b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px">Änderung bestätigen</a></p>
+<p style="margin:0 0 16px;color:#55554f">Wenn Sie diese Änderung nicht angefordert haben, ignorieren Sie diese E-Mail und ändern Sie Ihr Passwort.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">Automatische Nachricht zu Ihrem Balagh-Konto, kein Newsletter. Bitte antworten Sie nicht darauf.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=de" style="color:#0b5d4b">Datenschutz</a> · <a href="{{ .SiteURL }}settings?lang=de#notifications" style="color:#0b5d4b">E-Mail-Einstellungen</a></p>
+</div>
+</body>
+</html>
+{{ else }}
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Confirmez votre nouvelle adresse</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f4;color:#1c1c1a;font-family:system-ui,'Segoe UI','Noto Sans Tifinagh',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+<h1 style="margin:0 0 16px;font-size:22px">Confirmez votre nouvelle adresse</h1>
+<p style="margin:0 0 16px">Confirmez cette adresse pour l'utiliser avec votre compte Balagh.</p>
+<p style="margin:0 0 16px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0b5d4b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px">Confirmer le changement</a></p>
+<p style="margin:0 0 16px;color:#55554f">Si vous n'avez pas demandé ce changement, ignorez cet email et changez votre mot de passe.</p>
+<hr style="border:none;border-top:1px solid #e2e2dc;margin:24px 0">
+<p style="margin:0 0 8px;font-size:14px;color:#55554f">Message automatique concernant votre compte Balagh, pas une lettre d'information. Merci de ne pas y répondre.</p>
+<p style="margin:0;font-size:14px"><a href="{{ .SiteURL }}privacy?lang=fr" style="color:#0b5d4b">Confidentialité</a> · <a href="{{ .SiteURL }}settings?lang=fr#notifications" style="color:#0b5d4b">Préférences d'emails</a></p>
+</div>
+</body>
+</html>
+{{ end }}

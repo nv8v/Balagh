@@ -1,12 +1,17 @@
 
-import { EyeOff, ListChecks, LoaderCircle, MapPinOff } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { ArrowLeft, EyeOff, ListChecks, LoaderCircle, MapPinOff } from "lucide-react";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import { LogoMark } from "@/app/layout/Logo";
 import { supabase } from "@/data/supabase";
+import { detectFormTrap, minFillMs } from "@/domain/form-traps";
+import { limits } from "@/domain/limits";
+import { passwordPolicySchema } from "@/domain/report-schema";
 import { CityMap } from "@/features/landing/CityMap";
+import { HoneypotField, readHoneypot, reportFormTrap, useElapsed } from "@/features/security/formTraps";
+import { Turnstile, turnstileSiteKey, type TurnstileHandle } from "@/features/security/Turnstile";
 import { isLocaleCode } from "@/i18n/languages";
 import { cn } from "@/shared/lib/cn";
 import { Alert } from "@/shared/ui/Alert";
@@ -14,8 +19,14 @@ import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { Field, Input } from "@/shared/ui/Field";
 import { useAuth } from "./AuthProvider";
+import { RESET_PASSWORD_PATH } from "./recovery";
+import { safeRedirect } from "./safeRedirect";
 
-type AuthMode = "signIn" | "signUp" | "magicLink";
+type AuthMode = "signIn" | "signUp" | "magicLink" | "forgotPassword";
+
+type AuthErrorLike = { status?: number; code?: string; message?: string };
+
+const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
 export default function SignInPage() {
   const { t, i18n } = useTranslation();
@@ -23,7 +34,9 @@ export default function SignInPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [mode, setMode] = useState<AuthMode>("signIn");
+  const [mode, setMode] = useState<AuthMode>(() =>
+    (location.state as { mode?: string } | null)?.mode === "forgotPassword" ? "forgotPassword" : "signIn",
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -32,12 +45,19 @@ export default function SignInPage() {
   const [busy, setBusy] = useState(false);
   const [resending, setResending] = useState(false);
   const [resendSent, setResendSent] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captcha = useRef<TurnstileHandle>(null);
+  const elapsed = useElapsed(mode);
+  const onCaptchaToken = useCallback((token: string | null) => setCaptchaToken(token), []);
 
-  const from = (location.state as { from?: string } | null)?.from;
-  const redirectTo = from?.startsWith("/") ? from : "/my-reports";
+  const redirectTo = safeRedirect((location.state as { from?: unknown } | null)?.from);
 
   const callbackUrl = new URL(
     `${import.meta.env.BASE_URL}auth/callback`,
+    window.location.origin,
+  ).toString();
+  const resetPasswordUrl = new URL(
+    `${import.meta.env.BASE_URL}${RESET_PASSWORD_PATH.slice(1)}`,
     window.location.origin,
   ).toString();
 
@@ -62,7 +82,7 @@ export default function SignInPage() {
       const { error: resendError } = await supabase.auth.resend({
         type: "signup",
         email: email.trim().toLowerCase(),
-        options: { emailRedirectTo: callbackUrl },
+        options: { emailRedirectTo: callbackUrl, captchaToken: captchaToken ?? undefined },
       });
 
       if (resendError) throw resendError;
@@ -85,8 +105,18 @@ export default function SignInPage() {
         setError(t("auth.errorResend"));
       }
     } finally {
+      captcha.current?.reset();
       setResending(false);
     }
+  }
+
+  /** What a bot sees after tripping a trap: the same answer a real request would get, with nothing sent. */
+  async function showDecoyOutcome() {
+    await wait(600 + Math.random() * 900);
+    if (mode === "signIn") setError(t("auth.errorInvalid"));
+    else if (mode === "signUp") setSuccess("confirm");
+    else if (mode === "forgotPassword") setSuccess("reset");
+    else setSuccess("magic");
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -97,19 +127,59 @@ export default function SignInPage() {
     setError("");
     setSuccess("");
     setResendSent(false);
+
+    const elapsedMs = elapsed();
+    const trap = detectFormTrap({
+      honeypot: readHoneypot(event.currentTarget),
+      elapsedMs,
+      minFillMs: mode === "signUp" ? minFillMs.signUp : undefined,
+    });
+
+    if (mode === "signUp" && !trap) {
+      const policy = passwordPolicySchema.safeParse(password);
+      if (!policy.success) {
+        setError(t(policy.error.issues[0]!.message, { min: limits.passwordMin }));
+        return;
+      }
+    }
+
+    if (turnstileSiteKey && !captchaToken && !trap) {
+      setError(t("auth.captchaRequired"));
+      return;
+    }
+
     setBusy(true);
+
+    if (trap) {
+      reportFormTrap(trap, mode, elapsedMs);
+      try {
+        await showDecoyOutcome();
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+
+    const captchaOption = captchaToken ? { captchaToken } : {};
 
     try {
       const normalizedEmail = email.trim().toLowerCase();
 
       if (mode === "signIn") {
-        const { error: authError } =
+        const { data, error: authError } =
           await supabase.auth.signInWithPassword({
             email: normalizedEmail,
             password,
+            options: captchaOption,
           });
 
         if (authError) throw authError;
+
+        // The password predates the current policy: offer to replace it right away.
+        if (data.weakPassword) {
+          navigate(RESET_PASSWORD_PATH, { replace: true, state: { reason: "weak" } });
+          return;
+        }
 
         navigate(redirectTo, { replace: true });
         return;
@@ -126,6 +196,7 @@ export default function SignInPage() {
             password,
             options: {
               emailRedirectTo: callbackUrl,
+              ...captchaOption,
               data: {
                 display_name: displayName.trim(),
                 preferred_locale: locale,
@@ -144,12 +215,26 @@ export default function SignInPage() {
         return;
       }
 
+      if (mode === "forgotPassword") {
+        // Supabase answers the same way whether or not the address has an account.
+        const { error: authError } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+          redirectTo: resetPasswordUrl,
+          ...captchaOption,
+        });
+
+        if (authError) throw authError;
+
+        setSuccess("reset");
+        return;
+      }
+
       const { error: authError } =
         await supabase.auth.signInWithOtp({
           email: normalizedEmail,
           options: {
             emailRedirectTo: callbackUrl,
             shouldCreateUser: false,
+            ...captchaOption,
           },
         });
 
@@ -157,43 +242,30 @@ export default function SignInPage() {
 
       setSuccess("magic");
     } catch (caught) {
-      const authError = caught as {
-        status?: number;
-        code?: string;
-        message?: string;
-      };
+      const authError = caught as AuthErrorLike;
+      const status = authError.status ?? 0;
 
-      console.error("Balagh authentication error:", {
-        mode,
-        message: authError.message,
-        status: authError.status,
-        code: authError.code,
-        error: caught,
-      });
+      if (import.meta.env.DEV) console.error("Balagh authentication error:", { mode, status, code: authError.code });
 
-      if (
-        authError.status === 429 ||
-        authError.code === "over_email_send_rate_limit"
-      ) {
+      if (status === 429 || authError.code === "over_email_send_rate_limit" || authError.code === "over_request_rate_limit") {
         setError(t("auth.errorEmailRateLimit"));
+      } else if (authError.code === "captcha_failed") {
+        setError(t("auth.captchaFailed"));
       } else if (mode === "signIn") {
         setError(t("auth.errorInvalid"));
       } else if (mode === "signUp") {
-        const details = [
-          authError.message,
-          authError.code ? `Code: ${authError.code}` : "",
-          authError.status ? `HTTP ${authError.status}` : "",
-        ].filter(Boolean);
-
-        setError(
-          details.length > 0
-            ? `Signup failed: ${details.join(" · ")}`
-            : t("auth.errorSignUp"),
-        );
+        setError(t(authError.code === "weak_password" ? "auth.resetWeakPassword" : "auth.errorSignUp"));
+      } else if (status >= 400 && status < 500) {
+        // Unknown address, sign-ups disabled, etc.: answer exactly as for a real account so
+        // the form cannot be used to find out which emails are registered.
+        setSuccess(mode === "forgotPassword" ? "reset" : "magic");
+      } else if (mode === "forgotPassword") {
+        setError(t("auth.errorForgotPassword"));
       } else {
         setError(t("auth.errorMagicLink"));
       }
     } finally {
+      captcha.current?.reset();
       setBusy(false);
     }
   }
@@ -278,10 +350,14 @@ export default function SignInPage() {
               title={
                 success === "confirm"
                   ? t("auth.confirmSentTitle")
-                  : t("auth.magicSentTitle")
+                  : success === "reset"
+                    ? t("auth.resetSentTitle")
+                    : t("auth.magicSentTitle")
               }
             >
-              {t("auth.checkInbox", { email })}
+              {success === "reset"
+                ? t("auth.resetSentBody", { email })
+                : t("auth.checkInbox", { email })}
             </Alert>
           )}
 
@@ -307,7 +383,8 @@ export default function SignInPage() {
             </div>
           )}
 
-          <form key={mode} onSubmit={handleSubmit} className="space-y-4 animate-fade-rise">
+          <form key={mode} onSubmit={handleSubmit} className="relative space-y-4 animate-fade-rise">
+            <HoneypotField />
             {mode === "signUp" && (
               <Field id="displayName" label={t("auth.displayName")}>
                 <Input
@@ -335,11 +412,15 @@ export default function SignInPage() {
               />
             </Field>
 
-            {mode !== "magicLink" && (
+            {mode === "forgotPassword" && (
+              <p className="text-sm text-text-muted">{t("auth.forgotPasswordIntro")}</p>
+            )}
+
+            {(mode === "signIn" || mode === "signUp") && (
               <Field
                 id="password"
                 label={t("auth.password")}
-                hint={mode === "signUp" ? t("auth.passwordHint") : undefined}
+                hint={mode === "signUp" ? t("auth.passwordHint", { min: limits.passwordMin }) : undefined}
               >
                 <Input
                   id="password"
@@ -350,7 +431,7 @@ export default function SignInPage() {
                       ? "new-password"
                       : "current-password"
                   }
-                  minLength={8}
+                  minLength={mode === "signUp" ? limits.passwordMin : undefined}
                   required
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
@@ -358,10 +439,31 @@ export default function SignInPage() {
               </Field>
             )}
 
+            {mode === "signIn" && (
+              <div className="-mt-1 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => changeMode("forgotPassword")}
+                  className="link-underline inline-flex min-h-11 items-center text-sm font-medium text-link"
+                >
+                  {t("auth.forgotPassword")}
+                </button>
+              </div>
+            )}
+
+            <Turnstile ref={captcha} action={mode} onToken={onCaptchaToken} />
+
             <Button type="submit" size="lg" block disabled={busy}>
               {busy && <LoaderCircle aria-hidden className="size-5 animate-spin" />}
               {busy ? t("common.loading") : submitLabel}
             </Button>
+
+            {mode === "forgotPassword" && (
+              <Button type="button" variant="ghost" block onClick={() => changeMode("signIn")}>
+                <ArrowLeft aria-hidden className="size-5 rtl:-scale-x-100" />
+                {t("auth.backToSignIn")}
+              </Button>
+            )}
           </form>
         </Card>
       </div>

@@ -15,6 +15,9 @@ interface AuthState {
   profileLoading: boolean;
   isStaff: boolean;
   isAdmin: boolean;
+  /** Set when a password recovery link has just signed the user in; cleared once the reset page is shown. */
+  recoveryPending: boolean;
+  clearRecoveryPending: () => void;
   signOut: () => Promise<void>;
 }
 
@@ -25,20 +28,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation();
   const [session, setSession] = useState<Session | null>(null);
   const [sessionLoading, setSessionLoading] = useState(Boolean(supabase));
+  const [recoveryPending, setRecoveryPending] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
-    void supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+    let active = true;
+    // Auth events are the source of truth. getSession() only fills in when no event has arrived yet,
+    // so a slower getSession() can never overwrite a newer sign-in, sign-out or refresh.
+    let settled = false;
+    const settle = (next: Session | null) => {
+      if (!active) return;
+      settled = true;
+      setSession(next);
       setSessionLoading(false);
-    });
+    };
     // The profile query is keyed by user id, so it refetches by itself when the user changes.
     // Token refreshes must not reset it: that would unmount guarded pages and lose form input.
+    // auth-js holds its lock while this callback runs, so Supabase calls are deferred, never awaited here.
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
-      setSession(next);
-      if (event === "USER_UPDATED") void queryClient.invalidateQueries({ queryKey: ["profile"] });
+      settle(next);
+      if (event === "PASSWORD_RECOVERY") setRecoveryPending(true);
+      if (event === "SIGNED_OUT") setRecoveryPending(false);
+      if (event === "USER_UPDATED") window.setTimeout(() => void queryClient.invalidateQueries({ queryKey: ["profile"] }), 0);
     });
-    return () => data.subscription.unsubscribe();
+    supabase.auth
+      .getSession()
+      .then(({ data: stored }) => {
+        if (!settled) settle(stored.session);
+      })
+      .catch(() => {
+        if (!settled) settle(null);
+      });
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
   }, [queryClient]);
 
   const userId = session?.user.id;
@@ -70,6 +94,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       void supabase!.from("profiles").update({ preferred_locale: code }).eq("id", profile.id).then(() => {
         void queryClient.invalidateQueries({ queryKey: ["profile", profile.id] });
       });
+      // Auth emails (supabase/templates) pick their language from the user metadata.
+      void supabase!.auth.updateUser({ data: { preferred_locale: code } }).catch(() => undefined);
     };
     i18n.on("languageChanged", onChange);
     return () => i18n.off("languageChanged", onChange);
@@ -83,15 +109,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profileLoading: Boolean(userId) && !profileQuery.isFetched,
       isStaff: profile?.role === "admin" || profile?.role === "agent",
       isAdmin: profile?.role === "admin",
+      recoveryPending,
+      clearRecoveryPending: () => setRecoveryPending(false),
       signOut: async () => {
-        await supabase?.auth.signOut();
-        appliedFor.current = null;
-        queryClient.removeQueries({ queryKey: ["my-reports"] });
-        queryClient.removeQueries({ queryKey: ["admin-reports"] });
-        queryClient.removeQueries({ queryKey: ["report"] });
+        try {
+          await supabase?.auth.signOut();
+        } finally {
+          appliedFor.current = null;
+          // Nothing fetched for the previous user (reports, profiles, signed URLs, MFA state) may survive.
+          await queryClient.cancelQueries();
+          queryClient.clear();
+        }
       },
     }),
-    [session, profile, sessionLoading, userId, profileQuery.isFetched, queryClient],
+    [session, profile, sessionLoading, userId, profileQuery.isFetched, queryClient, recoveryPending],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

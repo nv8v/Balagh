@@ -6,7 +6,7 @@ import { byId, defaultCity, useReferenceData } from "@/data/reference";
 import { usePublicReports } from "@/data/reports";
 import { reportStatuses } from "@/domain/status";
 import { ReportPopup } from "@/features/map/ReportPopup";
-import { cityView } from "@/features/report-submit/LocationSection";
+import { cityView } from "@/features/map/cityView";
 import { StatusBadge } from "@/features/reports-ui/StatusBadge";
 import { useFormat } from "@/i18n/formatting";
 import { Alert } from "@/shared/ui/Alert";

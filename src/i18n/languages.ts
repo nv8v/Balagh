@@ -36,6 +36,21 @@ export function getLanguage(code: string): LanguageDefinition {
   return languages.find((language) => language.code === code) ?? languages[0]!;
 }
 
+/** Name of the URL parameter used by the sitemap's per-language alternates. */
+export const LANGUAGE_QUERY_PARAM = "lang";
+
+/** Value used for `?lang=` and hreflang: the html lang, so Darija is "ar-MA". */
+export function hreflangOf(code: LocaleCode): string {
+  return getLanguage(code).htmlLang;
+}
+
+/** Language requested through `?lang=` (a locale code or its hreflang), if supported. */
+export function languageFromQuery(search: string): LocaleCode | null {
+  const requested = new URLSearchParams(search).get(LANGUAGE_QUERY_PARAM)?.trim().toLowerCase();
+  if (!requested) return null;
+  return languages.find((language) => language.code === requested || language.htmlLang.toLowerCase() === requested)?.code ?? null;
+}
+
 /** Saved choice first, then (first visit only) a supported browser language, then French. */
 export function detectInitialLanguage(saved: string | null, browserLanguages: readonly string[]): LocaleCode {
   if (isLocaleCode(saved)) return saved;

@@ -31,13 +31,26 @@ vi.mock("@/features/report-submit/LocationSection", () => ({
   ),
 }));
 
+vi.mock("@/features/map/ReportsMap", () => ({
+  default: ({ points }: { points: Array<{ lat: number; lng: number }> }) => <div data-testid="review-map">{`${points[0]?.lat},${points[0]?.lng}`}</div>,
+}));
+
 const { default: SubmitReportPage } = await import("@/features/report-submit/SubmitReportPage");
 
 beforeAll(async () => {
   Element.prototype.scrollIntoView = vi.fn();
   await i18n.changeLanguage("en");
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+/** People take more than a few seconds to fill the form; the minimum-fill-time trap expects that. */
+function letTimePass(ms = 6000) {
+  const realNow = Date.now.bind(Date);
+  vi.spyOn(Date, "now").mockImplementation(() => realNow() + ms);
+}
 
 const heading = (name: string) => screen.findByRole("heading", { level: 2, name });
 const description = "Deep pothole in front of the school gate";
@@ -86,6 +99,7 @@ describe("stepped report form", () => {
     await heading("What is the problem?");
     await fillWhat();
     await fillWhere();
+    letTimePass();
     fireEvent.click(screen.getByRole("button", { name: /Send report|Send/ }));
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
     expect(mutateAsync).toHaveBeenCalledWith({
@@ -99,5 +113,76 @@ describe("stepped report form", () => {
       lng: -7.62,
       photos: [],
     });
+  });
+
+  it("goes from step 2 to the review step without sending, even on a double click", async () => {
+    mutateAsync.mockClear();
+    render(<MemoryRouter><SubmitReportPage /></MemoryRouter>);
+    await heading("What is the problem?");
+    await fillWhat();
+    fireEvent.change(screen.getByLabelText("Arrondissement"), { target: { value: "a1" } });
+    fireEvent.click(screen.getByRole("button", { name: "place-pin" }));
+    const proceed = screen.getByRole("button", { name: /Continue/ });
+    fireEvent.click(proceed, { detail: 1 });
+    fireEvent.click(proceed, { detail: 2 });
+    await heading("Check and send");
+    expect(await screen.findByTestId("review-map")).toBeTruthy();
+    expect(screen.getByText("33.58000, -7.62000")).toBeTruthy();
+    const send = screen.getByRole("button", { name: /Send/ });
+    fireEvent.click(send, { detail: 2 });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(mutateAsync).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { level: 2, name: "Check and send" })).toBeTruthy();
+  });
+
+  it("never submits from the Enter key and sends only once on repeated clicks", async () => {
+    mutateAsync.mockClear();
+    render(<MemoryRouter><SubmitReportPage /></MemoryRouter>);
+    await heading("What is the problem?");
+    await fillWhat();
+    await fillWhere();
+    fireEvent.submit(screen.getByRole("heading", { level: 2, name: "Check and send" }).closest("form")!);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(mutateAsync).not.toHaveBeenCalled();
+
+    letTimePass();
+    const send = screen.getByRole("button", { name: /Send/ });
+    fireEvent.click(send, { detail: 1 });
+    fireEvent.click(send, { detail: 1 });
+    fireEvent.click(send, { detail: 1 });
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(mutateAsync).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("bot traps on the report form", () => {
+  it("drops a submission sent faster than a person can fill the form", async () => {
+    mutateAsync.mockClear();
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    render(<MemoryRouter><SubmitReportPage /></MemoryRouter>);
+    await heading("What is the problem?");
+    await fillWhat();
+    await fillWhere();
+    fireEvent.click(screen.getByRole("button", { name: /Send/ }), { detail: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    expect(mutateAsync).not.toHaveBeenCalled();
+  });
+
+  it("drops a submission whose hidden honeypot field was filled", async () => {
+    mutateAsync.mockClear();
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    render(<MemoryRouter><SubmitReportPage /></MemoryRouter>);
+    await heading("What is the problem?");
+    const honeypot = document.getElementById("website_url") as HTMLInputElement;
+    expect(honeypot.closest("[aria-hidden='true']")).toBeTruthy();
+    expect(honeypot.tabIndex).toBe(-1);
+    fireEvent.change(honeypot, { target: { value: "https://spam.example" } });
+    await fillWhat();
+    await fillWhere();
+    letTimePass();
+    fireEvent.click(screen.getByRole("button", { name: /Send/ }), { detail: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    expect(mutateAsync).not.toHaveBeenCalled();
   });
 });
