@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { z } from "zod";
 import { dayRangeUtc } from "@/domain/dates";
 import type { ProcessedPhoto } from "@/domain/images";
+import { referenceSearchTerm } from "@/domain/search";
 import type { ReportStatus } from "./database.types";
 import { REPORT_IMAGES_BUCKET, db } from "./supabase";
 
@@ -113,6 +114,10 @@ export async function createReport(input: NewReport): Promise<CreatedReport> {
 
   let failedPhotos = 0;
   for (const [position, photo] of input.photos.entries()) {
+    if (secureUploads) {
+      if (!(await uploadThroughEdgeFunction(client, data.id, position, photo))) failedPhotos += 1;
+      continue;
+    }
     const path = `reports/${data.id}/${crypto.randomUUID()}.${photo.extension}`;
     const upload = await client.storage.from(REPORT_IMAGES_BUCKET).upload(path, photo.blob, {
       contentType: photo.mime,
@@ -139,6 +144,26 @@ export async function createReport(input: NewReport): Promise<CreatedReport> {
   }
 
   return { id: data.id, reference: data.reference, failedPhotos };
+}
+
+const secureUploads = import.meta.env.VITE_SECURE_PHOTO_UPLOAD === "true";
+
+/**
+ * The report-photo-upload Edge Function checks the file signature, strips EXIF/XMP/IPTC
+ * (including GPS) on the server, stores the file and attaches it to the report.
+ */
+async function uploadThroughEdgeFunction(client: ReturnType<typeof db>, reportId: string, position: number, photo: ReportPhoto) {
+  const body = new FormData();
+  body.set("report_id", reportId);
+  body.set("position", String(position));
+  body.set("file", photo.blob, `photo.${photo.extension}`);
+  if (photo.capturedAt) body.set("captured_at", photo.capturedAt);
+  try {
+    const { error } = await client.functions.invoke("report-photo-upload", { body });
+    return !error;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -193,7 +218,8 @@ export function useAdminReports(filters: AdminReportFilters, page: number) {
       const created = dayRangeUtc(filters);
       if (created.gte) query = query.gte("created_at", created.gte);
       if (created.lt) query = query.lt("created_at", created.lt);
-      if (filters.search) query = query.ilike("reference", `%${filters.search.replace(/[%_]/g, "")}%`);
+      const search = referenceSearchTerm(filters.search);
+      if (search) query = query.ilike("reference", `%${search}%`);
       const fromRow = (page - 1) * ADMIN_PAGE_SIZE;
       const { data, error, count } = await query
         .order("created_at", { ascending: false })

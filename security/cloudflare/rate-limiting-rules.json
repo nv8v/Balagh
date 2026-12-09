@@ -1,0 +1,57 @@
+{
+  "description": "Balagh rate limiting rules. PUT /zones/{zone_id}/rulesets/phases/http_ratelimit/entrypoint. Only effective for traffic routed through this Cloudflare zone (see docs/security/README.md). cf.bot_management.ja4 requires Bot Management (Enterprise); on other plans remove it from characteristics.",
+  "rules": [
+    {
+      "ref": "balagh_rl_auth",
+      "description": "Auth: sign-in, sign-up, magic link, recovery, token refresh",
+      "expression": "starts_with(http.request.uri.path, \"/auth/v1/\")",
+      "action": "block",
+      "ratelimit": {
+        "characteristics": ["cf.colo.id", "ip.src", "cf.bot_management.ja4"],
+        "period": 60,
+        "requests_per_period": 30,
+        "mitigation_timeout": 600
+      },
+      "enabled": true
+    },
+    {
+      "ref": "balagh_rl_auth_credentials",
+      "description": "Password and OTP endpoints: credential stuffing",
+      "expression": "starts_with(http.request.uri.path, \"/auth/v1/token\") or starts_with(http.request.uri.path, \"/auth/v1/otp\") or starts_with(http.request.uri.path, \"/auth/v1/recover\") or starts_with(http.request.uri.path, \"/auth/v1/signup\")",
+      "action": "managed_challenge",
+      "ratelimit": {
+        "characteristics": ["cf.colo.id", "ip.src", "cf.bot_management.ja4"],
+        "period": 60,
+        "requests_per_period": 10,
+        "mitigation_timeout": 900
+      },
+      "enabled": true
+    },
+    {
+      "ref": "balagh_rl_rest",
+      "description": "PostgREST data API",
+      "expression": "starts_with(http.request.uri.path, \"/rest/v1/\")",
+      "action": "block",
+      "ratelimit": {
+        "characteristics": ["cf.colo.id", "ip.src", "cf.bot_management.ja4"],
+        "period": 60,
+        "requests_per_period": 300,
+        "mitigation_timeout": 300
+      },
+      "enabled": true
+    },
+    {
+      "ref": "balagh_rl_storage",
+      "description": "Storage uploads and signed URLs",
+      "expression": "starts_with(http.request.uri.path, \"/storage/v1/\")",
+      "action": "block",
+      "ratelimit": {
+        "characteristics": ["cf.colo.id", "ip.src", "cf.bot_management.ja4"],
+        "period": 60,
+        "requests_per_period": 120,
+        "mitigation_timeout": 300
+      },
+      "enabled": true
+    }
+  ]
+}

@@ -166,7 +166,7 @@
     "submit_magicLink": "Enviarme un enlace",
     "email": "Correo electrónico",
     "password": "Contraseña",
-    "passwordHint": "Al menos 8 caracteres.",
+    "passwordHint": "Al menos {min} caracteres, con una letra (a–z) y un número (0–9).",
     "displayName": "Nombre visible para la administración",
     "errorInvalid": "Correo o contraseña incorrectos.",
     "errorSignUp": "No pudimos crear la cuenta. Puede que el correo ya esté en uso.",
@@ -206,7 +206,22 @@
     "resetSamePassword": "La contraseña nueva debe ser distinta de la anterior.",
     "resetWeakPassword": "Esta contraseña es demasiado débil. Elige una más larga y difícil de adivinar.",
     "resetSessionExpired": "Tu sesión de restablecimiento ha caducado. Pide un enlace nuevo.",
-    "resetFailed": "No pudimos cambiar la contraseña. Inténtalo de nuevo."
+    "resetFailed": "No pudimos cambiar la contraseña. Inténtalo de nuevo.",
+    "captchaRequired": "Completa la verificación de seguridad.",
+    "captchaFailed": "La verificación de seguridad ha fallado. Inténtalo de nuevo.",
+    "weakPasswordNotice": "Tu contraseña ya no cumple nuestras reglas de seguridad. Elige una nueva para proteger tu cuenta."
+  },
+  "mfa": {
+    "title": "Verificación en dos pasos",
+    "challengeIntro": "Escribe el código de 6 dígitos de tu aplicación de autenticación para entrar en la administración.",
+    "enrollIntro": "Las cuentas del personal deben usar la verificación en dos pasos. Configura una aplicación de autenticación para continuar.",
+    "enrollStart": "Configurar la aplicación de autenticación",
+    "qrAlt": "Código QR para escanear con tu aplicación de autenticación",
+    "secretLabel": "Si no puedes escanear el código, escribe esta clave en la aplicación:",
+    "codeLabel": "Código de 6 dígitos",
+    "verify": "Verificar",
+    "invalidCode": "Este código no es válido. Comprueba la hora de tu teléfono e inténtalo de nuevo.",
+    "error": "La verificación en dos pasos no está disponible ahora. Inténtalo de nuevo."
   },
   "submit": {
     "title": "Informar de un problema",
@@ -437,18 +452,19 @@
     "rejectionReasonTooLong": "El motivo es demasiado largo.",
     "noteTooLong": "La nota es demasiado larga.",
     "emailInvalid": "Introduce un correo electrónico válido.",
-    "passwordTooShort": "La contraseña debe tener al menos 8 caracteres.",
+    "passwordTooShort": "La contraseña debe tener al menos {min} caracteres.",
     "displayNameTooLong": "El nombre es demasiado largo.",
     "passwordTooLong": "La contraseña es demasiado larga.",
     "passwordBlank": "La contraseña no puede tener solo espacios.",
-    "passwordMismatch": "Las dos contraseñas no coinciden."
+    "passwordMismatch": "Las dos contraseñas no coinciden.",
+    "passwordLettersDigits": "La contraseña debe incluir al menos una letra (a–z) y un número (0–9)."
   },
   "errors": {
     "title": "Algo ha ido mal",
     "generic": "Se ha producido un error inesperado. Inténtalo de nuevo.",
     "network": "No se puede contactar con el servicio. Comprueba tu conexión e inténtalo de nuevo.",
     "server": {
-      "rate_limited": "Hoy has enviado muchos avisos. Vuelve a intentarlo mañana.",
+      "rate_limited": "Has enviado muchos avisos en poco tiempo. Vuelve a intentarlo más tarde.",
       "location_out_of_bounds": "La ubicación está fuera de la zona que cubre Balagh.",
       "neighborhood_mismatch": "El barrio no pertenece al distrito elegido.",
       "city_invalid": "Esta ciudad no está disponible.",

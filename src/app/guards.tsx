@@ -1,8 +1,11 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 import { supabase } from "@/data/supabase";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { LoadingState } from "@/shared/ui/States";
 import { SetupRequired } from "./SetupRequired";
+
+const StaffMfaGate = lazy(() => import("@/features/auth/StaffMfaGate").then((module) => ({ default: module.StaffMfaGate })));
 
 export function RequireBackend() {
   return supabase ? <Outlet /> : <SetupRequired />;
@@ -23,5 +26,11 @@ export function RequireStaff() {
   if (loading || profileLoading) return <LoadingState />;
   if (!session) return <Navigate to="/auth/sign-in" replace state={{ from: location.pathname }} />;
   if (!isStaff) return <Navigate to="/" replace />;
-  return <Outlet />;
+  return (
+    <Suspense fallback={<LoadingState />}>
+      <StaffMfaGate>
+        <Outlet />
+      </StaffMfaGate>
+    </Suspense>
+  );
 }

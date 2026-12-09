@@ -2,16 +2,38 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
+import { buildCsp, inlineScriptHashes } from "./scripts/security-headers.ts";
 
-export default defineConfig({
+/**
+ * Adds the Content-Security-Policy as a <meta> tag at build time, pinned to the configured
+ * Supabase project and to the hashes of the inline scripts actually present in the page.
+ * Static hosts that cannot send headers (GitHub Pages) still get a CSP this way.
+ */
+function contentSecurityPolicy(supabaseUrl: string | undefined): Plugin {
+  return {
+    name: "balagh-content-security-policy",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(html) {
+        const csp = buildCsp({ supabaseUrl, scriptHashes: inlineScriptHashes(html), meta: true });
+        return html.replace(/<head>/i, `<head>\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />`);
+      },
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
   base: "/",
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), contentSecurityPolicy(loadEnv(mode, process.cwd(), "VITE_").VITE_SUPABASE_URL)],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   build: {
     sourcemap: true,
+    // The CSP's font-src is 'self' only, so font subsets must never be inlined as data: URIs.
+    assetsInlineLimit: (filePath: string) => (/\.(woff2?|ttf|otf)$/i.test(filePath) ? false : undefined),
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -28,4 +50,4 @@ export default defineConfig({
     testTimeout: 60_000,
     hookTimeout: 120_000,
   },
-});
+}));

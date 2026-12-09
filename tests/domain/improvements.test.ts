@@ -104,10 +104,14 @@ describe("password recovery", () => {
   it("validates the new password and its confirmation", () => {
     const issues = (password: string, confirm = password) =>
       newPasswordSchema.safeParse({ password, confirm }).error?.issues.map((issue) => issue.message) ?? [];
-    expect(issues("correct horse battery")).toEqual([]);
-    expect(issues("short")).toContain("validation.passwordTooShort");
-    expect(issues("        ")).toContain("validation.passwordBlank");
+    expect(issues("correct horse battery 9")).toEqual([]);
+    expect(issues("short1")).toContain("validation.passwordTooShort");
+    expect(issues("abcdefghij1")).toEqual([]);
+    expect(issues("123456789")).toContain("validation.passwordTooShort");
+    expect(issues("1234567890")).toEqual(["validation.passwordLettersDigits"]);
+    expect(issues("correct horse battery")).toEqual(["validation.passwordLettersDigits"]);
+    expect(issues("          ")).toContain("validation.passwordBlank");
     expect(issues("é".repeat(40))).toContain("validation.passwordTooLong");
-    expect(issues("correct horse battery", "correct horse")).toEqual(["validation.passwordMismatch"]);
+    expect(issues("correct horse battery 9", "correct horse")).toEqual(["validation.passwordMismatch"]);
   });
 });

@@ -3,5 +3,13 @@ Allow: /
 Disallow: /Balagh/admin
 Disallow: /Balagh/my-reports
 Disallow: /Balagh/auth/
+Disallow: /admin
+Disallow: /my-reports
+Disallow: /auth/
+Disallow: /api/
+Disallow: /.env
+Disallow: /.git/
+Disallow: /wp-admin/
+Disallow: /phpmyadmin/
 
 Sitemap: https://nv8v.github.io/Balagh/sitemap.xml

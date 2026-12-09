@@ -166,7 +166,7 @@
     "submit_magicLink": "M'envoyer un lien",
     "email": "Adresse e-mail",
     "password": "Mot de passe",
-    "passwordHint": "Au moins 8 caractères.",
+    "passwordHint": "Au moins {min} caractères, dont une lettre (a–z) et un chiffre (0–9).",
     "displayName": "Nom affiché pour l'administration",
     "errorInvalid": "E-mail ou mot de passe incorrect.",
     "errorSignUp": "Impossible de créer le compte. L'adresse e-mail est peut-être déjà utilisée.",
@@ -206,7 +206,22 @@
     "resetSamePassword": "Le nouveau mot de passe doit être différent de l'ancien.",
     "resetWeakPassword": "Ce mot de passe est trop faible. Choisissez un mot de passe plus long et plus difficile à deviner.",
     "resetSessionExpired": "Votre session de réinitialisation a expiré. Demandez un nouveau lien.",
-    "resetFailed": "Impossible de modifier le mot de passe. Réessayez."
+    "resetFailed": "Impossible de modifier le mot de passe. Réessayez.",
+    "captchaRequired": "Veuillez compléter la vérification de sécurité.",
+    "captchaFailed": "La vérification de sécurité a échoué. Veuillez réessayer.",
+    "weakPasswordNotice": "Votre mot de passe ne respecte plus nos règles de sécurité. Choisissez-en un nouveau pour protéger votre compte."
+  },
+  "mfa": {
+    "title": "Vérification en deux étapes",
+    "challengeIntro": "Saisissez le code à 6 chiffres de votre application d'authentification pour accéder à l'administration.",
+    "enrollIntro": "Les comptes du personnel doivent utiliser la vérification en deux étapes. Configurez une application d'authentification pour continuer.",
+    "enrollStart": "Configurer l'application d'authentification",
+    "qrAlt": "Code QR à scanner avec votre application d'authentification",
+    "secretLabel": "Si vous ne pouvez pas scanner le code, saisissez cette clé dans l'application :",
+    "codeLabel": "Code à 6 chiffres",
+    "verify": "Vérifier",
+    "invalidCode": "Ce code n'est pas valide. Vérifiez l'heure de votre téléphone et réessayez.",
+    "error": "La vérification en deux étapes est momentanément indisponible. Veuillez réessayer."
   },
   "submit": {
     "title": "Signaler un problème",
@@ -437,18 +452,19 @@
     "rejectionReasonTooLong": "Le motif est trop long.",
     "noteTooLong": "La note est trop longue.",
     "emailInvalid": "Saisissez une adresse e-mail valide.",
-    "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères.",
+    "passwordTooShort": "Le mot de passe doit contenir au moins {min} caractères.",
     "displayNameTooLong": "Le nom est trop long.",
     "passwordTooLong": "Le mot de passe est trop long.",
     "passwordBlank": "Le mot de passe ne peut pas contenir uniquement des espaces.",
-    "passwordMismatch": "Les deux mots de passe ne correspondent pas."
+    "passwordMismatch": "Les deux mots de passe ne correspondent pas.",
+    "passwordLettersDigits": "Le mot de passe doit contenir au moins une lettre (a–z) et un chiffre (0–9)."
   },
   "errors": {
     "title": "Une erreur est survenue",
     "generic": "Une erreur inattendue s'est produite. Veuillez réessayer.",
     "network": "Le service est injoignable. Vérifiez votre connexion et réessayez.",
     "server": {
-      "rate_limited": "Vous avez envoyé beaucoup de signalements aujourd'hui. Réessayez demain.",
+      "rate_limited": "Vous avez envoyé beaucoup de signalements en peu de temps. Veuillez réessayer plus tard.",
       "location_out_of_bounds": "L'emplacement est en dehors de la zone couverte par Balagh.",
       "neighborhood_mismatch": "Le quartier n'appartient pas à l'arrondissement choisi.",
       "city_invalid": "Cette ville n'est pas disponible.",

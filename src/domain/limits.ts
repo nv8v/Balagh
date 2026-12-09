@@ -13,7 +13,8 @@ export const limits = {
   /** Largest file stored after compression (bucket limit). */
   photoStoredMaxBytes: 5 * 1024 * 1024,
   photoMaxDimension: 1600,
-  passwordMin: 8,
+  /** New passwords; mirrors minimum_password_length / password_requirements in supabase/config.toml. */
+  passwordMin: 10,
   passwordMaxBytes: 72,
 } as const;
 

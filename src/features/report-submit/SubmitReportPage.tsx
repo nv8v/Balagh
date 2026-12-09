@@ -7,10 +7,12 @@ import { useNavigate } from "react-router";
 import { defaultCity, useReferenceData } from "@/data/reference";
 import { useCreateReport } from "@/data/reports";
 import { errorMessageKey } from "@/domain/errors";
+import { decoyReference, detectFormTrap, minFillMs } from "@/domain/form-traps";
 import { limits } from "@/domain/limits";
 import { createReportSchema, type ReportFormValues } from "@/domain/report-schema";
 import { cityView } from "@/features/map/cityView";
 import { CategoryIcon } from "@/features/reports-ui/CategoryIcon";
+import { HoneypotField, readHoneypot, reportFormTrap, useElapsed } from "@/features/security/formTraps";
 import { useFormat } from "@/i18n/formatting";
 import { cn } from "@/shared/lib/cn";
 import { Alert } from "@/shared/ui/Alert";
@@ -117,6 +119,7 @@ export default function SubmitReportPage() {
   const [sending, setSending] = useState(false);
   const summary = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const elapsed = useElapsed();
   const [invalidAttempts, setInvalidAttempts] = useState(0);
   const [position, setPosition] = useState<{ step: number; direction: number; moved: boolean; focus?: FieldName }>({ step: 0, direction: 1, moved: false });
   const city = defaultCity(reference.data);
@@ -234,6 +237,17 @@ export default function SubmitReportPage() {
     if (event.detail > 1 || step !== lastStep || submitting.current) return;
     submitting.current = true;
     setSending(true);
+    const elapsedMs = elapsed();
+    const trap = detectFormTrap({ honeypot: readHoneypot(event.currentTarget.form), elapsedMs, minFillMs: minFillMs.report });
+    if (trap) {
+      // Nothing is sent; the bot gets the same confirmation a real submission would.
+      reportFormTrap(trap, "report", elapsedMs);
+      await new Promise((resolve) => setTimeout(resolve, 700 + Math.random() * 900));
+      toast(t("submit.successToast", { reference: decoyReference(city.code || "CAS") }));
+      sent.current = true;
+      navigate("/my-reports");
+      return;
+    }
     try {
       await form.handleSubmit(create, rejectInvalid)();
     } finally {
@@ -259,8 +273,9 @@ export default function SubmitReportPage() {
           if (step < lastStep) void next();
         }}
         noValidate
-        className="scroll-mt-24 space-y-6"
+        className="relative scroll-mt-24 space-y-6"
       >
+        <HoneypotField />
         <Stepper step={step} done={[whatDone, whereDone, false]} labels={stepLabels} />
 
         {submitCount > 0 && errorEntries.length > 0 && (

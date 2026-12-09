@@ -209,6 +209,14 @@ export interface Database {
         Args: { p_from?: string | null; p_to?: string | null };
         Returns: Json;
       };
+      security_policy: {
+        Args: Record<never, never>;
+        Returns: Json;
+      };
+      client_telemetry: {
+        Args: { p_kind: string; p_detail?: Json };
+        Returns: undefined;
+      };
     };
     Enums: { report_status: ReportStatus; app_role: AppRole; locale_code: LocaleCode };
     CompositeTypes: Record<never, never>;

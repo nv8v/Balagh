@@ -1,4 +1,5 @@
 import { PGlite } from "@electric-sql/pglite";
+import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import { postgis } from "@electric-sql/pglite-postgis";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,9 +14,9 @@ export function migrationFiles(): string[] {
     .map((file) => join(dir, file));
 }
 
-/** A fresh Postgres with PostGIS, the Supabase shim, every migration and the seed applied. */
+/** A fresh Postgres with PostGIS, pgcrypto, the Supabase shim, every migration and the seed applied. */
 export async function createDatabase(options: { seed?: boolean } = {}) {
-  const db = await PGlite.create({ extensions: { postgis } });
+  const db = await PGlite.create({ extensions: { postgis, pgcrypto } });
   await db.exec(readFileSync(join(root, "tests/db/supabase-shim.sql"), "utf8"));
   for (const file of migrationFiles()) {
     try {

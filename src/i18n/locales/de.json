@@ -166,7 +166,7 @@
     "submit_magicLink": "Link senden",
     "email": "E-Mail-Adresse",
     "password": "Passwort",
-    "passwordHint": "Mindestens 8 Zeichen.",
+    "passwordHint": "Mindestens {min} Zeichen, darunter ein Buchstabe (a–z) und eine Ziffer (0–9).",
     "displayName": "Name für die Verwaltung",
     "errorInvalid": "E-Mail-Adresse oder Passwort ist falsch.",
     "errorSignUp": "Das Konto konnte nicht erstellt werden. Die E-Mail-Adresse wird eventuell schon verwendet.",
@@ -206,7 +206,22 @@
     "resetSamePassword": "Das neue Passwort muss sich vom alten unterscheiden.",
     "resetWeakPassword": "Dieses Passwort ist zu schwach. Wähle ein längeres Passwort, das schwerer zu erraten ist.",
     "resetSessionExpired": "Deine Sitzung zum Zurücksetzen ist abgelaufen. Fordere einen neuen Link an.",
-    "resetFailed": "Das Passwort konnte nicht geändert werden. Bitte versuch es noch einmal."
+    "resetFailed": "Das Passwort konnte nicht geändert werden. Bitte versuch es noch einmal.",
+    "captchaRequired": "Bitte schließ die Sicherheitsprüfung ab.",
+    "captchaFailed": "Die Sicherheitsprüfung ist fehlgeschlagen. Bitte versuch es noch einmal.",
+    "weakPasswordNotice": "Dein Passwort erfüllt unsere Sicherheitsregeln nicht mehr. Wähle ein neues, um dein Konto zu schützen."
+  },
+  "mfa": {
+    "title": "Bestätigung in zwei Schritten",
+    "challengeIntro": "Gib den 6-stelligen Code aus deiner Authenticator-App ein, um die Verwaltung zu öffnen.",
+    "enrollIntro": "Mitarbeiterkonten müssen die Bestätigung in zwei Schritten nutzen. Richte eine Authenticator-App ein, um fortzufahren.",
+    "enrollStart": "Authenticator-App einrichten",
+    "qrAlt": "QR-Code zum Scannen mit deiner Authenticator-App",
+    "secretLabel": "Wenn du den Code nicht scannen kannst, gib diesen Schlüssel in der App ein:",
+    "codeLabel": "6-stelliger Code",
+    "verify": "Bestätigen",
+    "invalidCode": "Dieser Code ist ungültig. Prüfe die Uhrzeit auf deinem Handy und versuch es noch einmal.",
+    "error": "Die Bestätigung in zwei Schritten ist gerade nicht verfügbar. Bitte versuch es noch einmal."
   },
   "submit": {
     "title": "Problem melden",
@@ -437,18 +452,19 @@
     "rejectionReasonTooLong": "Der Grund ist zu lang.",
     "noteTooLong": "Die Notiz ist zu lang.",
     "emailInvalid": "Gib eine gültige E-Mail-Adresse ein.",
-    "passwordTooShort": "Das Passwort muss mindestens 8 Zeichen haben.",
+    "passwordTooShort": "Das Passwort muss mindestens {min} Zeichen haben.",
     "displayNameTooLong": "Der Name ist zu lang.",
     "passwordTooLong": "Das Passwort ist zu lang.",
     "passwordBlank": "Das Passwort darf nicht nur aus Leerzeichen bestehen.",
-    "passwordMismatch": "Die beiden Passwörter stimmen nicht überein."
+    "passwordMismatch": "Die beiden Passwörter stimmen nicht überein.",
+    "passwordLettersDigits": "Das Passwort muss mindestens einen Buchstaben (a–z) und eine Ziffer (0–9) enthalten."
   },
   "errors": {
     "title": "Etwas ist schiefgelaufen",
     "generic": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuch es erneut.",
     "network": "Der Dienst ist nicht erreichbar. Prüfe deine Verbindung und versuch es erneut.",
     "server": {
-      "rate_limited": "Du hast heute viele Meldungen gesendet. Bitte versuch es morgen wieder.",
+      "rate_limited": "Du hast in kurzer Zeit viele Meldungen gesendet. Bitte versuch es später wieder.",
       "location_out_of_bounds": "Der Ort liegt außerhalb des Gebiets von Balagh.",
       "neighborhood_mismatch": "Das Viertel gehört nicht zum gewählten Bezirk.",
       "city_invalid": "Diese Stadt ist nicht verfügbar.",

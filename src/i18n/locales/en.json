@@ -166,7 +166,7 @@
     "submit_magicLink": "Send me a link",
     "email": "Email address",
     "password": "Password",
-    "passwordHint": "At least 8 characters.",
+    "passwordHint": "At least {min} characters, including a letter (a–z) and a digit (0–9).",
     "displayName": "Name shown to the administration",
     "errorInvalid": "Incorrect email or password.",
     "errorSignUp": "We could not create the account. The email may already be in use.",
@@ -206,7 +206,22 @@
     "resetSamePassword": "The new password must be different from the old one.",
     "resetWeakPassword": "This password is too weak. Choose a longer password that is harder to guess.",
     "resetSessionExpired": "Your reset session has expired. Request a new link.",
-    "resetFailed": "We could not change the password. Please try again."
+    "resetFailed": "We could not change the password. Please try again.",
+    "captchaRequired": "Please complete the security check.",
+    "captchaFailed": "The security check failed. Please try again.",
+    "weakPasswordNotice": "Your password no longer meets our security rules. Choose a new one to keep your account safe."
+  },
+  "mfa": {
+    "title": "Two-step verification",
+    "challengeIntro": "Enter the 6-digit code from your authenticator app to open the administration.",
+    "enrollIntro": "Staff accounts must use two-step verification. Set up an authenticator app to continue.",
+    "enrollStart": "Set up the authenticator app",
+    "qrAlt": "QR code to scan with your authenticator app",
+    "secretLabel": "If you cannot scan the code, enter this key in the app:",
+    "codeLabel": "6-digit code",
+    "verify": "Verify",
+    "invalidCode": "This code is not valid. Check the time on your phone and try again.",
+    "error": "Two-step verification is unavailable right now. Please try again."
   },
   "submit": {
     "title": "Report a problem",
@@ -437,18 +452,19 @@
     "rejectionReasonTooLong": "The reason is too long.",
     "noteTooLong": "The note is too long.",
     "emailInvalid": "Enter a valid email address.",
-    "passwordTooShort": "The password must contain at least 8 characters.",
+    "passwordTooShort": "The password must contain at least {min} characters.",
     "displayNameTooLong": "The name is too long.",
     "passwordTooLong": "The password is too long.",
     "passwordBlank": "The password cannot be only spaces.",
-    "passwordMismatch": "The two passwords do not match."
+    "passwordMismatch": "The two passwords do not match.",
+    "passwordLettersDigits": "The password must include at least one letter (a–z) and one digit (0–9)."
   },
   "errors": {
     "title": "Something went wrong",
     "generic": "An unexpected error occurred. Please try again.",
     "network": "The service cannot be reached. Check your connection and try again.",
     "server": {
-      "rate_limited": "You have sent many reports today. Please try again tomorrow.",
+      "rate_limited": "You have sent many reports in a short time. Please try again later.",
       "location_out_of_bounds": "The location is outside the area covered by Balagh.",
       "neighborhood_mismatch": "The neighbourhood does not belong to the chosen arrondissement.",
       "city_invalid": "This city is not available.",

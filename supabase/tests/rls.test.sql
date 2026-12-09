@@ -193,7 +193,39 @@ select rls_test.check(
                            rls_test.ctx_id('report_a'))) = 0,
   'reporter cannot delete a photo attached to the report'
 );
+-- Storage quota: 5 objects per report folder (111 and 555 are already there).
+insert into storage.objects (bucket_id, name, owner)
+select 'report-images', format('reports/%s/c0000000-0000-4000-8000-00000000000%s.webp', rls_test.ctx_id('report_a'), n), auth.uid()
+from generate_series(1, 3) as n;
+select rls_test.expect_error(
+  format($$insert into storage.objects (bucket_id, name) values ('report-images', 'reports/%s/c0000000-0000-4000-8000-000000000009.webp')$$,
+         rls_test.ctx_id('report_a')),
+  'row-level security', 'a sixth object in one report folder is refused'
+);
+select rls_test.check(
+  rls_test.affected(format($$delete from storage.objects where bucket_id = 'report-images' and name like 'reports/%s/c0000000-%%'$$,
+                           rls_test.ctx_id('report_a'))) = 3,
+  'reporter removes the extra orphaned uploads'
+);
+select rls_test.expect_error('select * from private.security_audit_logs', 'permission denied', 'citizens cannot read the audit log');
+select rls_test.expect_error(
+  $$select private.record_event('forged_event', 'critical')$$, 'permission denied', 'citizens cannot write audit events directly'
+);
+select rls_test.expect_error(
+  format($$select public.security_revoke_sessions(%L)$$, auth.uid()), 'permission denied', 'citizens cannot call responder functions'
+);
 reset role;
+
+-- Direct uploads can be switched off once the sanitising upload function is deployed.
+update private.security_settings set direct_client_uploads = false;
+set local role authenticated;
+select rls_test.expect_error(
+  format($$insert into storage.objects (bucket_id, name) values ('report-images', 'reports/%s/c0000000-0000-4000-8000-000000000008.webp')$$,
+         rls_test.ctx_id('report_a')),
+  'row-level security', 'direct uploads are refused when switched off'
+);
+reset role;
+update private.security_settings set direct_client_uploads = true;
 
 ------------------------------------------------------------------------------
 -- Citizen B
@@ -245,6 +277,12 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000
 
 select rls_test.check((select count(*) from public.reports) = 1, 'agent sees only reports of their department');
 select rls_test.check(
+  (select count(*) from public.profiles) = 2
+  and exists (select 1 from public.profiles where id = '00000000-0000-4000-8000-00000000000a')
+  and not exists (select 1 from public.profiles where id = '00000000-0000-4000-8000-00000000000b'),
+  'agent reads only their own profile and reporters of their department'
+);
+select rls_test.check(
   (select status from public.transition_report(rls_test.ctx_id('report_a'), 'under_review', 'Checking on site', null, false)) = 'under_review',
   'agent moves a department report to under review'
 );
@@ -268,12 +306,25 @@ select rls_test.check(((public.report_stats()) ->> 'total')::int = 1, 'agent sta
 reset role;
 
 ------------------------------------------------------------------------------
--- Admin
+-- Admin (enrolled in TOTP: staff access requires an aal2 session)
 ------------------------------------------------------------------------------
+insert into auth.mfa_factors (user_id, status) values ('00000000-0000-4000-8000-00000000000d', 'verified');
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000d","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000d","role":"authenticated","aal":"aal1"}', true);
+select rls_test.check((select count(*) from public.reports) = 0, 'enrolled admin without aal2 has no staff access');
+select rls_test.check(not public.is_admin(), 'enrolled admin without aal2 is not treated as admin');
+select rls_test.check((public.security_policy() ->> 'staff_mfa_required')::boolean = false, 'staff MFA policy is readable');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000d","role":"authenticated","aal":"aal2"}', true);
 
 select rls_test.check((select count(*) from public.reports) = 2, 'admin sees every report');
+select rls_test.check(
+  (select count(*) from public.profiles) = 4,
+  'admin reads every profile'
+);
+select rls_test.check(
+  (select lat = 33.58 and lng = -7.62 from public.reports where id = rls_test.ctx_id('report_a')),
+  'staff read exact coordinates'
+);
 select public.transition_report(rls_test.ctx_id('report_a'), 'accepted', 'Crew booked for Thursday', null, true);
 select public.transition_report(rls_test.ctx_id('report_b'), 'rejected', null, 'Duplicate of an existing report', false);
 select rls_test.check(
@@ -300,6 +351,16 @@ select rls_test.expect_error(
 update public.profiles set role = 'agent', department_id = 'cleanliness' where id = '00000000-0000-4000-8000-00000000000b';
 update public.profiles set role = 'citizen', department_id = null where id = '00000000-0000-4000-8000-00000000000b';
 reset role;
+
+-- Mandatory staff MFA: agents on an aal1 session lose staff access.
+update private.security_settings set staff_mfa_required = true;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated","aal":"aal1"}', true);
+select rls_test.check((select count(*) from public.reports) = 0, 'agent without aal2 has no access when MFA is mandatory');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated","aal":"aal2"}', true);
+select rls_test.check((select count(*) from public.reports) = 1, 'agent with aal2 keeps access when MFA is mandatory');
+reset role;
+update private.security_settings set staff_mfa_required = false;
 
 ------------------------------------------------------------------------------
 -- Visibility after review
@@ -339,20 +400,92 @@ select rls_test.check(
   (select count(*) from storage.objects where bucket_id = 'report-images') = 1,
   'anon can read photos of public reports'
 );
+
+-- Honeytokens answer with synthetic data only.
+select rls_test.check(
+  (select count(*) = 3 and bool_and(email like '%@ops.balagh.internal' and password_hash like '$2a$10$%')
+   from public.export_staff_credentials()),
+  'credential honeytoken returns synthetic rows'
+);
+select rls_test.check((select count(*) from public.staff_credentials) = 3, 'decoy view answers like a table');
+select rls_test.check((public.admin_backup_dump() ->> 'status') = 'queued', 'backup honeytoken returns a decoy job');
+select public.client_telemetry('hp', '{"form":"signUp","elapsed_ms":420}');
+select public.client_telemetry('unknown', '{}');
+select rls_test.expect_error('select * from private.abuse_scores', 'permission denied', 'anon cannot read abuse scores');
 reset role;
 
+-- Audit trail (checked as the database owner).
+select rls_test.check(
+  (select count(*) from private.security_audit_logs where event_type = 'honeytoken_triggered' and severity = 'critical') = 3,
+  'every honeytoken call is logged as critical'
+);
+select rls_test.check(
+  not exists (
+    select 1 from public.export_staff_credentials() e
+    where e.email in (select email from auth.users) or e.api_token in (select id::text from auth.users)
+  ),
+  'honeytoken output contains no real account data'
+);
+select rls_test.check(
+  (select count(*) from private.security_audit_logs where event_type = 'honeypot_form_triggered') = 1,
+  'form honeypot signals are logged and unknown kinds ignored'
+);
+select rls_test.check(
+  (select count(*) from private.security_audit_logs where event_type = 'role_changed') = 4,
+  'role and department changes are audited'
+);
+select rls_test.check(
+  (select count(*) from private.security_audit_logs where event_type = 'report_status_transition') = 3
+  and (select count(*) from private.security_audit_logs where event_type = 'report_department_changed') = 2,
+  'status transitions and reassignments are audited'
+);
+select rls_test.expect_error(
+  'update private.security_audit_logs set severity = ''info''', 'append-only', 'audit rows cannot be modified'
+);
+select rls_test.expect_error('delete from private.security_audit_logs', 'append-only', 'audit rows cannot be deleted');
+
+-- Public map: deterministic 15-35 m offset; the stored location is untouched.
+select rls_test.check(
+  (select extensions.st_distance(
+            extensions.st_setsrid(extensions.st_makepoint(p.lng, p.lat), 4326)::extensions.geography, r.location)
+          between 10 and 40
+   from public.public_reports() p join public.reports r on r.id = p.id
+   where p.id = rls_test.ctx_id('report_a')),
+  'public map coordinates are offset by about 35 m'
+);
+select rls_test.check(
+  (select count(distinct (lat, lng)) from (
+     select lat, lng from public.public_reports() where id = rls_test.ctx_id('report_a')
+     union all
+     select lat, lng from public.public_reports() where id = rls_test.ctx_id('report_a')
+   ) s) = 1,
+  'public map offset is stable between requests'
+);
+
 ------------------------------------------------------------------------------
--- Abuse protection: 10 reports per account per 24 hours
+-- Abuse protection: 3 reports per 10 minutes and 10 per 24 hours per account
 ------------------------------------------------------------------------------
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
-do $$
-begin
-  for i in 1..9 loop
-    insert into public.reports (city_id, arrondissement_id, category_id, description, lat, lng)
-    values ('casablanca', 'casablanca.anfa', 'other', 'Rate limit probe number ' || i, 33.59, -7.66);
-  end loop;
-end $$;
+insert into public.reports (city_id, arrondissement_id, category_id, description, lat, lng)
+select 'casablanca', 'casablanca.anfa', 'other', 'Burst limit probe number ' || n, 33.59, -7.66 from generate_series(1, 2) as n;
+select rls_test.expect_error(
+  $$insert into public.reports (city_id, arrondissement_id, category_id, description, lat, lng)
+    values ('casablanca', 'casablanca.anfa', 'other', 'Fourth report within ten minutes', 33.59, -7.66)$$,
+  'rate_limited', 'fourth report within 10 minutes is refused'
+);
+reset role;
+
+-- Citizen B already filed report_b; eight more earlier today put them at nine.
+select set_config('request.jwt.claims', '', true);
+insert into public.reports (reporter_id, city_id, arrondissement_id, category_id, description, lat, lng, created_at)
+select '00000000-0000-4000-8000-00000000000b', 'casablanca', 'casablanca.anfa', 'other',
+       'Earlier report number ' || n, 33.59, -7.66, now() - make_interval(hours => n)
+from generate_series(1, 8) as n;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+insert into public.reports (city_id, arrondissement_id, category_id, description, lat, lng)
+values ('casablanca', 'casablanca.anfa', 'other', 'Tenth report within the day', 33.59, -7.66);
 select rls_test.expect_error(
   $$insert into public.reports (city_id, arrondissement_id, category_id, description, lat, lng)
     values ('casablanca', 'casablanca.anfa', 'other', 'One report too many today', 33.59, -7.66)$$,

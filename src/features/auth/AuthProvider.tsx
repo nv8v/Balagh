@@ -110,11 +110,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       recoveryPending,
       clearRecoveryPending: () => setRecoveryPending(false),
       signOut: async () => {
-        await supabase?.auth.signOut();
-        appliedFor.current = null;
-        queryClient.removeQueries({ queryKey: ["my-reports"] });
-        queryClient.removeQueries({ queryKey: ["admin-reports"] });
-        queryClient.removeQueries({ queryKey: ["report"] });
+        try {
+          await supabase?.auth.signOut();
+        } finally {
+          appliedFor.current = null;
+          // Nothing fetched for the previous user (reports, profiles, signed URLs, MFA state) may survive.
+          await queryClient.cancelQueries();
+          queryClient.clear();
+        }
       },
     }),
     [session, profile, sessionLoading, userId, profileQuery.isFetched, queryClient, recoveryPending],

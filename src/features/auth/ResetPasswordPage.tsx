@@ -1,6 +1,7 @@
 import { KeyRound, LoaderCircle } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router";
 import { supabase } from "@/data/supabase";
 import { limits } from "@/domain/limits";
 import { newPasswordSchema } from "@/domain/report-schema";
@@ -22,6 +23,7 @@ type FieldErrors = { password?: string; confirm?: string };
 export default function ResetPasswordPage() {
   const { t } = useTranslation();
   const { session, loading, recoveryPending, clearRecoveryPending } = useAuth();
+  const weakPassword = (useLocation().state as { reason?: string } | null)?.reason === "weak";
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -96,9 +98,10 @@ export default function ResetPasswordPage() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            {weakPassword && <Alert tone="warning">{t("auth.weakPasswordNotice")}</Alert>}
             <p className="text-text-muted">{t("auth.resetIntro", { email: session.user.email ?? "" })}</p>
             {error && <Alert tone="danger">{error}</Alert>}
-            <Field id="new-password" label={t("auth.newPassword")} hint={t("auth.passwordHint")} error={fieldErrors.password}>
+            <Field id="new-password" label={t("auth.newPassword")} hint={t("auth.passwordHint", { min: limits.passwordMin })} error={fieldErrors.password}>
               <Input
                 id="new-password"
                 name="new-password"
