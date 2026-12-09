@@ -32,7 +32,7 @@ recognised safeguard (Law 09-08, articles 43–44).
 | Auth and API logs | Supabase logs (IP, user agent, path) | Operations and security | Legitimate interest | Supabase plan retention (1–90 days) | Project owners in the dashboard |
 | MFA factors | `auth.mfa_factors` | Two-step verification for staff | Security obligation | Until removed | The staff member; Supabase Auth |
 | Error reports | Sentry (scrubbed: no email, coordinates, photos or request bodies) | Fix bugs | Legitimate interest | Sentry plan retention (proposed: 30 days) | Developers with Sentry access |
-| Browser storage | `localStorage`: `balagh.theme`, `balagh.lang`, `balagh.intro`, `balagh.help.report`; Supabase session `sb-<project>-auth-token` | Remember preferences and keep the session | Strictly necessary / consent for preferences | Until cleared by the user or sign-out | The user's browser only |
+| Browser storage | `localStorage`: `balagh.theme`, `balagh.lang`, `balagh.help.report`; `sessionStorage`: `balagh.intro`; Supabase session `sb-<project>-auth-token` | Remember preferences and keep the session | Strictly necessary / consent for preferences | Until cleared by the user or sign-out | The user's browser only |
 | Hosting and CDN logs | Vercel / Cloudflare (IP, user agent) | Delivery and security | Legitimate interest | Provider retention | Project owners |
 
 ## Rights handling

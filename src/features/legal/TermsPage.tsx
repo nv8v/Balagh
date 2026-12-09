@@ -1,19 +1,12 @@
 import { useTranslation } from "react-i18next";
+import { useLegalContent } from "@/content/legal";
+import { ErrorState, LoadingState } from "@/shared/ui/States";
 import { LegalDocument } from "./LegalDocument";
 
 export default function TermsPage() {
   const { t } = useTranslation();
-  return (
-    <LegalDocument
-      title={t("legal.termsTitle")}
-      intro={t("legal.termsIntro")}
-      sections={[
-        { title: t("legal.t1Title"), body: t("legal.t1Body") },
-        { title: t("legal.t2Title"), body: t("legal.t2Body") },
-        { title: t("legal.t3Title"), body: t("legal.t3Body") },
-        { title: t("legal.t4Title"), body: t("legal.t4Body") },
-        { title: t("legal.t5Title"), body: t("legal.t5Body") },
-      ]}
-    />
-  );
+  const content = useLegalContent();
+  if (content.isPending) return <LoadingState label={t("legal.termsTitle")} />;
+  if (content.isError) return <ErrorState error={content.error} onRetry={() => void content.refetch()} />;
+  return <LegalDocument text={content.data.terms} draftNotice={content.data.draftNotice} contentsLabel={content.data.contentsLabel} />;
 }
