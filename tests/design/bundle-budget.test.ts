@@ -1,0 +1,44 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { checkBudget, initialAssets, type Budget } from "../../scripts/check-bundle-budget";
+
+const budget = JSON.parse(readFileSync(join(process.cwd(), "perf-budget.json"), "utf8")) as Budget;
+const html = `<script type="module" src="/assets/index-a.js"></script><link rel="modulepreload" href="/assets/react-b.js"><link rel="stylesheet" href="/assets/index-c.css">`;
+
+describe("bundle budget", () => {
+  it("counts only what index.html loads up front", () => {
+    expect(initialAssets(html)).toEqual(["index-a.js", "react-b.js", "index-c.css"]);
+    const sizes = new Map([
+      ["index-a.js", 70_000],
+      ["react-b.js", 70_000],
+      ["index-c.css", 10_000],
+      ["map-d.js", 60_000],
+      ["ar-e.js", 13_000],
+    ]);
+    expect(checkBudget(html, sizes, budget)).toEqual([]);
+  });
+
+  it("fails on a heavier first load, an oversized chunk or catalogue", () => {
+    const sizes = new Map([
+      ["index-a.js", 200_000],
+      ["react-b.js", 60_000],
+      ["index-c.css", 10_000],
+      ["map-d.js", 90_000],
+      ["zgh-e.js", 20_000],
+    ]);
+    expect(checkBudget(html, sizes, budget)).toEqual([
+      "initial JavaScript 260.0 kB > 240.0 kB",
+      "index-a.js 200.0 kB > 75.0 kB",
+      "map-d.js 90.0 kB > 75.0 kB",
+      "zgh-e.js 20.0 kB > 16.0 kB",
+    ]);
+  });
+
+  it("keeps the map and the non-French catalogues out of the first load", () => {
+    const config = readFileSync(join(process.cwd(), "vite.config.ts"), "utf8");
+    const i18n = readFileSync(join(process.cwd(), "src/i18n/index.ts"), "utf8");
+    expect(config).toMatch(/name: "react"[^}]*priority: 30/);
+    expect(i18n).not.toMatch(/^import \w+ from "\.\/locales\/(?!fr)/m);
+  });
+});

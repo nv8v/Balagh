@@ -1,24 +1,32 @@
-import i18next from "i18next";
+import i18next, { type BackendModule, type ResourceKey } from "i18next";
 import ICU from "i18next-icu";
 import { initReactI18next } from "react-i18next";
-import ar from "./locales/ar.json";
-import ary from "./locales/ary.json";
-import de from "./locales/de.json";
-import en from "./locales/en.json";
-import es from "./locales/es.json";
+import type { LocaleCode } from "@/data/database.types";
 import fr from "./locales/fr.json";
-import zgh from "./locales/zgh.json";
 import { LANGUAGE_STORAGE_KEY, defaultLanguage, detectInitialLanguage, getLanguage, languageFromQuery, languages } from "./languages";
 
-export const resources = {
-  fr: { translation: fr },
-  ar: { translation: ar },
-  ary: { translation: ary },
-  zgh: { translation: zgh },
-  en: { translation: en },
-  es: { translation: es },
-  de: { translation: de },
-} as const;
+/** French is the fallback and ships in the main bundle; the other catalogues are fetched when chosen. */
+const catalogueLoaders: Record<Exclude<LocaleCode, "fr">, () => Promise<{ default: ResourceKey }>> = {
+  ar: () => import("./locales/ar.json"),
+  ary: () => import("./locales/ary.json"),
+  zgh: () => import("./locales/zgh.json"),
+  en: () => import("./locales/en.json"),
+  es: () => import("./locales/es.json"),
+  de: () => import("./locales/de.json"),
+};
+
+const lazyCatalogues: BackendModule = {
+  type: "backend",
+  init() {},
+  read(language, _namespace, callback) {
+    const load = catalogueLoaders[language as keyof typeof catalogueLoaders];
+    if (!load) return callback(null, {});
+    load().then(
+      (module) => callback(null, module.default),
+      (error: Error) => callback(error, false),
+    );
+  },
+};
 
 function readSavedLanguage(): string | null {
   try {
@@ -40,16 +48,20 @@ const requested = languageFromQuery(window.location.search);
 const initial = requested ?? detectInitialLanguage(readSavedLanguage(), navigator.languages ?? [navigator.language]);
 let skipSavingInitial = requested !== null;
 
-void i18next
+/** Resolves once the initial catalogue is loaded; main.tsx waits for it so the first paint is in the right language. */
+export const i18nReady = i18next
+  .use(lazyCatalogues)
   .use(new ICU({ parseLngForICU: (lng: string) => getLanguage(lng).intlLocale }))
   .use(initReactI18next)
   .init({
-    resources,
+    resources: { fr: { translation: fr } },
+    partialBundledLanguages: true,
     lng: initial,
     fallbackLng: defaultLanguage,
     supportedLngs: languages.map((language) => language.code),
     interpolation: { escapeValue: false },
     returnNull: false,
+    react: { useSuspense: false },
   });
 
 applyDocumentLanguage(initial);

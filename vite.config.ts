@@ -42,10 +42,14 @@ export default defineConfig(({ mode }) => ({
     assetsInlineLimit: (filePath: string) => (/\.(woff2?|ttf|otf)$/i.test(filePath) ? false : undefined),
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes("node_modules/leaflet") || id.includes("react-leaflet")) return "map";
-          if (id.includes("@supabase")) return "supabase";
-          return undefined;
+        // Higher priority wins: React must be claimed before the map group pulls it in as a
+        // dependency, otherwise Leaflet ends up preloaded on every page.
+        codeSplitting: {
+          groups: [
+            { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 30 },
+            { name: "supabase", test: /@supabase/, priority: 20 },
+            { name: "map", test: /node_modules[\\/](leaflet|leaflet\.markercluster|react-leaflet|@react-leaflet|react-leaflet-cluster)[\\/]/, priority: 10 },
+          ],
         },
       },
     },
