@@ -42,6 +42,18 @@ export const signInSchema = z.object({
 
 export const magicLinkSchema = z.object({ email: z.email("validation.emailInvalid") });
 
+/** Same rules as sign-up, plus the 72-byte bcrypt ceiling enforced by Supabase Auth. */
+export const newPasswordSchema = z
+  .object({
+    password: z
+      .string()
+      .min(limits.passwordMin, "validation.passwordTooShort")
+      .refine((value) => new TextEncoder().encode(value).length <= limits.passwordMaxBytes, "validation.passwordTooLong")
+      .refine((value) => value.trim().length > 0, "validation.passwordBlank"),
+    confirm: z.string(),
+  })
+  .refine((value) => value.password === value.confirm, { path: ["confirm"], message: "validation.passwordMismatch" });
+
 export const signUpSchema = signInSchema.extend({
   displayName: z.string().trim().max(limits.displayNameMax, "validation.displayNameTooLong").optional(),
 });

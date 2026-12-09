@@ -7,7 +7,7 @@ import { byId, defaultCity, useReferenceData } from "@/data/reference";
 import { useReportStats, useStaffMapReports, type ReportStats } from "@/data/reports";
 import { reportStatuses } from "@/domain/status";
 import { ReportPopup } from "@/features/map/ReportPopup";
-import { cityView } from "@/features/report-submit/LocationSection";
+import { cityView } from "@/features/map/cityView";
 import { useFormat } from "@/i18n/formatting";
 import { buttonClasses } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";

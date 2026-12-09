@@ -179,6 +179,20 @@ select rls_test.expect_error(
   $$insert into storage.objects (bucket_id, name) values ('report-images', 'avatars/me.png')$$,
   'row-level security', 'uploads outside the report folder convention are refused'
 );
+-- Uploads whose report_images row failed are cleaned up by the reporter; attached photos are kept.
+insert into storage.objects (bucket_id, name, owner) values
+  ('report-images', 'reports/' || rls_test.ctx_id('report_a') || '/44444444-4444-4444-8444-444444444444.webp', auth.uid()),
+  ('report-images', 'reports/' || rls_test.ctx_id('report_a') || '/55555555-5555-4555-8555-555555555555.webp', auth.uid());
+select rls_test.check(
+  rls_test.affected(format($$delete from storage.objects where bucket_id = 'report-images' and name = 'reports/%s/44444444-4444-4444-8444-444444444444.webp'$$,
+                           rls_test.ctx_id('report_a'))) = 1,
+  'reporter can delete an orphaned upload of their submitted report'
+);
+select rls_test.check(
+  rls_test.affected(format($$delete from storage.objects where bucket_id = 'report-images' and name = 'reports/%s/11111111-1111-4111-8111-111111111111.webp'$$,
+                           rls_test.ctx_id('report_a'))) = 0,
+  'reporter cannot delete a photo attached to the report'
+);
 reset role;
 
 ------------------------------------------------------------------------------
@@ -205,6 +219,11 @@ select rls_test.expect_error(
   'row-level security', 'citizen B cannot upload into citizen A''s report folder'
 );
 select rls_test.check(
+  rls_test.affected(format($$delete from storage.objects where bucket_id = 'report-images' and name = 'reports/%s/55555555-5555-4555-8555-555555555555.webp'$$,
+                           rls_test.ctx_id('report_a'))) = 0,
+  'citizen B cannot delete citizen A''s orphaned upload'
+);
+select rls_test.check(
   (select count(*) from public.public_reports() where id = rls_test.ctx_id('report_a')) = 1,
   'public feed lists citizen A''s submitted report'
 );
@@ -216,6 +235,7 @@ with created as (
 )
 insert into rls_test.ctx select 'report_b', id from created;
 reset role;
+delete from storage.objects where name = 'reports/' || rls_test.ctx_id('report_a') || '/55555555-5555-4555-8555-555555555555.webp';
 
 ------------------------------------------------------------------------------
 -- Roads agent

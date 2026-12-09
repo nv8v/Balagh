@@ -48,6 +48,10 @@ export const router = createBrowserRouter(
               lazy: page(() => import("@/features/auth/AuthCallbackPage")),
             },
             {
+              path: "auth/reset-password",
+              lazy: page(() => import("@/features/auth/ResetPasswordPage")),
+            },
+            {
               element: <RequireAuth />,
               children: [
                 {

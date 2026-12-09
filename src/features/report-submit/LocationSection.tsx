@@ -1,16 +1,44 @@
 import type { Map as LeafletMap } from "leaflet";
 import { Crosshair, LoaderCircle, LocateFixed, ShieldCheck } from "lucide-react";
-import { lazy, Suspense, useCallback, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Tables } from "@/data/database.types";
-import { isWithinBounds, type LatLng } from "@/domain/geo";
-import type { MapView } from "@/features/map/ReportsMap";
+import { evaluateFix, isValidLatLng, isWithinBounds, type LatLng } from "@/domain/geo";
+import { cityView } from "@/features/map/cityView";
 import { Button } from "@/shared/ui/Button";
 import { LoadingState } from "@/shared/ui/States";
 
 const LocationPicker = lazy(() => import("@/features/map/LocationPicker"));
 
-type GpsState = "idle" | "locating" | "denied" | "unavailable" | "outside";
+type GpsState =
+  | "idle"
+  | "locating"
+  | "found"
+  | "approximate"
+  | "denied"
+  | "unavailable"
+  | "insecure"
+  | "timeout"
+  | "imprecise"
+  | "invalid"
+  | "outside"
+  | "pinOutside";
+
+const messageKeys: Partial<Record<GpsState, string>> = {
+  locating: "location.locatingAuto",
+  found: "location.gpsFound",
+  approximate: "location.gpsApproximate",
+  denied: "location.gpsDenied",
+  unavailable: "location.gpsUnavailable",
+  insecure: "location.gpsInsecure",
+  timeout: "location.gpsTimeout",
+  imprecise: "location.gpsImprecise",
+  invalid: "location.gpsUnavailable",
+  outside: "location.gpsOutside",
+  pinOutside: "location.pinOutside",
+};
+
+const problems = new Set<GpsState>(["denied", "unavailable", "insecure", "timeout", "imprecise", "invalid", "outside", "pinOutside"]);
 
 interface Props {
   city: Tables<"cities">;
@@ -19,45 +47,103 @@ interface Props {
   errorId?: string;
 }
 
-export function cityView(city: Tables<"cities">): MapView {
-  return {
-    center: [city.center_lat, city.center_lng],
-    zoom: city.default_zoom,
-    bounds: [
-      [city.min_lat, city.min_lng],
-      [city.max_lat, city.max_lng],
-    ],
-  };
+function geolocationSupport(): GpsState | null {
+  if (typeof window !== "undefined" && window.isSecureContext === false) return "insecure";
+  if (typeof navigator === "undefined" || !("geolocation" in navigator)) return "unavailable";
+  return null;
 }
 
+/**
+ * Location step: on entry the browser is asked once for the position (unless a pin is already set),
+ * the pin is placed and the map centred on it; the citizen can always move it or place it by hand.
+ * A reading is only used when it is valid, precise enough and inside the city.
+ */
 export function LocationSection({ city, value, onChange, errorId }: Props) {
   const { t } = useTranslation();
-  const [gps, setGps] = useState<GpsState>("idle");
+  const [gps, setGps] = useState<GpsState>(() => (value ? "idle" : (geolocationSupport() ?? "locating")));
+  const [accuracy, setAccuracy] = useState<number | null>(null);
+  const [recenterKey, setRecenterKey] = useState(0);
   const map = useRef<LeafletMap | null>(null);
+  // Every request or manual placement bumps this, so a late GPS answer never moves a pin placed since.
+  const latestRequest = useRef(0);
   const onReady = useCallback((instance: LeafletMap) => {
     map.current = instance;
   }, []);
 
-  // Location is only requested after the citizen has read why and pressed the button.
-  function requestGpsLocation() {
-    if (!("geolocation" in navigator)) return setGps("unavailable");
-    setGps("locating");
+  function locate() {
+    const request = ++latestRequest.current;
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        const point = { lat: position.coords.latitude, lng: position.coords.longitude };
-        if (!isWithinBounds(point, city)) return setGps("outside");
-        onChange(point);
-        setGps("idle");
+        if (request !== latestRequest.current) return;
+        const fix = evaluateFix(position.coords, city);
+        if (fix.kind !== "ok") {
+          setAccuracy(null);
+          return setGps(fix.kind);
+        }
+        onChange(fix.point);
+        setAccuracy(fix.accuracy);
+        setRecenterKey((key) => key + 1);
+        setGps(fix.approximate ? "approximate" : "found");
       },
-      (error) => setGps(error.code === error.PERMISSION_DENIED ? "denied" : "unavailable"),
-      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 },
+      (error) => {
+        if (request !== latestRequest.current) return;
+        setGps(error.code === error.PERMISSION_DENIED ? "denied" : error.code === error.TIMEOUT ? "timeout" : "unavailable");
+      },
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 30_000 },
     );
+  }
+
+  const autoLocate = useEffectEvent((isCancelled: () => boolean) => {
+    const permissions = navigator.permissions?.query({ name: "geolocation" });
+    if (!permissions) return locate();
+    permissions
+      .then((status) => {
+        if (isCancelled()) return;
+        if (status.state === "denied") setGps("denied");
+        else locate();
+      })
+      .catch(() => {
+        if (!isCancelled()) locate();
+      });
+  });
+
+  // Ask for the position once when the step opens without a pin.
+  const startedWithPin = useRef(Boolean(value));
+  useEffect(() => {
+    if (startedWithPin.current || geolocationSupport()) return;
+    let cancelled = false;
+    autoLocate(() => cancelled);
+    return () => {
+      cancelled = true;
+      latestRequest.current += 1;
+    };
+  }, []);
+
+  function requestGpsLocation() {
+    const unsupported = geolocationSupport();
+    if (unsupported) return setGps(unsupported);
+    setGps("locating");
+    locate();
+  }
+
+  /** Clicks, drags and "pin at centre": the citizen's own choice wins over any pending GPS answer. */
+  function placeManually(point: LatLng) {
+    latestRequest.current += 1;
+    if (!isValidLatLng(point) || !isWithinBounds(point, city)) {
+      setGps("pinOutside");
+      return;
+    }
+    setAccuracy(null);
+    setGps("idle");
+    onChange(point);
   }
 
   function pinAtCentre() {
     const centre = map.current?.getCenter();
-    if (centre) onChange({ lat: centre.lat, lng: centre.lng });
+    if (centre) placeManually({ lat: centre.lat, lng: centre.lng });
   }
+
+  const message = messageKeys[gps];
 
   return (
     <div className="space-y-3">
@@ -75,10 +161,12 @@ export function LocationSection({ city, value, onChange, errorId }: Props) {
           {t("location.pinAtCentre")}
         </Button>
       </div>
-      <div aria-live="polite" className="text-sm">
-        {gps === "denied" && <p className="text-danger">{t("location.gpsDenied")}</p>}
-        {gps === "unavailable" && <p className="text-danger">{t("location.gpsUnavailable")}</p>}
-        {gps === "outside" && <p className="text-danger">{t("location.gpsOutside")}</p>}
+      <div aria-live="polite" className="space-y-2 text-sm">
+        {message && (
+          <p className={problems.has(gps) ? "font-medium text-danger" : gps === "approximate" ? "font-medium text-warning" : "text-text-muted"}>
+            {t(message, { accuracy: accuracy ?? 0 })}
+          </p>
+        )}
         {value && (
           <p className="inline-flex flex-wrap items-center gap-1.5 rounded-full bg-success-bg px-3 py-1 font-medium text-success animate-fade-rise">
             {t("location.selected")}{" "}
@@ -90,7 +178,15 @@ export function LocationSection({ city, value, onChange, errorId }: Props) {
       </div>
       <p className="text-sm text-text-muted">{t("location.mapHint")}</p>
       <Suspense fallback={<LoadingState label={t("map.loading")} />}>
-        <LocationPicker view={cityView(city)} value={value} onChange={onChange} onReady={onReady} label={t("location.mapLabel")} />
+        <LocationPicker
+          view={cityView(city)}
+          value={value}
+          accuracy={accuracy}
+          recenterKey={recenterKey}
+          onChange={placeManually}
+          onReady={onReady}
+          label={t("location.mapLabel")}
+        />
       </Suspense>
     </div>
   );

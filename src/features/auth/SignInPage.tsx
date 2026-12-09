@@ -1,5 +1,5 @@
 
-import { EyeOff, ListChecks, LoaderCircle, MapPinOff } from "lucide-react";
+import { ArrowLeft, EyeOff, ListChecks, LoaderCircle, MapPinOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -14,8 +14,9 @@ import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { Field, Input } from "@/shared/ui/Field";
 import { useAuth } from "./AuthProvider";
+import { RESET_PASSWORD_PATH } from "./recovery";
 
-type AuthMode = "signIn" | "signUp" | "magicLink";
+type AuthMode = "signIn" | "signUp" | "magicLink" | "forgotPassword";
 
 export default function SignInPage() {
   const { t, i18n } = useTranslation();
@@ -23,7 +24,9 @@ export default function SignInPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [mode, setMode] = useState<AuthMode>("signIn");
+  const [mode, setMode] = useState<AuthMode>(() =>
+    (location.state as { mode?: string } | null)?.mode === "forgotPassword" ? "forgotPassword" : "signIn",
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -38,6 +41,10 @@ export default function SignInPage() {
 
   const callbackUrl = new URL(
     `${import.meta.env.BASE_URL}auth/callback`,
+    window.location.origin,
+  ).toString();
+  const resetPasswordUrl = new URL(
+    `${import.meta.env.BASE_URL}${RESET_PASSWORD_PATH.slice(1)}`,
     window.location.origin,
   ).toString();
 
@@ -144,6 +151,18 @@ export default function SignInPage() {
         return;
       }
 
+      if (mode === "forgotPassword") {
+        // Supabase answers the same way whether or not the address has an account.
+        const { error: authError } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+          redirectTo: resetPasswordUrl,
+        });
+
+        if (authError) throw authError;
+
+        setSuccess("reset");
+        return;
+      }
+
       const { error: authError } =
         await supabase.auth.signInWithOtp({
           email: normalizedEmail,
@@ -190,6 +209,8 @@ export default function SignInPage() {
             ? `Signup failed: ${details.join(" · ")}`
             : t("auth.errorSignUp"),
         );
+      } else if (mode === "forgotPassword") {
+        setError(t("auth.errorForgotPassword"));
       } else {
         setError(t("auth.errorMagicLink"));
       }
@@ -278,10 +299,14 @@ export default function SignInPage() {
               title={
                 success === "confirm"
                   ? t("auth.confirmSentTitle")
-                  : t("auth.magicSentTitle")
+                  : success === "reset"
+                    ? t("auth.resetSentTitle")
+                    : t("auth.magicSentTitle")
               }
             >
-              {t("auth.checkInbox", { email })}
+              {success === "reset"
+                ? t("auth.resetSentBody", { email })
+                : t("auth.checkInbox", { email })}
             </Alert>
           )}
 
@@ -335,7 +360,11 @@ export default function SignInPage() {
               />
             </Field>
 
-            {mode !== "magicLink" && (
+            {mode === "forgotPassword" && (
+              <p className="text-sm text-text-muted">{t("auth.forgotPasswordIntro")}</p>
+            )}
+
+            {(mode === "signIn" || mode === "signUp") && (
               <Field
                 id="password"
                 label={t("auth.password")}
@@ -358,10 +387,29 @@ export default function SignInPage() {
               </Field>
             )}
 
+            {mode === "signIn" && (
+              <div className="-mt-1 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => changeMode("forgotPassword")}
+                  className="link-underline inline-flex min-h-11 items-center text-sm font-medium text-link"
+                >
+                  {t("auth.forgotPassword")}
+                </button>
+              </div>
+            )}
+
             <Button type="submit" size="lg" block disabled={busy}>
               {busy && <LoaderCircle aria-hidden className="size-5 animate-spin" />}
               {busy ? t("common.loading") : submitLabel}
             </Button>
+
+            {mode === "forgotPassword" && (
+              <Button type="button" variant="ghost" block onClick={() => changeMode("signIn")}>
+                <ArrowLeft aria-hidden className="size-5 rtl:-scale-x-100" />
+                {t("auth.backToSignIn")}
+              </Button>
+            )}
           </form>
         </Card>
       </div>

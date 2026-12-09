@@ -1,20 +1,19 @@
-import { Check, Languages, Monitor, Moon, Palette as PaletteIcon, Sun } from "lucide-react";
+import { Check, Languages, Monitor, Moon, Sun } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 import { getLanguage, languages } from "@/i18n/languages";
 import { cn } from "@/shared/lib/cn";
-import { palettes, themePreferences, usePalette, useTheme, type ThemePreference } from "@/theme/theme";
+import { themePreferences, useTheme, type ThemePreference } from "@/theme/theme";
 
 const themeIcons: Record<ThemePreference, typeof Sun> = { system: Monitor, light: Sun, dark: Moon };
 
 const optionFocus = "has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus";
 
-/** Language, light/dark mode and colour theme. Switching language re-renders the whole app in place. */
+/** Language and appearance (Aïn Diab Light or Dark, or the device setting). Switching language re-renders the whole app in place. */
 export function SettingsMenu() {
   const { t, i18n } = useTranslation();
   const { preference, resolvedTheme, setPreference } = useTheme();
-  const { palette, setPalette } = usePalette();
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const container = useRef<HTMLDivElement>(null);
@@ -140,42 +139,6 @@ export function SettingsMenu() {
                   </label>
                 );
               })}
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend className="mb-2 flex items-center gap-2 text-sm font-semibold text-text-muted">
-              <PaletteIcon aria-hidden className="size-4" />
-              {t("settings.palette")}
-            </legend>
-            <div className="grid grid-cols-2 gap-1.5">
-              {palettes.map((option) => (
-                <label
-                  key={option}
-                  data-swatch={option}
-                  className={cn(
-                    "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 text-sm transition-colors",
-                    optionFocus,
-                    palette === option ? "border-primary bg-accent font-semibold text-on-accent" : "border-transparent hover:bg-surface-muted",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name={`${panelId}-palette`}
-                    value={option}
-                    checked={palette === option}
-                    onChange={() => setPalette(option)}
-                    className="sr-only"
-                  />
-                  <span aria-hidden className="grid size-7 shrink-0 grid-cols-2 overflow-hidden rounded-lg border border-border">
-                    <span className="bg-(--swatch-1)" />
-                    <span className="bg-(--swatch-2)" />
-                    <span className="bg-(--swatch-3)" />
-                    <span className="bg-(--swatch-4)" />
-                  </span>
-                  <span className="min-w-0 truncate">{t(`settings.palette_${option}`)}</span>
-                </label>
-              ))}
             </div>
           </fieldset>
         </div>

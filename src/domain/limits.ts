@@ -14,6 +14,7 @@ export const limits = {
   photoStoredMaxBytes: 5 * 1024 * 1024,
   photoMaxDimension: 1600,
   passwordMin: 8,
+  passwordMaxBytes: 72,
 } as const;
 
 export const acceptedPhotoTypes = ["image/jpeg", "image/png", "image/webp"] as const;

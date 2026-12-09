@@ -1,8 +1,9 @@
 import { Bug, LogIn, LogOut, MapPin, Plus, ShieldCheck } from "lucide-react";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
+import { Link, Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { RESET_PASSWORD_PATH } from "@/features/auth/recovery";
 import { languages } from "@/i18n/languages";
 import { cn } from "@/shared/lib/cn";
 import { buttonClasses } from "@/shared/ui/Button";
@@ -218,9 +219,11 @@ export function RootLayout() {
   const { t } = useTranslation();
   useThemedFavicon();
   const { pathname } = useLocation();
-  const { session, isStaff, signOut } = useAuth();
+  const { session, isStaff, signOut, recoveryPending } = useAuth();
   const admin = isAdminPath(pathname);
   const scrolled = useScrolled();
+  // A recovery link that Supabase sent to another page (e.g. the Site URL fallback) still ends on the reset form.
+  const redirectToReset = recoveryPending && pathname !== RESET_PASSWORD_PATH;
 
   // Pages with a PageHeader replace this title from their own effect.
   useLayoutEffect(() => {
@@ -321,7 +324,7 @@ export function RootLayout() {
       <div className={cn("flex flex-1 flex-col", admin && "lg:grid lg:grid-cols-[16rem_1fr]")}>
         {admin && <AdminSidebar items={adminNav} />}
         <main id="main" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
-          <Outlet />
+          {redirectToReset ? <Navigate to={RESET_PASSWORD_PATH} replace /> : <Outlet />}
         </main>
       </div>
 

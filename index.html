@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#fbf9f4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e1c26" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f8f5ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#16171f" media="(prefers-color-scheme: dark)" />
     <title>Balagh — Signalez un problème à Casablanca</title>
     <meta name="description" content="Balagh — signalez un nid-de-poule, un lampadaire en panne, des déchets ou une fuite d'eau à Casablanca, puis suivez sa résolution." />
     <link rel="canonical" href="https://nv8v.github.io/Balagh/" />
@@ -40,7 +40,7 @@
       }
     </script>
 
-    <!-- Applies the persisted theme, palette and language direction before first paint. Keep in sync with src/theme and src/i18n. -->
+    <!-- Applies the persisted theme (Aïn Diab light or dark) and language direction before first paint. Keep in sync with src/theme and src/i18n. -->
     <script>
       (function () {
         try {
@@ -49,8 +49,8 @@
           if (theme !== "light" && theme !== "dark") theme = "system";
           var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
           root.setAttribute("data-theme", dark ? "dark" : "light");
-          var palette = localStorage.getItem("balagh.palette");
-          root.setAttribute("data-palette", palette && /^[a-z-]+$/.test(palette) ? palette : "atlantic");
+          // Colour palettes were removed; forget the old choice.
+          localStorage.removeItem("balagh.palette");
           var lang = localStorage.getItem("balagh.lang");
           if (/^(fr|ar|ary|zgh|en|es|de)$/.test(lang)) {
             root.lang = lang === "ary" ? "ar-MA" : lang;

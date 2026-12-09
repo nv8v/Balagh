@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, Check, LoaderCircle, MapPin, Send } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Controller, useForm, useWatch, type FieldErrors } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -9,6 +9,7 @@ import { useCreateReport } from "@/data/reports";
 import { errorMessageKey } from "@/domain/errors";
 import { limits } from "@/domain/limits";
 import { createReportSchema, type ReportFormValues } from "@/domain/report-schema";
+import { cityView } from "@/features/map/cityView";
 import { CategoryIcon } from "@/features/reports-ui/CategoryIcon";
 import { useFormat } from "@/i18n/formatting";
 import { cn } from "@/shared/lib/cn";
@@ -21,6 +22,8 @@ import { ErrorState, LoadingState } from "@/shared/ui/States";
 import { useToast } from "@/shared/ui/Toast";
 import { LocationSection } from "./LocationSection";
 import { PhotoPicker, type PickedPhoto } from "./PhotoPicker";
+
+const ReportsMap = lazy(() => import("@/features/map/ReportsMap"));
 
 type FieldName = keyof ReportFormValues;
 
@@ -108,6 +111,10 @@ export default function SubmitReportPage() {
   const createReport = useCreateReport();
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const latestPhotos = useRef(photos);
+  // Set synchronously on the first Send click, so a double click can never create two reports.
+  const submitting = useRef(false);
+  const sent = useRef(false);
+  const [sending, setSending] = useState(false);
   const summary = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const [invalidAttempts, setInvalidAttempts] = useState(0);
@@ -119,19 +126,36 @@ export default function SubmitReportPage() {
     resolver: zodResolver(schema),
     defaultValues: { categoryId: "", description: "", arrondissementId: "", neighborhoodId: "", address: "", location: null, photoCount: 0 },
   });
-  const { errors, isSubmitting, submitCount } = form.formState;
+  const { errors, submitCount } = form.formState;
   const values = useWatch({ control: form.control });
   const arrondissementId = values.arrondissementId ?? "";
   const description = values.description ?? "";
-  const location = values.location;
+  const location = values.location?.lat !== undefined && values.location.lng !== undefined ? { lat: values.location.lat, lng: values.location.lng } : null;
   const whatDone = Boolean(values.categoryId) && description.trim().length >= limits.descriptionMin;
   const whereDone = Boolean(arrondissementId) && Boolean(location);
   const { step } = position;
 
-  useEffect(() => {
-    latestPhotos.current = photos;
-  }, [photos]);
   useEffect(() => () => latestPhotos.current.forEach((item) => URL.revokeObjectURL(item.previewUrl)), []);
+
+  // Photo updates read the latest list rather than a render-time copy, so a removal during
+  // processing can never resurrect a photo whose preview URL was already revoked.
+  const updatePhotos = (next: PickedPhoto[]) => {
+    latestPhotos.current = next;
+    setPhotos(next);
+    form.setValue("photoCount", next.length, { shouldValidate: submitCount > 0 });
+  };
+  const addPhoto = (item: PickedPhoto) => {
+    if (latestPhotos.current.length >= limits.photosMax) {
+      URL.revokeObjectURL(item.previewUrl);
+      return;
+    }
+    updatePhotos([...latestPhotos.current, item]);
+  };
+  const removePhoto = (id: string) => {
+    const item = latestPhotos.current.find((photo) => photo.id === id);
+    if (item) URL.revokeObjectURL(item.previewUrl);
+    updatePhotos(latestPhotos.current.filter((photo) => photo.id !== id));
+  };
 
   // Move focus to the error summary after each rejected submission.
   useEffect(() => {
@@ -164,42 +188,62 @@ export default function SubmitReportPage() {
     setPosition((current) => ({ step: next, direction: next >= current.step ? 1 : -1, moved: true, focus: focusField }));
   };
 
+  /** Validates the current step and moves forward exactly one step; never submits. */
   const next = async () => {
-    const valid = await form.trigger(stepFields[step]);
-    if (valid) goTo(step + 1);
+    const from = step;
+    if (from >= lastStep) return;
+    const valid = await form.trigger(stepFields[from]);
+    if (valid) goTo(from + 1);
     else {
-      const field = stepFields[step]!.find((key) => form.getFieldState(key).error);
+      const field = stepFields[from]!.find((key) => form.getFieldState(key).error);
       if (field) document.getElementById(anchors[field])?.focus();
     }
   };
 
-  const onSubmit = form.handleSubmit(
-    async (submitted) => {
-      try {
-        const created = await createReport.mutateAsync({
-          cityId: city.id,
-          arrondissementId: submitted.arrondissementId,
-          neighborhoodId: submitted.neighborhoodId || undefined,
-          categoryId: submitted.categoryId,
-          description: submitted.description,
-          address: submitted.address,
-          lat: submitted.location!.lat,
-          lng: submitted.location!.lng,
-          photos: photos.map((item) => item.photo),
-        });
-        toast(t("submit.successToast", { reference: created.reference }));
-        if (created.failedPhotos > 0) toast(t("submit.photoUploadFailed", { count: created.failedPhotos }), "danger");
-        navigate(`/my-reports/${created.id}?created=1`);
-      } catch (error) {
-        toast(t(errorMessageKey(error)), "danger");
+  const create = async (submitted: ReportFormValues) => {
+    try {
+      const created = await createReport.mutateAsync({
+        cityId: city.id,
+        arrondissementId: submitted.arrondissementId,
+        neighborhoodId: submitted.neighborhoodId || undefined,
+        categoryId: submitted.categoryId,
+        description: submitted.description,
+        address: submitted.address,
+        lat: submitted.location!.lat,
+        lng: submitted.location!.lng,
+        photos: latestPhotos.current.map((item) => ({ ...item.photo, capturedAt: item.capturedAt })),
+      });
+      toast(t("submit.successToast", { reference: created.reference }));
+      if (created.failedPhotos > 0) toast(t("submit.photoUploadFailed", { count: created.failedPhotos }), "danger");
+      sent.current = true;
+      navigate(`/my-reports/${created.id}?created=1`);
+    } catch (error) {
+      toast(t(errorMessageKey(error)), "danger");
+    }
+  };
+
+  const rejectInvalid = (invalid: FieldErrors<ReportFormValues>) => {
+    const field = firstError(invalid);
+    if (field && stepOfField(field) !== step) goTo(stepOfField(field));
+    setInvalidAttempts((count) => count + 1);
+  };
+
+  /** The only path that creates a report: an explicit, single click on Send in the review step. */
+  const send = async (event: MouseEvent<HTMLButtonElement>) => {
+    // The second click of a double click (e.g. on Continue in step 2) must not send.
+    if (event.detail > 1 || step !== lastStep || submitting.current) return;
+    submitting.current = true;
+    setSending(true);
+    try {
+      await form.handleSubmit(create, rejectInvalid)();
+    } finally {
+      // After a success the page navigates away; keep the lock so nothing is sent twice.
+      if (!sent.current) {
+        submitting.current = false;
+        setSending(false);
       }
-    },
-    (invalid) => {
-      const field = firstError(invalid);
-      if (field && stepOfField(field) !== step) goTo(stepOfField(field));
-      setInvalidAttempts((count) => count + 1);
-    },
-  );
+    }
+  };
 
   const category = data.categories.find((item) => item.id === values.categoryId);
   const arrondissement = data.arrondissements.find((item) => item.id === arrondissementId);
@@ -210,10 +254,9 @@ export default function SubmitReportPage() {
       <PageHeader title={t("submit.title")} description={t("submit.subtitle")} />
       <form
         onSubmit={(event) => {
-          if (step < lastStep) {
-            event.preventDefault();
-            void next();
-          } else void onSubmit(event);
+          // Enter in a field only ever advances a step; sending needs the explicit Send button.
+          event.preventDefault();
+          if (step < lastStep) void next();
         }}
         noValidate
         className="scroll-mt-24 space-y-6"
@@ -327,13 +370,7 @@ export default function SubmitReportPage() {
                   <p className="font-semibold">
                     {t("submit.photos")} <span className="text-sm font-normal text-text-muted">({t("common.optional")})</span>
                   </p>
-                  <PhotoPicker
-                    photos={photos}
-                    onChange={(nextPhotos) => {
-                      setPhotos(nextPhotos);
-                      form.setValue("photoCount", nextPhotos.length, { shouldValidate: submitCount > 0 });
-                    }}
-                  />
+                  <PhotoPicker photos={photos} onAdd={addPhoto} onRemove={removePhoto} />
                   <p className="text-sm text-text-muted">{t("photos.privacy")}</p>
                 </div>
               </>
@@ -448,10 +485,23 @@ export default function SubmitReportPage() {
                         </p>
                       )}
                       {location && (
-                        <p className="flex items-center gap-1.5 text-sm text-success">
-                          <MapPin aria-hidden className="size-4" />
-                          {t("submit.locationSet")}
-                        </p>
+                        <>
+                          <p className="flex items-center gap-1.5 text-sm text-success">
+                            <MapPin aria-hidden className="size-4" />
+                            {t("submit.locationSet")}
+                          </p>
+                          <p dir="ltr" className="font-mono text-sm text-text-muted rtl:text-end">
+                            {location.lat.toFixed(5)}, {location.lng.toFixed(5)}
+                          </p>
+                          <Suspense fallback={<LoadingState label={t("map.loading")} />}>
+                            <ReportsMap
+                              className="mt-2 h-48"
+                              label={t("submit.reviewMapLabel")}
+                              view={{ ...cityView(city), center: [location.lat, location.lng], zoom: 16 }}
+                              points={[{ id: "review", lat: location.lat, lng: location.lng, status: "submitted" }]}
+                            />
+                          </Suspense>
+                        </>
                       )}
                     </div>
                   </ReviewRow>
@@ -463,22 +513,23 @@ export default function SubmitReportPage() {
 
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
           {step > 0 ? (
-            <Button type="button" variant="ghost" onClick={() => goTo(step - 1)}>
+            <Button type="button" variant="ghost" disabled={sending} onClick={() => goTo(step - 1)}>
               <ArrowLeft aria-hidden className="size-5 rtl:-scale-x-100" />
               {t("submit.back")}
             </Button>
           ) : (
             <span />
           )}
+          {/* Distinct keys: React must not reuse the Continue button's DOM node as the Send button. */}
           {step < lastStep ? (
-            <Button type="button" size="lg" onClick={() => void next()}>
+            <Button key="next" type="button" size="lg" onClick={() => void next()}>
               {t("submit.next")}
               <ArrowRight aria-hidden className="size-5 rtl:-scale-x-100" />
             </Button>
           ) : (
-            <Button type="submit" size="lg" disabled={isSubmitting}>
-              {isSubmitting ? <LoaderCircle aria-hidden className="size-5 animate-spin" /> : <Send aria-hidden className="size-5 rtl:-scale-x-100" />}
-              {isSubmitting ? t("submit.sending") : t("submit.send")}
+            <Button key="send" type="button" size="lg" disabled={sending} aria-busy={sending} onClick={(event) => void send(event)}>
+              {sending ? <LoaderCircle aria-hidden className="size-5 animate-spin" /> : <Send aria-hidden className="size-5 rtl:-scale-x-100" />}
+              {sending ? t("submit.sending") : t("submit.send")}
             </Button>
           )}
         </div>

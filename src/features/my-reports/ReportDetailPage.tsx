@@ -5,7 +5,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 import { byId, useReferenceData } from "@/data/reference";
 import { useReportDetail } from "@/data/reports";
 import { lifecycleSteps } from "@/domain/status";
-import { cityView } from "@/features/report-submit/LocationSection";
+import { cityView } from "@/features/map/cityView";
 import { CategoryIcon } from "@/features/reports-ui/CategoryIcon";
 import { PhotoGallery } from "@/features/reports-ui/PhotoGallery";
 import { StatusBadge } from "@/features/reports-ui/StatusBadge";

@@ -1,108 +1,280 @@
-import { ImagePlus, LoaderCircle, X } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { Camera, Check, LoaderCircle, RefreshCcw, SwitchCamera, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { processPhoto, validatePhotoFile, type ProcessedPhoto } from "@/domain/images";
-import { acceptedPhotoTypes, limits } from "@/domain/limits";
+import { cameraConstraints, cameraProblem, cameraSupportProblem, nextCameraId, type CameraProblem, type Facing } from "@/domain/camera";
+import { captureVideoFrame, processPhoto, validatePhotoFile, type ProcessedPhoto } from "@/domain/images";
+import { limits } from "@/domain/limits";
+import { cn } from "@/shared/lib/cn";
+import { Button } from "@/shared/ui/Button";
 
 export interface PickedPhoto {
   id: string;
   photo: ProcessedPhoto;
   previewUrl: string;
+  /** Device clock when the shutter was pressed; informative only. */
+  capturedAt: string;
 }
 
 /** The owner of `photos` must revoke the preview URLs when it unmounts; the picker may unmount between form steps. */
 interface Props {
   photos: PickedPhoto[];
-  onChange: (photos: PickedPhoto[]) => void;
+  onAdd: (photo: PickedPhoto) => void;
+  onRemove: (id: string) => void;
 }
 
-export function PhotoPicker({ photos, onChange }: Props) {
+type CameraState = "idle" | "starting" | "live" | "review";
+
+const problemKeys: Record<CameraProblem, string> = {
+  insecure: "photos.cameraInsecure",
+  unsupported: "photos.cameraUnsupported",
+  denied: "photos.cameraDenied",
+  notFound: "photos.cameraNotFound",
+  inUse: "photos.cameraInUse",
+  failed: "photos.cameraFailed",
+};
+
+function stopStream(stream: MediaStream | null) {
+  stream?.getTracks().forEach((track) => track.stop());
+}
+
+/**
+ * Photos come only from the device camera (no gallery picker). Each shot is previewed so the
+ * citizen can keep it or retake it, then goes through the same validation and compression as before.
+ */
+export function PhotoPicker({ photos, onAdd, onRemove }: Props) {
   const { t } = useTranslation();
-  const inputId = useId();
-  const input = useRef<HTMLInputElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const stream = useRef<MediaStream | null>(null);
+  const pendingUrl = useRef<string | null>(null);
+  const latestRequest = useRef(0);
+  const [state, setState] = useState<CameraState>("idle");
+  const [problem, setProblem] = useState<CameraProblem | null>(null);
+  const [captureError, setCaptureError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [problems, setProblems] = useState<string[]>([]);
+  const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
+  const [current, setCurrent] = useState<{ deviceId?: string; facing?: Facing }>({});
+  const [pending, setPending] = useState<PickedPhoto | null>(null);
+  const full = photos.length >= limits.photosMax;
 
-  async function addFiles(files: FileList | null) {
-    if (!files) return;
-    setBusy(true);
-    const next = [...photos];
-    const issues: string[] = [];
-    for (const file of Array.from(files)) {
-      if (next.length >= limits.photosMax) {
-        issues.push(t("validation.tooManyPhotos", { max: limits.photosMax }));
-        break;
-      }
-      const problem = validatePhotoFile(file);
-      if (problem) {
-        issues.push(`${file.name}: ${t(problem, { max: Math.round(limits.photoInputMaxBytes / 1024 / 1024) })}`);
-        continue;
-      }
-      try {
-        const photo = await processPhoto(file);
-        next.push({ id: crypto.randomUUID(), photo, previewUrl: URL.createObjectURL(photo.blob) });
-      } catch {
-        issues.push(`${file.name}: ${t("validation.photoUnreadable")}`);
-      }
+  function setPendingPhoto(next: PickedPhoto | null) {
+    if (pendingUrl.current && pendingUrl.current !== next?.previewUrl) URL.revokeObjectURL(pendingUrl.current);
+    pendingUrl.current = next?.previewUrl ?? null;
+    setPending(next);
+  }
+
+  function closeCamera() {
+    latestRequest.current += 1;
+    stopStream(stream.current);
+    stream.current = null;
+    if (video.current) video.current.srcObject = null;
+    setPendingPhoto(null);
+    setState("idle");
+  }
+
+  async function startStream(choice: { deviceId?: string; facing?: Facing }) {
+    const support = cameraSupportProblem();
+    if (support) {
+      setProblem(support);
+      return;
     }
-    setProblems(issues);
-    setBusy(false);
-    onChange(next);
-    if (input.current) input.current.value = "";
+    setProblem(null);
+    setCaptureError(null);
+    setState("starting");
+    stopStream(stream.current);
+    stream.current = null;
+    const request = ++latestRequest.current;
+    try {
+      const next = await navigator.mediaDevices.getUserMedia(cameraConstraints(choice));
+      // A newer request (double tap, camera switch) or closing the camera supersedes this one.
+      if (request !== latestRequest.current) {
+        stopStream(next);
+        return;
+      }
+      stream.current = next;
+      const settings = next.getVideoTracks()[0]?.getSettings() ?? {};
+      setCurrent({ deviceId: settings.deviceId, facing: settings.facingMode === "user" ? "user" : settings.facingMode === "environment" ? "environment" : undefined });
+      if (video.current) {
+        video.current.srcObject = next;
+        await video.current.play().catch(() => undefined);
+      }
+      // Device labels and the full list are only available once permission is granted.
+      const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+      setCameras(devices.filter((device) => device.kind === "videoinput"));
+      setState("live");
+    } catch (error) {
+      if (request !== latestRequest.current) return;
+      stopStream(stream.current);
+      stream.current = null;
+      setProblem(cameraProblem(error));
+      setState("idle");
+    }
   }
 
-  function remove(id: string) {
-    const item = photos.find((photo) => photo.id === id);
-    if (item) URL.revokeObjectURL(item.previewUrl);
-    onChange(photos.filter((photo) => photo.id !== id));
+  function switchCamera() {
+    const deviceId = nextCameraId(cameras, current.deviceId);
+    void startStream(deviceId ? { deviceId } : { facing: current.facing === "user" ? "environment" : "user" });
   }
+
+  async function capture() {
+    if (!video.current || busy) return;
+    setBusy(true);
+    setCaptureError(null);
+    try {
+      const capturedAt = new Date().toISOString();
+      const frame = await captureVideoFrame(video.current);
+      const invalid = validatePhotoFile(frame);
+      if (invalid) {
+        setCaptureError(t(invalid, { max: Math.round(limits.photoInputMaxBytes / 1024 / 1024) }));
+        return;
+      }
+      const photo = await processPhoto(frame);
+      // The camera was closed (or the step left) while the photo was being prepared.
+      if (!stream.current) return;
+      setPendingPhoto({ id: crypto.randomUUID(), photo, previewUrl: URL.createObjectURL(photo.blob), capturedAt });
+      setState("review");
+    } catch {
+      setCaptureError(t("photos.captureFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function keep() {
+    if (!pending) return;
+    // Ownership of the preview URL moves to the form.
+    pendingUrl.current = null;
+    onAdd(pending);
+    setPending(null);
+    if (photos.length + 1 >= limits.photosMax) closeCamera();
+    else setState("live");
+  }
+
+  function retake() {
+    setPendingPhoto(null);
+    setState("live");
+  }
+
+  // Release the camera when the step unmounts or the page goes to the background.
+  useEffect(() => {
+    const onHidden = () => {
+      if (document.visibilityState !== "hidden" || !stream.current) return;
+      latestRequest.current += 1;
+      stopStream(stream.current);
+      stream.current = null;
+      if (pendingUrl.current) URL.revokeObjectURL(pendingUrl.current);
+      pendingUrl.current = null;
+      setPending(null);
+      setState("idle");
+    };
+    document.addEventListener("visibilitychange", onHidden);
+    return () => {
+      document.removeEventListener("visibilitychange", onHidden);
+      latestRequest.current += 1;
+      stopStream(stream.current);
+      stream.current = null;
+      if (pendingUrl.current) URL.revokeObjectURL(pendingUrl.current);
+      pendingUrl.current = null;
+    };
+  }, []);
+
+  const open = state !== "idle";
+  const canSwitch = cameras.length > 1;
 
   return (
     <div className="space-y-3">
-      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-        {photos.map((item, index) => (
-          <li key={item.id} className="relative animate-pop-in">
-            <img src={item.previewUrl} alt={t("photos.previewAlt", { index: index + 1 })} className="aspect-square w-full rounded-xl border border-border object-cover" />
-            <button
-              type="button"
-              onClick={() => remove(item.id)}
-              className="absolute end-1 top-1 inline-flex size-11 items-center justify-center rounded-full bg-surface text-text shadow-card hover:bg-surface-muted"
-            >
-              <X aria-hidden className="size-4" />
-              <span className="sr-only">{t("photos.remove", { index: index + 1 })}</span>
-            </button>
-          </li>
-        ))}
-        {photos.length < limits.photosMax && (
-          <li>
-            <label
-              htmlFor={inputId}
-              className="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border-strong p-1 text-center text-sm font-medium text-text-muted transition-colors hover:border-primary hover:bg-accent hover:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-focus"
-            >
-              {busy ? <LoaderCircle aria-hidden className="size-6 animate-spin" /> : <ImagePlus aria-hidden className="size-6" />}
-              <span>{busy ? t("photos.processing") : t("photos.add")}</span>
-              <input
-                ref={input}
-                id={inputId}
-                type="file"
-                accept={acceptedPhotoTypes.join(",")}
-                multiple
-                disabled={busy}
-                onChange={(event) => void addFiles(event.target.files)}
-                className="sr-only"
-              />
-            </label>
-          </li>
-        )}
-      </ul>
-      <p className="text-sm text-text-muted">{t("photos.hint", { max: limits.photosMax })}</p>
-      {problems.length > 0 && (
-        <ul role="alert" className="space-y-1 text-sm font-medium text-danger">
-          {problems.map((problem) => (
-            <li key={problem}>{problem}</li>
+      {photos.length > 0 && (
+        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+          {photos.map((item, index) => (
+            <li key={item.id} className="relative animate-pop-in">
+              <img src={item.previewUrl} alt={t("photos.previewAlt", { index: index + 1 })} className="aspect-square w-full rounded-xl border border-border object-cover" />
+              <button
+                type="button"
+                onClick={() => onRemove(item.id)}
+                className="absolute end-1 top-1 inline-flex size-11 items-center justify-center rounded-full bg-surface text-text shadow-card hover:bg-surface-muted"
+              >
+                <X aria-hidden className="size-4" />
+                <span className="sr-only">{t("photos.remove", { index: index + 1 })}</span>
+              </button>
+            </li>
           ))}
         </ul>
       )}
+
+      <div className={cn("overflow-hidden rounded-2xl border border-border-strong band", !open && "hidden")}>
+        <div className="relative">
+          <video
+            ref={video}
+            playsInline
+            muted
+            autoPlay
+            aria-label={t("photos.cameraPreview")}
+            className={cn("aspect-[4/3] w-full bg-band object-cover", current.facing === "user" && "-scale-x-100", state === "review" && "invisible")}
+          />
+          {state === "review" && pending && (
+            <img src={pending.previewUrl} alt={t("photos.capturedAlt")} className="absolute inset-0 size-full object-contain" />
+          )}
+          {state === "starting" && (
+            <p className="absolute inset-0 flex items-center justify-center gap-2 font-medium">
+              <LoaderCircle aria-hidden className="size-5 animate-spin" />
+              {t("photos.cameraStarting")}
+            </p>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3">
+          {state === "review" ? (
+            <>
+              <Button variant="ghost" className="text-on-band hover:bg-on-band/10" onClick={retake}>
+                <RefreshCcw aria-hidden className="size-5" />
+                {t("photos.retake")}
+              </Button>
+              <Button onClick={keep}>
+                <Check aria-hidden className="size-5" />
+                {t("photos.usePhoto")}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="ghost" className="text-on-band hover:bg-on-band/10" onClick={closeCamera}>
+                <X aria-hidden className="size-5" />
+                {t("photos.closeCamera")}
+              </Button>
+              <Button size="lg" onClick={() => void capture()} disabled={state !== "live" || busy} aria-busy={busy}>
+                {busy ? <LoaderCircle aria-hidden className="size-5 animate-spin" /> : <Camera aria-hidden className="size-5" />}
+                {busy ? t("photos.processing") : t("photos.capture")}
+              </Button>
+              {canSwitch ? (
+                <Button variant="ghost" className="text-on-band hover:bg-on-band/10" onClick={switchCamera} disabled={state !== "live" || busy}>
+                  <SwitchCamera aria-hidden className="size-5" />
+                  <span className="sr-only sm:not-sr-only">{t("photos.switchCamera")}</span>
+                </Button>
+              ) : (
+                <span />
+              )}
+            </>
+          )}
+        </div>
+      </div>
+
+      {!open && !full && (
+        <Button variant="secondary" onClick={() => void startStream({ facing: "environment" })}>
+          <Camera aria-hidden className="size-5" />
+          {photos.length === 0 ? t("photos.openCamera") : t("photos.addAnother")}
+        </Button>
+      )}
+
+      <p className="text-sm text-text-muted">{t("photos.hint", { max: limits.photosMax, count: photos.length })}</p>
+      <div aria-live="polite">
+        {problem && (
+          <p role="alert" className="text-sm font-medium text-danger">
+            {t(problemKeys[problem])}
+          </p>
+        )}
+        {captureError && (
+          <p role="alert" className="text-sm font-medium text-danger">
+            {captureError}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

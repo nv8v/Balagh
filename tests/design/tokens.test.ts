@@ -1,18 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { palettes as themePalettes } from "@/theme/theme";
-import { generateThemesCss, palettes as generatedPalettes, styles } from "../../scripts/generate-themes";
 
 const css = readFileSync(join(process.cwd(), "src/styles/app.css"), "utf8");
-const themesCss = readFileSync(join(process.cwd(), "src/styles/themes.css"), "utf8");
-
-function paletteBlock(selector: string): Record<string, string> {
-  const start = themesCss.indexOf(`${selector} {`);
-  if (start === -1) throw new Error(`Palette block not found: ${selector}`);
-  const body = themesCss.slice(themesCss.indexOf("{", start) + 1, themesCss.indexOf("}", start));
-  return Object.fromEntries([...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()]));
-}
 
 function block(start: string): Record<string, string> {
   const index = css.indexOf(start);
@@ -83,20 +73,21 @@ export const uiPairs: Array<[string, string]> = [
   ...statuses.map((s): [string, string] => [`color-status-${s}`, "color-surface"]),
 ];
 
-describe("Atlantic Civic palette", () => {
-  it("uses the specified brand colours", () => {
+describe("Aïn Diab palette", () => {
+  it("uses the Aïn Diab brand colours", () => {
     expect(brand).toMatchObject({
-      "brand-primary": "#087e8b",
-      "brand-secondary": "#13a6a0",
-      "brand-mint": "#d9f0eb",
-      "brand-sand": "#f2e8d5",
-      "brand-navy": "#172b3a",
+      "brand-primary": "#e07a5f",
+      "brand-secondary": "#3d405b",
+      "brand-sand": "#f4f1de",
+      "brand-ink": "#1d1e2c",
     });
   });
 
-  it("keeps brand primary and navy for the light theme's main roles", () => {
-    expect(resolve(light, "color-primary")).toBe("#087e8b");
-    expect(resolve(light, "color-text")).toBe("#172b3a");
+  it("uses the brand terracotta and slate in dark mode and ink text in light mode", () => {
+    expect(resolve(dark, "color-primary")).toBe("#e07a5f");
+    expect(resolve(dark, "color-bg")).toBe("#16171f");
+    expect(resolve(light, "color-text")).toBe("#1d1e2c");
+    expect(resolve(light, "color-band")).toBe("#3d405b");
   });
 
   it("defines every dark override for an existing light token", () => {
@@ -104,6 +95,10 @@ describe("Atlantic Civic palette", () => {
     expect(missing).toEqual([]);
     const notOverridden = Object.keys(light).filter((key) => key.startsWith("color-") && !(key in darkOverrides));
     expect(notOverridden).toEqual([]);
+  });
+
+  it("has no other selectable palettes", () => {
+    expect(css).not.toMatch(/data-palette|themes\.css/);
   });
 });
 
@@ -117,52 +112,5 @@ describe.each([
 
   it.each(uiPairs)("UI --%s against --%s ≥ 3:1", (fg, bg) => {
     expect(contrast(resolve(tokens, fg), resolve(tokens, bg))).toBeGreaterThanOrEqual(3);
-  });
-});
-
-describe("selectable palettes", () => {
-  it("themes.css is up to date with scripts/generate-themes.ts", () => {
-    expect(themesCss).toBe(generateThemesCss());
-  });
-
-  it("offer every palette listed in src/theme with Atlantic Civic as the default", () => {
-    expect(themePalettes[0]).toBe("atlantic");
-    expect(generatedPalettes.map((p) => p.id)).toEqual(themePalettes.slice(1));
-  });
-
-  it("give every palette a complete style: radius scale, fonts, label style, shadows and band pattern", () => {
-    for (const { id, style } of generatedPalettes) {
-      expect(paletteBlock(`html[data-palette="${id}"]`), id).toEqual(styles[style]);
-    }
-    const keys = Object.keys(styles.civic).sort();
-    for (const style of Object.values(styles)) expect(Object.keys(style).sort()).toEqual(keys);
-    const used = new Set(generatedPalettes.map((p) => p.style));
-    expect([...used].sort()).toEqual(Object.keys(styles).sort());
-  });
-
-  it("only override palette tokens, never the shared status colours", () => {
-    for (const { id } of generatedPalettes) {
-      const keys = Object.keys(paletteBlock(`:root[data-palette="${id}"]`));
-      expect(keys.filter((key) => /status|success|warning|danger|info/.test(key)), id).toEqual([]);
-    }
-  });
-
-  describe.each(generatedPalettes.map((p) => p.id))("%s", (id) => {
-    const paletteLight = { ...light, ...paletteBlock(`:root[data-palette="${id}"]`) };
-    const paletteDark = { ...dark, ...paletteBlock(`:root[data-palette="${id}"][data-theme="dark"]`) };
-
-    it("defines the same tokens in light and dark", () => {
-      expect(Object.keys(paletteBlock(`:root[data-palette="${id}"][data-theme="dark"]`)).sort()).toEqual(
-        Object.keys(paletteBlock(`:root[data-palette="${id}"]`)).sort(),
-      );
-    });
-
-    it.each([
-      ["light", paletteLight],
-      ["dark", paletteDark],
-    ] as const)("%s mode meets WCAG AA for text and UI", (_mode, tokens) => {
-      for (const [fg, bg] of textPairs) expect(contrast(resolve(tokens, fg), resolve(tokens, bg)), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
-      for (const [fg, bg] of uiPairs) expect(contrast(resolve(tokens, fg), resolve(tokens, bg)), `${fg} on ${bg}`).toBeGreaterThanOrEqual(3);
-    });
   });
 });
