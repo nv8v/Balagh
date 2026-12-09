@@ -129,6 +129,8 @@ export default function SubmitReportPage() {
   const schema = useMemo(() => createReportSchema(city ?? null), [city]);
 
   const form = useForm<ReportFormValues>({
+    // Errors appear when a field is left, then update live, so nothing turns red mid-typing.
+    mode: "onTouched",
     resolver: zodResolver(schema),
     defaultValues: { categoryId: "", description: "", arrondissementId: "", neighborhoodId: "", address: "", location: null, photoCount: 0 },
   });

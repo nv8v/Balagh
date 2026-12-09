@@ -19,6 +19,7 @@ import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { Field, Input } from "@/shared/ui/Field";
 import { useAuth } from "./AuthProvider";
+import { PasswordRules } from "./PasswordRules";
 import { RESET_PASSWORD_PATH } from "./recovery";
 import { safeRedirect } from "./safeRedirect";
 
@@ -368,6 +369,7 @@ export default function SignInPage() {
                 block
                 variant="secondary"
                 disabled={resending}
+                aria-busy={resending}
                 onClick={handleResendConfirmation}
               >
                 {resending
@@ -420,7 +422,7 @@ export default function SignInPage() {
               <Field
                 id="password"
                 label={t("auth.password")}
-                hint={mode === "signUp" ? t("auth.passwordHint", { min: limits.passwordMin }) : undefined}
+                hint={mode === "signUp" ? <PasswordRules password={password} /> : undefined}
               >
                 <Input
                   id="password"
@@ -433,6 +435,7 @@ export default function SignInPage() {
                   }
                   minLength={mode === "signUp" ? limits.passwordMin : undefined}
                   required
+                  aria-describedby={mode === "signUp" ? "password-hint" : undefined}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                 />
@@ -453,7 +456,7 @@ export default function SignInPage() {
 
             <Turnstile ref={captcha} action={mode} onToken={onCaptchaToken} />
 
-            <Button type="submit" size="lg" block disabled={busy}>
+            <Button type="submit" size="lg" block disabled={busy} aria-busy={busy}>
               {busy && <LoaderCircle aria-hidden className="size-5 animate-spin" />}
               {busy ? t("common.loading") : submitLabel}
             </Button>
