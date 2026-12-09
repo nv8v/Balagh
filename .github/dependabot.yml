@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Africa/Casablanca
+    open-pull-requests-limit: 5
+    groups:
+      # One reviewable pull request for routine updates; majors stay separate.
+      minor-and-patch:
+        update-types: [minor, patch]
+    labels: [dependencies]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Africa/Casablanca
+    groups:
+      actions:
+        patterns: ["*"]
+    labels: [dependencies, ci]

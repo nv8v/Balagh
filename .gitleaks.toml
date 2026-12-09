@@ -1,0 +1,11 @@
+title = "Balagh secret scanning"
+
+[extend]
+useDefault = true
+
+# The scrubber test plants a fake JWT to prove it never reaches error tracking.
+[[allowlists]]
+description = "Fake token in the PII scrubber test"
+condition = "AND"
+paths = ['''^tests/observability/scrub\.test\.ts$''']
+regexes = ['''eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiIxIn0\.c2lnbmF0dXJl''']
