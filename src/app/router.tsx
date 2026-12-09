@@ -113,6 +113,14 @@ export const router = createBrowserRouter(
             },
           ],
         },
+        ...(import.meta.env.DEV
+          ? [
+              {
+                path: "dev/design-system",
+                lazy: page(() => import("@/features/dev/DesignSystemPage")),
+              },
+            ]
+          : []),
         {
           path: "*",
           lazy: page(() => import("./NotFoundPage")),
