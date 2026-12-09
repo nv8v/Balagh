@@ -94,6 +94,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       void supabase!.from("profiles").update({ preferred_locale: code }).eq("id", profile.id).then(() => {
         void queryClient.invalidateQueries({ queryKey: ["profile", profile.id] });
       });
+      // Auth emails (supabase/templates) pick their language from the user metadata.
+      void supabase!.auth.updateUser({ data: { preferred_locale: code } }).catch(() => undefined);
     };
     i18n.on("languageChanged", onChange);
     return () => i18n.off("languageChanged", onChange);
