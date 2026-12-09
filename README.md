@@ -32,6 +32,13 @@ Notre ambition est de faire de Balagh une solution évolutive, capable de s'adap
 
 Les technologies utilisées dans le développement du projet seront présentées ici.
 
+## Documentation
+
+- [Architecture](docs/architecture.md) · [Contribuer](CONTRIBUTING.md) · [Configuration](docs/env.md)
+- [Exploitation (runbook)](docs/runbook.md) · [Réponse aux incidents](docs/incident-response/fr.md)
+- [Sécurité](docs/security/README.md) · [Décisions d'architecture](docs/adr/) · [Guide du personnel](docs/staff-guide.md)
+- [Liste du propriétaire](docs/owner-checklist.md)
+
 
 ## Équipe du projet
 
