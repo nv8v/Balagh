@@ -6,6 +6,7 @@ import i18n from "@/i18n";
 
 const auth = { session: null as unknown, profile: null as unknown, isStaff: false, signOut: vi.fn(async () => undefined) };
 const deletion = { mutateAsync: vi.fn(), isPending: false, error: null as unknown };
+const emailPreference = { mutate: vi.fn(), isPending: false, isError: false, variables: undefined as boolean | undefined, error: null };
 
 vi.mock("@/data/supabase", () => ({ supabase: {} }));
 vi.mock("@/features/auth/AuthProvider", () => ({ useAuth: () => auth }));
@@ -20,6 +21,7 @@ vi.mock("@/data/account", async () => {
     FunctionError,
     useExportMyData: () => ({ mutate: vi.fn(), isPending: false, isError: false }),
     useDeleteMyAccount: () => deletion,
+    useSetEmailNotifications: () => emailPreference,
   };
 });
 
@@ -41,6 +43,7 @@ beforeEach(() => {
   auth.profile = null;
   auth.isStaff = false;
   deletion.error = null;
+  emailPreference.mutate.mockClear();
 });
 afterEach(cleanup);
 
@@ -88,5 +91,23 @@ describe("settings page", () => {
     renderPage();
     expect(screen.queryByRole("button", { name: "Delete my account…" })).toBeNull();
     expect(screen.getByText(/Staff accounts are closed by an administrator/)).toBeTruthy();
+  });
+
+  it("lets a signed-in person turn status emails off and explains what they contain", () => {
+    auth.session = { user: { id: "u1" } };
+    auth.profile = { id: "u1", role: "citizen", email_notifications: true };
+    renderPage();
+    const toggle = screen.getByRole("switch", { name: "Email me when the status of my reports changes" }) as HTMLInputElement;
+    expect(toggle.checked).toBe(true);
+    expect(toggle.getAttribute("aria-describedby")).toBeTruthy();
+    expect(screen.getByText(/never contains the location, photos or internal notes/)).toBeTruthy();
+    fireEvent.click(toggle);
+    expect(emailPreference.mutate).toHaveBeenCalledWith(false, expect.anything());
+  });
+
+  it("asks signed-out visitors to sign in before choosing status emails", () => {
+    renderPage();
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.getByText("Sign in to choose whether you get status emails.")).toBeTruthy();
   });
 });

@@ -48,6 +48,10 @@ export const router = createBrowserRouter(
               lazy: page(() => import("@/features/public-map/PublicMapPage")),
             },
             {
+              path: "unsubscribe",
+              lazy: page(() => import("@/features/settings/UnsubscribePage")),
+            },
+            {
               path: "auth/sign-in",
               lazy: page(() => import("@/features/auth/SignInPage")),
             },

@@ -15,6 +15,7 @@ vi.mock("@/data/account", () => ({
   FunctionError: class extends Error {},
   useExportMyData: () => ({ mutate: vi.fn(), isPending: false, isError: false }),
   useDeleteMyAccount: () => ({ mutateAsync: vi.fn(), isPending: false, error: null }),
+  useSetEmailNotifications: () => ({ mutate: vi.fn(), isPending: false, isError: false }),
 }));
 
 const { default: SettingsPage } = await import("@/features/settings/SettingsPage");

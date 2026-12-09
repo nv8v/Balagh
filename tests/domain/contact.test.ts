@@ -54,7 +54,7 @@ describe("contact form rules", () => {
 
 describe("contact Edge Function", () => {
   it("logs error codes only, never the message, the email or the request body", () => {
-    for (const fn of ["contact", "delete-account"]) {
+    for (const fn of ["contact", "delete-account", "notify-status", "unsubscribe"]) {
       const source = readFileSync(join(process.cwd(), "supabase/functions", fn, "index.ts"), "utf8");
       const logs = [...source.matchAll(/console\.\w+\(\s*"[^"]*"(?<args>[^;]*)\);/g)].map((match) => match.groups!.args);
       expect(logs.length, fn).toBeGreaterThan(0);

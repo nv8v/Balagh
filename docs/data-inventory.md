@@ -15,7 +15,7 @@ recognised safeguard (Law 09-08, articles 43–44).
 | Password hash | `auth.users.encrypted_password` | Sign-in | Same | Until deletion | Nobody through the app (bcrypt, never returned) |
 | Display name | `profiles.display_name` | Lets staff address the citizen | Consent (optional field) | Until deletion | The user; admins; agents only for reporters of their department (see ADR 0005) |
 | Preferred language | `profiles.preferred_locale` | Interface and email language | Performance | Until deletion | The user; staff |
-| Email preference | `profiles.notify_status_email` | Respect the opt-out | Legal obligation (honouring objection) | Until deletion | The user; admins |
+| Email preference | `profiles.email_notifications` (on by default, see owner checklist) | Respect the opt-out | Legal obligation (honouring objection) | Until deletion | The user; admins |
 | Role and department | `profiles.role`, `profiles.department_id` | Access control for staff | Performance / public task | Until deletion; changes kept in the audit log | Admins |
 | Report description and address | `reports.description`, `reports.address` | Handle the problem | Public task | Kept as a public-service record; unlinked from the person on account deletion | The reporter; staff of the responsible department; never public |
 | Exact location | `reports.lat`, `reports.lng`, `reports.location` | Send crews to the right place | Public task | Same as the report | The reporter; responsible staff. The public sees a 15–35 m jittered point |
@@ -23,7 +23,7 @@ recognised safeguard (Law 09-08, articles 43–44).
 | Photo capture time | Storage object metadata `captured_at` | Help staff judge freshness | Public task | Same as the photo | Responsible staff |
 | Status history notes | `status_history.note` | Explain decisions | Public task | Same as the report | Reporter for non-internal notes; staff for all |
 | Author of a status change | `status_history.changed_by` | Accountability | Public task | Same as the report; set to null on account deletion | Staff |
-| Notification records | `private.notification_outbox` | Deliver and rate-limit status emails | Performance | Proposed: 90 days | Database owner and the notification function only |
+| Notification records | `private.notification_outbox` (report, recipient id, state, error code; never the email content or address) | Deliver, retry and cap status emails (5 per report per 24 h) | Performance | 90 days (purged when new emails are queued) | Database owner and the `notify-status` function only; listed in the data export |
 | Contact form message | Not stored by Balagh; forwarded by email | Answer the question | Consent | Mailbox retention (proposed: 12 months) | Recipients of the contact mailbox |
 | Contact form rate-limit key | `private.contact_rate_limits` (salted SHA-256 of the IP) | Prevent spam | Legitimate interest | 24 hours | Database owner only |
 | Security audit log | `private.security_audit_logs` (IP, user agent, user id, event) | Detect and investigate abuse | Legitimate interest / security obligation (article 23) | 400 days by default, minimum 90 | Database owner only |

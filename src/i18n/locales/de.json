@@ -63,7 +63,14 @@
     "helpBody": "Die kurze Anleitung über dem Meldeformular.",
     "helpShown": "Die Tipps werden im Formular angezeigt.",
     "helpHidden": "Sie haben die Tipps ausgeblendet.",
-    "helpShow": "Tipps wieder anzeigen"
+    "helpShow": "Tipps wieder anzeigen",
+    "notificationsTitle": "Status-E-Mails",
+    "notificationsBody": "Eine E-Mail, wenn sich der Status einer Ihrer Meldungen ändert.",
+    "notificationsSignedOut": "Melden Sie sich an, um Status-E-Mails ein- oder auszuschalten.",
+    "notificationsLabel": "Mich per E-Mail informieren, wenn sich der Status meiner Meldungen ändert",
+    "notificationsHint": "Die E-Mail nennt die Referenz, den neuen Status und die öffentliche Nachricht der Abteilung. Sie enthält nie den Standort, Fotos oder interne Notizen. Jede E-Mail enthält einen Link zum Abbestellen.",
+    "notificationsOn": "Status-E-Mails eingeschaltet.",
+    "notificationsOff": "Status-E-Mails ausgeschaltet."
   },
   "footer": {
     "about": "Balagh verbindet die Menschen in Casablanca mit den Diensten, die den öffentlichen Raum pflegen.",
@@ -558,5 +565,15 @@
     "avoid2": "Namen, Telefonnummern oder andere persönliche Daten",
     "avoid3": "Notfälle: Rufen Sie 19 (Polizei) oder 15 (Zivilschutz) an",
     "dismiss": "Verstanden, Tipps ausblenden"
+  },
+  "unsubscribe": {
+    "title": "Status-E-Mails abbestellen",
+    "description": "Sie erhalten keine E-Mail mehr, wenn sich der Status Ihrer Meldungen ändert.",
+    "confirm": "Bestätigen Sie, um die Status-E-Mails für dieses Konto abzubestellen. Ihre Meldungen bleiben unverändert.",
+    "action": "E-Mails abbestellen",
+    "done": "Erledigt: Sie erhalten keine Status-E-Mails mehr.",
+    "invalid": "Dieser Link ist ungültig. Verwenden Sie den Link aus der neuesten E-Mail, oder melden Sie sich an und ändern Sie die Auswahl in den Einstellungen.",
+    "failed": "Die Änderung konnte nicht gespeichert werden. Bitte versuchen Sie es gleich noch einmal.",
+    "settingsHint": "Sie können die E-Mails jederzeit in den Einstellungen wieder einschalten."
   }
 }

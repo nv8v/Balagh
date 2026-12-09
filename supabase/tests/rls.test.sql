@@ -590,5 +590,140 @@ select rls_test.check(
   'only hashed senders are stored'
 );
 
+------------------------------------------------------------------------------
+-- Status emails (queued by trigger, read by notify-status with the service role)
+------------------------------------------------------------------------------
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-4000-8000-00000000000e', 'citizen.e@example.test', '{"preferred_locale":"de"}');
+select rls_test.check(
+  (select email_notifications from public.profiles where id = '00000000-0000-4000-8000-00000000000e'),
+  'status emails are on for new accounts'
+);
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000e","role":"authenticated"}', true);
+with created as (
+  insert into public.reports (city_id, arrondissement_id, category_id, description, address, lat, lng)
+  values ('casablanca', 'casablanca.maarif', 'roads', 'Broken street light near the bus stop', 'Rue 7', 33.5812, -7.6234)
+  returning id
+)
+insert into rls_test.ctx select 'report_e', id from created;
+select rls_test.expect_error('select * from private.notification_outbox', 'permission denied', 'citizens cannot read the email outbox');
+select rls_test.expect_error('select * from private.notification_settings', 'permission denied', 'citizens cannot read email settings');
+select rls_test.expect_error('select public.claim_status_email(1)', 'permission denied', 'citizens cannot claim status emails');
+select rls_test.expect_error(
+  'select public.unsubscribe_status_emails(auth.uid())', 'permission denied', 'the unsubscribe function is not callable from the browser'
+);
+select rls_test.check(
+  rls_test.affected($$update public.profiles set email_notifications = false where id = '00000000-0000-4000-8000-00000000000c'$$) = 0,
+  'citizens cannot change another account''s email preference'
+);
+reset role;
+select rls_test.check(
+  not exists (select 1 from private.notification_outbox where report_id = rls_test.ctx_id('report_e')),
+  'creating a report queues no status email'
+);
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+select public.transition_report(rls_test.ctx_id('report_e'), 'under_review', 'Technician on the way', null, false);
+select public.transition_report(rls_test.ctx_id('report_e'), 'accepted', 'Contractor reachable on 0600000000', null, true);
+reset role;
+
+create temporary table outbox_e on commit drop as
+  select id from private.notification_outbox where report_id = rls_test.ctx_id('report_e') order by id;
+grant select on outbox_e to service_role;
+select rls_test.check(
+  (select count(*) = 2 and bool_and(state = 'pending' and recipient_id = '00000000-0000-4000-8000-00000000000e')
+   from private.notification_outbox where report_id = rls_test.ctx_id('report_e')),
+  'every status change queues one email for the reporter, internal or not'
+);
+
+set local role service_role;
+create temporary table claimed_e on commit drop as
+  select public.claim_status_email(id) as email from outbox_e order by id;
+select rls_test.check(
+  (select count(*) = 2 and bool_and(email ->> 'locale' = 'de' and email ->> 'reference' like 'CAS-%'
+     and not (email ?| array['lat', 'lng', 'location', 'address', 'description', 'reporter_id', 'changed_by'])
+     and position('33.58' in email::text) = 0 and position('Rue 7' in email::text) = 0)
+   from claimed_e),
+  'a claimed email has the reference and language but no coordinates, address or description'
+);
+select rls_test.check(
+  exists (select 1 from claimed_e where email ->> 'to_status' = 'under_review' and email ->> 'note' = 'Technician on the way')
+  and exists (select 1 from claimed_e where email ->> 'to_status' = 'accepted' and email -> 'note' = 'null'::jsonb)
+  and not exists (select 1 from claimed_e where position('Contractor' in email::text) > 0),
+  'public notes are included and internal notes never are'
+);
+select rls_test.check(
+  public.claim_status_email((select min(id) from outbox_e)) is null,
+  'an email being sent cannot be claimed twice'
+);
+select public.complete_status_email((select min(id) from outbox_e), 'sent');
+select public.complete_status_email((select max(id) from outbox_e), 'failed', 'provider_rejected');
+select rls_test.expect_error(
+  format('select public.complete_status_email(%s, %L, %L)', (select max(id) from outbox_e), 'failed', 'citizen.e@example.test'),
+  'invalid_error_code', 'only short error codes are stored, never addresses or messages'
+);
+select rls_test.check(public.retry_status_emails() = 0, 'retries are skipped while sending is not configured');
+reset role;
+
+-- Opting out stops new emails; the per-report cap suppresses floods.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000e","role":"authenticated"}', true);
+select rls_test.check(
+  rls_test.affected('update public.profiles set email_notifications = false where id = auth.uid()') = 1,
+  'citizens turn status emails off themselves'
+);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+select public.transition_report(rls_test.ctx_id('report_e'), 'in_progress');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000e","role":"authenticated"}', true);
+update public.profiles set email_notifications = true where id = auth.uid();
+reset role;
+select rls_test.check(
+  (select count(*) from private.notification_outbox where report_id = rls_test.ctx_id('report_e')) = 2,
+  'no email is queued while the reporter has opted out'
+);
+update private.notification_settings set per_report_daily_limit = 2;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+select public.transition_report(rls_test.ctx_id('report_e'), 'resolved', 'Light replaced', null, false);
+reset role;
+update private.notification_settings set per_report_daily_limit = 5;
+select rls_test.check(
+  (select state from private.notification_outbox where report_id = rls_test.ctx_id('report_e') order by id desc limit 1) = 'suppressed',
+  'emails beyond the per-report daily cap are suppressed'
+);
+
+set local role service_role;
+select rls_test.check(
+  public.unsubscribe_status_emails('00000000-0000-4000-8000-00000000000e')
+  and not public.unsubscribe_status_emails('00000000-0000-4000-8000-0000000000ff'),
+  'the unsubscribe link works for a real account and reports unknown ones'
+);
+reset role;
+select rls_test.check(
+  not (select email_notifications from public.profiles where id = '00000000-0000-4000-8000-00000000000e')
+  and (select state from private.notification_outbox where id = (select max(id) from outbox_e)) = 'skipped'
+  and (select count(*) from private.security_audit_logs
+       where event_type = 'status_emails_unsubscribed' and actor_id = '00000000-0000-4000-8000-00000000000e') = 1,
+  'unsubscribing turns the preference off, drops pending retries and is audited'
+);
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000e","role":"authenticated"}', true);
+select rls_test.check(
+  (select (d -> 'profile' ->> 'email_notifications')::boolean = false and jsonb_array_length(d -> 'status_emails') = 3
+     and position('Contractor' in d::text) = 0
+   from (select public.export_my_data() as d) e),
+  'the data export includes the email preference and the emails queued for the account'
+);
+reset role;
+delete from auth.users where id = '00000000-0000-4000-8000-00000000000e';
+select rls_test.check(
+  not exists (select 1 from private.notification_outbox where recipient_id = '00000000-0000-4000-8000-00000000000e'),
+  'deleting an account deletes its queued emails'
+);
+
 select 'RLS tests passed' as result;
 rollback;

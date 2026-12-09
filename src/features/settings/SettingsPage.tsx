@@ -3,7 +3,7 @@ import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { LanguageOptions, ThemeOptions } from "@/app/layout/PreferenceControls";
-import { FunctionError, useDeleteMyAccount, useExportMyData } from "@/data/account";
+import { FunctionError, useDeleteMyAccount, useExportMyData, useSetEmailNotifications } from "@/data/account";
 import { supabase } from "@/data/supabase";
 import { errorMessageKey } from "@/domain/errors";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -153,6 +153,48 @@ function DataSection() {
   );
 }
 
+function NotificationsSection() {
+  const { t } = useTranslation();
+  const switchId = useId();
+  const { session, profile } = useAuth();
+  const update = useSetEmailNotifications(profile?.id);
+  const toast = useToast();
+
+  if (!supabase) return null;
+  const enabled = (update.isPending ? update.variables : profile?.email_notifications) ?? false;
+  return (
+    <SettingsSection id="notifications" title={t("settings.notificationsTitle")} description={t("settings.notificationsBody")}>
+      {!session ? (
+        <p>{t("settings.notificationsSignedOut")}</p>
+      ) : (
+        <div className="space-y-3">
+          <label htmlFor={switchId} className="flex min-h-11 cursor-pointer items-start gap-3 font-medium">
+            <input
+              id={switchId}
+              type="checkbox"
+              role="switch"
+              checked={enabled}
+              disabled={!profile || update.isPending}
+              aria-describedby={`${switchId}-hint`}
+              onChange={(event) =>
+                update.mutate(event.target.checked, {
+                  onSuccess: (_, value) => toast(t(value ? "settings.notificationsOn" : "settings.notificationsOff")),
+                })
+              }
+              className="mt-1 size-5 shrink-0 accent-primary"
+            />
+            <span>{t("settings.notificationsLabel")}</span>
+          </label>
+          <p id={`${switchId}-hint`} className="text-sm text-text-muted">
+            {t("settings.notificationsHint")}
+          </p>
+          {update.isError && <Alert tone="danger">{t(errorMessageKey(update.error))}</Alert>}
+        </div>
+      )}
+    </SettingsSection>
+  );
+}
+
 function HelpSection() {
   const { t } = useTranslation();
   const [dismissed, setDismissed] = useHelpCardDismissed();
@@ -183,6 +225,7 @@ export default function SettingsPage() {
         <LanguageOptions name={name} columns={3} />
         <ThemeOptions name={name} />
       </SettingsSection>
+      <NotificationsSection />
       <HelpSection />
       <DataSection />
     </div>

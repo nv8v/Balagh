@@ -1,5 +1,5 @@
 import { FunctionsHttpError } from "@supabase/supabase-js";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { db } from "./supabase";
 
 /** Error codes returned by Edge Functions, read from the JSON body of a non-2xx answer. */
@@ -39,6 +39,28 @@ export function useExportMyData() {
       const { data, error } = await db().rpc("export_my_data");
       if (error) throw error;
       saveJson(data, `balagh-my-data-${new Date().toISOString().slice(0, 10)}.json`);
+    },
+  });
+}
+
+/** Turns status-change emails on or off for the signed-in account. */
+export function useSetEmailNotifications(profileId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (enabled: boolean) => {
+      const { error } = await db().from("profiles").update({ email_notifications: enabled }).eq("id", profileId!);
+      if (error) throw error;
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["profile", profileId] }),
+  });
+}
+
+/** Stops status emails from the signed link in an email, without signing in. */
+export function useUnsubscribe() {
+  return useMutation({
+    mutationFn: async (token: string) => {
+      const { error } = await db().functions.invoke("unsubscribe", { body: { token } });
+      if (error) throw new FunctionError(await functionErrorCode(error, "unsubscribe_failed"));
     },
   });
 }

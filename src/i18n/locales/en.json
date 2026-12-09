@@ -63,7 +63,14 @@
     "helpBody": "The short guide shown at the top of the report form.",
     "helpShown": "The tips are shown on the report form.",
     "helpHidden": "You have hidden the tips.",
-    "helpShow": "Show the tips again"
+    "helpShow": "Show the tips again",
+    "notificationsTitle": "Status emails",
+    "notificationsBody": "An email when the status of one of your reports changes.",
+    "notificationsSignedOut": "Sign in to choose whether you get status emails.",
+    "notificationsLabel": "Email me when the status of my reports changes",
+    "notificationsHint": "The email gives the reference, the new status and the department's public message. It never contains the location, photos or internal notes. Every email also has a link to stop them.",
+    "notificationsOn": "Status emails turned on.",
+    "notificationsOff": "Status emails turned off."
   },
   "footer": {
     "about": "Balagh connects Casablanca residents with the services that maintain public spaces.",
@@ -558,5 +565,15 @@
     "avoid2": "Names, phone numbers or other personal details",
     "avoid3": "Emergencies: call 19 (police) or 15 (civil protection)",
     "dismiss": "Got it, hide these tips"
+  },
+  "unsubscribe": {
+    "title": "Stop status emails",
+    "description": "You will no longer get an email when the status of your reports changes.",
+    "confirm": "Confirm to stop status emails for this account. Your reports are not changed.",
+    "action": "Stop the emails",
+    "done": "Done: you will no longer get status emails.",
+    "invalid": "This link is not valid. Use the link in the latest email, or sign in and change this choice in Settings.",
+    "failed": "The change could not be saved. Please try again in a moment.",
+    "settingsHint": "You can turn the emails back on at any time in Settings."
   }
 }

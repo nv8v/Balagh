@@ -63,7 +63,14 @@
     "helpBody": "La guía breve que aparece encima del formulario de aviso.",
     "helpShown": "Los consejos se muestran en el formulario.",
     "helpHidden": "Has ocultado los consejos.",
-    "helpShow": "Mostrar de nuevo los consejos"
+    "helpShow": "Mostrar de nuevo los consejos",
+    "notificationsTitle": "Correos de seguimiento",
+    "notificationsBody": "Un correo cuando cambia el estado de uno de tus avisos.",
+    "notificationsSignedOut": "Inicia sesión para elegir si recibes los correos de seguimiento.",
+    "notificationsLabel": "Avisarme por correo cuando cambie el estado de mis avisos",
+    "notificationsHint": "El correo incluye la referencia, el nuevo estado y el mensaje público del servicio. Nunca incluye la ubicación, las fotos ni las notas internas. Cada correo trae también un enlace para dejar de recibirlos.",
+    "notificationsOn": "Correos de seguimiento activados.",
+    "notificationsOff": "Correos de seguimiento desactivados."
   },
   "footer": {
     "about": "Balagh conecta a los vecinos de Casablanca con los servicios que mantienen el espacio público.",
@@ -558,5 +565,15 @@
     "avoid2": "Nombres, teléfonos u otros datos personales",
     "avoid3": "Emergencias: llama al 19 (policía) o al 15 (protección civil)",
     "dismiss": "Entendido, ocultar estos consejos"
+  },
+  "unsubscribe": {
+    "title": "Dejar de recibir correos de seguimiento",
+    "description": "Ya no recibirás un correo cuando cambie el estado de tus avisos.",
+    "confirm": "Confirma para dejar de recibir los correos de seguimiento de esta cuenta. Tus avisos no cambian.",
+    "action": "Dejar de recibirlos",
+    "done": "Listo: ya no recibirás correos de seguimiento.",
+    "invalid": "Este enlace no es válido. Usa el enlace del último correo, o inicia sesión y cambia esta opción en Ajustes.",
+    "failed": "No se pudo guardar el cambio. Inténtalo de nuevo en un momento.",
+    "settingsHint": "Puedes volver a activar los correos en cualquier momento en Ajustes."
   }
 }

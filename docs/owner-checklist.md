@@ -40,10 +40,20 @@ Confirm each point with a Moroccan lawyer; the list is a starting point, not adv
 - [ ] Auth → SMTP: configure the email provider (below) so templates and rate limits apply.
 - [ ] Auth → URL configuration: add `/settings` and `/auth/callback` of production and staging.
 - [ ] Database → Extensions: enable `pg_net` and `pg_cron` (notifications and sweeps).
-- [ ] Vault: create `notify_webhook_secret`; set `private.notification_settings.function_url`.
-- [ ] Schedule the notification sweep (SQL in `docs/runbook.md`, section "Notifications").
-- [ ] Deploy Edge Functions `delete-account`, `contact`, `notify-status` and set their secrets
-      (`docs/env.md`).
+- [ ] Status emails: store a random secret of 32+ characters in Vault as `notification_webhook_secret`
+      and as the Edge Function secret `NOTIFY_WEBHOOK_SECRET`. Then run
+      `update private.notification_settings set webhook_url = 'https://<ref>.supabase.co/functions/v1/notify-status';`
+      Emails are queued but not sent until both are set.
+- [ ] Schedule the retry every 10 minutes: `select cron.schedule('status-email-retry', '*/10 * * * *', 'select public.retry_status_emails()');`
+- [ ] Legal: confirm that status emails may be **on by default** (current choice: on, opt-out in
+      Settings and in every email) or ask for opt-in. Changing the default is a one-line migration.
+- [ ] Set `UNSUBSCRIBE_SECRET` (32+ random characters, same value for `notify-status` and
+      `unsubscribe`) and `PUBLIC_SITE_URL` (with the trailing slash). Rotating the secret breaks
+      unsubscribe links in emails already sent.
+- [ ] Deploy Edge Functions `delete-account`, `contact`, `notify-status` and `unsubscribe` and set their
+      secrets (`docs/env.md`).
+- [ ] Send one status email and one auth email of each type to a test account on staging, in French and
+      in Arabic (right-to-left), and check that they display correctly and that the unsubscribe link works.
 - [ ] Backups: confirm the plan's daily backups; enable Point-in-Time Recovery if the plan allows.
       Run the restore drill on staging and record the time in `docs/runbook.md`.
 

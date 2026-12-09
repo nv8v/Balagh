@@ -104,6 +104,14 @@ verify_jwt = false
 [functions.report-photo-upload]
 verify_jwt = true
 
+# Called by pg_net (private.dispatch_status_email) with x-balagh-webhook-secret, not a user JWT.
+[functions.notify-status]
+verify_jwt = false
+
+# Opened from emails without a session; the signed token is the credential.
+[functions.unsubscribe]
+verify_jwt = false
+
 # Citizen account deletion; also checks for a sign-in within the last 15 minutes.
 [functions.delete-account]
 verify_jwt = true

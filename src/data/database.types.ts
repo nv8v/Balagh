@@ -80,9 +80,16 @@ export interface Database {
           department_id: string | null;
           display_name: string | null;
           preferred_locale: LocaleCode;
+          email_notifications: boolean;
         } & Timestamps;
         Insert: never;
-        Update: { display_name?: string | null; preferred_locale?: LocaleCode; role?: AppRole; department_id?: string | null };
+        Update: {
+          display_name?: string | null;
+          preferred_locale?: LocaleCode;
+          email_notifications?: boolean;
+          role?: AppRole;
+          department_id?: string | null;
+        };
         Relationships: [];
       };
       reports: {

@@ -63,7 +63,14 @@
     "helpBody": "Le court guide affiché en haut du formulaire de signalement.",
     "helpShown": "Les conseils sont affichés sur le formulaire.",
     "helpHidden": "Vous avez masqué les conseils.",
-    "helpShow": "Afficher de nouveau les conseils"
+    "helpShow": "Afficher de nouveau les conseils",
+    "notificationsTitle": "Emails de suivi",
+    "notificationsBody": "Un email quand le statut de l'un de vos signalements change.",
+    "notificationsSignedOut": "Connectez-vous pour choisir si vous recevez les emails de suivi.",
+    "notificationsLabel": "M'envoyer un email quand le statut de mes signalements change",
+    "notificationsHint": "L'email indique la référence, le nouveau statut et le message public du service. Il ne contient jamais la position, les photos ni les notes internes. Chaque email contient aussi un lien pour arrêter.",
+    "notificationsOn": "Emails de suivi activés.",
+    "notificationsOff": "Emails de suivi désactivés."
   },
   "footer": {
     "about": "Balagh met en relation les habitants de Casablanca et les services qui entretiennent l'espace public.",
@@ -558,5 +565,15 @@
     "avoid2": "Noms, numéros de téléphone ou autres données personnelles",
     "avoid3": "Urgences : appelez le 19 (police) ou le 15 (protection civile)",
     "dismiss": "Compris, masquer ces conseils"
+  },
+  "unsubscribe": {
+    "title": "Arrêter les emails de suivi",
+    "description": "Vous ne recevrez plus d'email quand le statut de vos signalements change.",
+    "confirm": "Confirmez pour arrêter les emails de suivi de ce compte. Vos signalements ne sont pas modifiés.",
+    "action": "Arrêter les emails",
+    "done": "C'est fait : vous ne recevrez plus d'emails de suivi.",
+    "invalid": "Ce lien n'est pas valide. Utilisez le lien du dernier email reçu, ou connectez-vous et changez ce choix dans les réglages.",
+    "failed": "Le changement n'a pas pu être enregistré. Réessayez dans un instant.",
+    "settingsHint": "Vous pouvez réactiver les emails à tout moment dans les réglages."
   }
 }
