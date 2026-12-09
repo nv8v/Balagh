@@ -58,7 +58,12 @@
     "deleteReauthAction": "Sign in again",
     "deleteFailed": "Your account could not be deleted. Please try again later.",
     "deleted": "Your account has been deleted.",
-    "privacyLink": "Read the privacy policy"
+    "privacyLink": "Read the privacy policy",
+    "helpTitle": "Reporting tips",
+    "helpBody": "The short guide shown at the top of the report form.",
+    "helpShown": "The tips are shown on the report form.",
+    "helpHidden": "You have hidden the tips.",
+    "helpShow": "Show the tips again"
   },
   "footer": {
     "about": "Balagh connects Casablanca residents with the services that maintain public spaces.",
@@ -537,5 +542,21 @@
     "contactA": "Use the form on the Contact page for a question about Balagh or your data. For a problem in a public space, use the report form: it goes straight to the responsible service.",
     "stillQuestion": "Still have a question?",
     "contactCta": "Write to us"
+  },
+  "help": {
+    "title": "Before you report",
+    "step1Title": "Say what it is",
+    "step1Body": "Choose the type of problem and describe it in a few words.",
+    "step2Title": "Show where",
+    "step2Body": "Choose the arrondissement, then place the pin on the map.",
+    "step3Title": "Photos and send",
+    "step3Body": "Take up to 5 photos with your camera, check everything, then send.",
+    "nextTitle": "What happens next",
+    "nextBody": "You get a reference straight away. The responsible department reviews the report and updates its status; follow it in “My reports”.",
+    "avoidTitle": "Please do not post",
+    "avoid1": "Faces, number plates or the inside of homes",
+    "avoid2": "Names, phone numbers or other personal details",
+    "avoid3": "Emergencies: call 19 (police) or 15 (civil protection)",
+    "dismiss": "Got it, hide these tips"
   }
 }

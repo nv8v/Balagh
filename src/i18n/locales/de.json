@@ -58,7 +58,12 @@
     "deleteReauthAction": "Erneut anmelden",
     "deleteFailed": "Ihr Konto konnte nicht gelöscht werden. Bitte versuchen Sie es später erneut.",
     "deleted": "Ihr Konto wurde gelöscht.",
-    "privacyLink": "Datenschutzerklärung lesen"
+    "privacyLink": "Datenschutzerklärung lesen",
+    "helpTitle": "Tipps zum Melden",
+    "helpBody": "Die kurze Anleitung über dem Meldeformular.",
+    "helpShown": "Die Tipps werden im Formular angezeigt.",
+    "helpHidden": "Sie haben die Tipps ausgeblendet.",
+    "helpShow": "Tipps wieder anzeigen"
   },
   "footer": {
     "about": "Balagh verbindet die Menschen in Casablanca mit den Diensten, die den öffentlichen Raum pflegen.",
@@ -537,5 +542,21 @@
     "contactA": "Nutzen Sie das Formular auf der Kontaktseite für Fragen zu Balagh oder zu Ihren Daten. Für ein Problem im öffentlichen Raum nutzen Sie das Meldeformular: Es geht direkt an die zuständige Stelle.",
     "stillQuestion": "Noch eine Frage?",
     "contactCta": "Schreiben Sie uns"
+  },
+  "help": {
+    "title": "Bevor Sie melden",
+    "step1Title": "Sagen, was es ist",
+    "step1Body": "Wählen Sie die Art des Problems und beschreiben Sie es in wenigen Worten.",
+    "step2Title": "Zeigen, wo",
+    "step2Body": "Wählen Sie den Bezirk und setzen Sie die Markierung auf der Karte.",
+    "step3Title": "Fotos und Absenden",
+    "step3Body": "Machen Sie bis zu 5 Fotos mit der Kamera, prüfen Sie alles und senden Sie ab.",
+    "nextTitle": "Wie es weitergeht",
+    "nextBody": "Sie erhalten sofort eine Referenz. Die zuständige Abteilung prüft die Meldung und aktualisiert ihren Status; verfolgen Sie sie unter „Meine Meldungen“.",
+    "avoidTitle": "Bitte nicht veröffentlichen",
+    "avoid1": "Gesichter, Kennzeichen oder das Innere von Wohnungen",
+    "avoid2": "Namen, Telefonnummern oder andere persönliche Daten",
+    "avoid3": "Notfälle: Rufen Sie 19 (Polizei) oder 15 (Zivilschutz) an",
+    "dismiss": "Verstanden, Tipps ausblenden"
   }
 }

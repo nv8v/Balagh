@@ -1,4 +1,4 @@
-import { Download, LoaderCircle, LogIn, Trash2 } from "lucide-react";
+import { Download, LoaderCircle, LogIn, RotateCcw, Trash2 } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
@@ -7,6 +7,7 @@ import { FunctionError, useDeleteMyAccount, useExportMyData } from "@/data/accou
 import { supabase } from "@/data/supabase";
 import { errorMessageKey } from "@/domain/errors";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { useHelpCardDismissed } from "@/features/report-submit/helpCardStorage";
 import { Alert } from "@/shared/ui/Alert";
 import { Button, ButtonLink } from "@/shared/ui/Button";
 import { Dialog } from "@/shared/ui/Dialog";
@@ -152,6 +153,26 @@ function DataSection() {
   );
 }
 
+function HelpSection() {
+  const { t } = useTranslation();
+  const [dismissed, setDismissed] = useHelpCardDismissed();
+  return (
+    <SettingsSection id="help" title={t("settings.helpTitle")} description={t("settings.helpBody")}>
+      <div className="flex flex-wrap items-center gap-3">
+        <p aria-live="polite" className="text-sm font-medium">
+          {dismissed ? t("settings.helpHidden") : t("settings.helpShown")}
+        </p>
+        {dismissed && (
+          <Button variant="secondary" size="sm" onClick={() => setDismissed(false)}>
+            <RotateCcw aria-hidden className="size-4" />
+            {t("settings.helpShow")}
+          </Button>
+        )}
+      </div>
+    </SettingsSection>
+  );
+}
+
 export default function SettingsPage() {
   const { t } = useTranslation();
   const name = useId();
@@ -162,6 +183,7 @@ export default function SettingsPage() {
         <LanguageOptions name={name} columns={3} />
         <ThemeOptions name={name} />
       </SettingsSection>
+      <HelpSection />
       <DataSection />
     </div>
   );

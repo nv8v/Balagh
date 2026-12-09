@@ -58,7 +58,12 @@
     "deleteReauthAction": "Volver a iniciar sesión",
     "deleteFailed": "No se pudo eliminar tu cuenta. Inténtalo más tarde.",
     "deleted": "Tu cuenta se ha eliminado.",
-    "privacyLink": "Leer la política de privacidad"
+    "privacyLink": "Leer la política de privacidad",
+    "helpTitle": "Consejos para avisar",
+    "helpBody": "La guía breve que aparece encima del formulario de aviso.",
+    "helpShown": "Los consejos se muestran en el formulario.",
+    "helpHidden": "Has ocultado los consejos.",
+    "helpShow": "Mostrar de nuevo los consejos"
   },
   "footer": {
     "about": "Balagh conecta a los vecinos de Casablanca con los servicios que mantienen el espacio público.",
@@ -537,5 +542,21 @@
     "contactA": "Usa el formulario de la página de contacto para preguntas sobre Balagh o tus datos. Para un problema en el espacio público, usa el formulario de aviso: llega directamente al servicio responsable.",
     "stillQuestion": "¿Te queda alguna pregunta?",
     "contactCta": "Escríbenos"
+  },
+  "help": {
+    "title": "Antes de avisar",
+    "step1Title": "Di qué es",
+    "step1Body": "Elige el tipo de problema y descríbelo en pocas palabras.",
+    "step2Title": "Muestra dónde",
+    "step2Body": "Elige el distrito y coloca el marcador en el mapa.",
+    "step3Title": "Fotos y envío",
+    "step3Body": "Haz hasta 5 fotos con la cámara, revisa todo y envía.",
+    "nextTitle": "¿Y después?",
+    "nextBody": "Recibes una referencia al momento. El servicio responsable revisa el aviso y actualiza su estado; síguelo en «Mis avisos».",
+    "avoidTitle": "No publiques",
+    "avoid1": "Rostros, matrículas o el interior de viviendas",
+    "avoid2": "Nombres, teléfonos u otros datos personales",
+    "avoid3": "Emergencias: llama al 19 (policía) o al 15 (protección civil)",
+    "dismiss": "Entendido, ocultar estos consejos"
   }
 }

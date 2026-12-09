@@ -58,7 +58,12 @@
     "deleteReauthAction": "Me reconnecter",
     "deleteFailed": "Votre compte n'a pas pu être supprimé. Réessayez plus tard.",
     "deleted": "Votre compte a été supprimé.",
-    "privacyLink": "Lire la politique de confidentialité"
+    "privacyLink": "Lire la politique de confidentialité",
+    "helpTitle": "Conseils de signalement",
+    "helpBody": "Le court guide affiché en haut du formulaire de signalement.",
+    "helpShown": "Les conseils sont affichés sur le formulaire.",
+    "helpHidden": "Vous avez masqué les conseils.",
+    "helpShow": "Afficher de nouveau les conseils"
   },
   "footer": {
     "about": "Balagh met en relation les habitants de Casablanca et les services qui entretiennent l'espace public.",
@@ -537,5 +542,21 @@
     "contactA": "Utilisez le formulaire de la page Contact pour une question sur Balagh ou vos données. Pour un problème dans l'espace public, utilisez le formulaire de signalement : il arrive directement au service concerné.",
     "stillQuestion": "Vous avez encore une question ?",
     "contactCta": "Nous écrire"
+  },
+  "help": {
+    "title": "Avant de signaler",
+    "step1Title": "Dites ce que c'est",
+    "step1Body": "Choisissez le type de problème et décrivez-le en quelques mots.",
+    "step2Title": "Montrez où",
+    "step2Body": "Choisissez l'arrondissement, puis placez l'épingle sur la carte.",
+    "step3Title": "Photos et envoi",
+    "step3Body": "Prenez jusqu'à 5 photos avec l'appareil, vérifiez, puis envoyez.",
+    "nextTitle": "Et ensuite ?",
+    "nextBody": "Vous recevez une référence tout de suite. Le service concerné examine le signalement et met à jour son statut ; suivez-le dans « Mes signalements ».",
+    "avoidTitle": "À ne pas publier",
+    "avoid1": "Visages, plaques d'immatriculation ou intérieur des habitations",
+    "avoid2": "Noms, numéros de téléphone ou autres données personnelles",
+    "avoid3": "Urgences : appelez le 19 (police) ou le 15 (protection civile)",
+    "dismiss": "Compris, masquer ces conseils"
   }
 }

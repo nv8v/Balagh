@@ -22,6 +22,8 @@ import { Field, FieldError, Input, Select, Textarea, describedBy } from "@/share
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { ErrorState, LoadingState } from "@/shared/ui/States";
 import { useToast } from "@/shared/ui/Toast";
+import { HelpCard } from "./HelpCard";
+import { useHelpCardDismissed } from "./helpCardStorage";
 import { LocationSection } from "./LocationSection";
 import { PhotoPicker, type PickedPhoto } from "./PhotoPicker";
 
@@ -119,6 +121,7 @@ export default function SubmitReportPage() {
   const [sending, setSending] = useState(false);
   const summary = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const [helpDismissed, setHelpDismissed] = useHelpCardDismissed();
   const elapsed = useElapsed();
   const [invalidAttempts, setInvalidAttempts] = useState(0);
   const [position, setPosition] = useState<{ step: number; direction: number; moved: boolean; focus?: FieldName }>({ step: 0, direction: 1, moved: false });
@@ -266,6 +269,15 @@ export default function SubmitReportPage() {
   return (
     <div className="container-page max-w-3xl pb-10">
       <PageHeader title={t("submit.title")} description={t("submit.subtitle")} />
+      {!helpDismissed && (
+        <HelpCard
+          onDismiss={() => {
+            setHelpDismissed(true);
+            // The dismiss button disappears; keep keyboard focus at the start of the form.
+            heading.current?.focus();
+          }}
+        />
+      )}
       <form
         onSubmit={(event) => {
           // Enter in a field only ever advances a step; sending needs the explicit Send button.
