@@ -76,7 +76,7 @@ function ReferenceDialog({ editing, departments, onClose }: { editing: Editing; 
   const title = t(item ? `admin.reference.edit_${editing.kind}` : `admin.reference.add_${editing.kind}`);
 
   return (
-    <Dialog open onClose={onClose} title={title}>
+    <Dialog open onClose={onClose} title={title} closeOnBackdrop={false}>
       <form
         noValidate
         className="space-y-4"

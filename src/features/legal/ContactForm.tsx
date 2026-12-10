@@ -30,6 +30,8 @@ export function ContactForm() {
   const onCaptchaToken = useCallback((token: string | null) => setCaptchaToken(token), []);
   const [sent, setSent] = useState(false);
   const form = useForm<ContactFormValues>({
+    // Errors appear when a field is left, then update live, so nothing turns red mid-typing.
+    mode: "onTouched",
     resolver: zodResolver(contactSchema),
     defaultValues: { name: "", email: "", topic: "question", message: "" },
   });

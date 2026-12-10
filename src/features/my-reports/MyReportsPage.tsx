@@ -9,7 +9,7 @@ import { StatusBadge } from "@/features/reports-ui/StatusBadge";
 import { useFormat } from "@/i18n/formatting";
 import { ButtonLink } from "@/shared/ui/Button";
 import { PageHeader } from "@/shared/ui/PageHeader";
-import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/States";
+import { EmptyState, ErrorState, ListSkeleton } from "@/shared/ui/States";
 
 export default function MyReportsPage() {
   const { t } = useTranslation();
@@ -36,7 +36,7 @@ export default function MyReportsPage() {
           </ButtonLink>
         }
       />
-      {(reports.isPending || reference.isPending) && <LoadingState />}
+      {(reports.isPending || reference.isPending) && <ListSkeleton />}
       {reports.isError && <ErrorState error={reports.error} onRetry={() => void reports.refetch()} />}
       {reports.isSuccess && reports.data.length === 0 && (
         <EmptyState
@@ -53,7 +53,7 @@ export default function MyReportsPage() {
             const firstPath = [...report.report_images].sort((a, b) => a.position - b.position)[0]?.storage_path;
             const thumbnail = firstPath ? urls.data?.get(firstPath) : undefined;
             return (
-              <li key={report.id} className="animate-fade-rise" style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}>
+              <li key={report.id} className="animate-fade-rise" style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}>
                 <Link
                   to={`/my-reports/${report.id}`}
                   className="group lift-card flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 shadow-card"

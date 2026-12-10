@@ -16,6 +16,9 @@ export function PhotoGallery({ photos, reference }: { photos: readonly Photo[]; 
   const rtl = getLanguage(i18n.language).dir === "rtl";
   const urls = useSignedUrls(photos.map((photo) => photo.storage_path));
   const [open, setOpen] = useState<number | null>(null);
+  // The last photo stays in the viewer while it closes, instead of blanking during the exit.
+  const [shown, setShown] = useState(0);
+  if (open !== null && open !== shown) setShown(open);
 
   if (photos.length === 0) {
     return (
@@ -27,7 +30,7 @@ export function PhotoGallery({ photos, reference }: { photos: readonly Photo[]; 
   }
 
   const go = (delta: number) => setOpen((index) => (index === null ? null : (index + delta + photos.length) % photos.length));
-  const current = open === null ? null : photos[open];
+  const current = photos[shown] ?? null;
 
   return (
     <>
@@ -56,7 +59,7 @@ export function PhotoGallery({ photos, reference }: { photos: readonly Photo[]; 
           );
         })}
       </ul>
-      <Dialog open={current !== null} onClose={() => setOpen(null)} title={t("photos.viewer", { index: (open ?? 0) + 1, total: photos.length })} className="w-[min(64rem,calc(100%-2rem))]">
+      <Dialog open={open !== null} onClose={() => setOpen(null)} title={t("photos.viewer", { index: shown + 1, total: photos.length })} className="w-[min(64rem,calc(100%-2rem))]">
         <div
           className="space-y-3"
           onKeyDown={(event) => {
@@ -67,7 +70,7 @@ export function PhotoGallery({ photos, reference }: { photos: readonly Photo[]; 
           {current && urls.data?.get(current.storage_path) && (
             <img
               src={urls.data.get(current.storage_path)}
-              alt={t("photos.alt", { index: (open ?? 0) + 1, reference })}
+              alt={t("photos.alt", { index: shown + 1, reference })}
               className="max-h-[70vh] w-full rounded-xl object-contain"
             />
           )}

@@ -12,6 +12,7 @@ import { Field, Input, describedBy } from "@/shared/ui/Field";
 import { LoadingState } from "@/shared/ui/States";
 import { SuccessMark } from "@/shared/ui/SuccessMark";
 import { useAuth } from "./AuthProvider";
+import { PasswordRules } from "./PasswordRules";
 import { passwordUpdateErrorKey, recoveryLinkProblem } from "./recovery";
 
 type FieldErrors = { password?: string; confirm?: string };
@@ -101,7 +102,7 @@ export default function ResetPasswordPage() {
             {weakPassword && <Alert tone="warning">{t("auth.weakPasswordNotice")}</Alert>}
             <p className="text-text-muted">{t("auth.resetIntro", { email: session.user.email ?? "" })}</p>
             {error && <Alert tone="danger">{error}</Alert>}
-            <Field id="new-password" label={t("auth.newPassword")} hint={t("auth.passwordHint", { min: limits.passwordMin })} error={fieldErrors.password}>
+            <Field id="new-password" label={t("auth.newPassword")} hint={<PasswordRules password={password} />} error={fieldErrors.password}>
               <Input
                 id="new-password"
                 name="new-password"

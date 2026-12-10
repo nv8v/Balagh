@@ -78,6 +78,7 @@
   --color-on-band: #fcfcf7;
   --color-on-band-muted: #c3c4c8;
   --color-band-accent: #e89d89;
+  --color-scrim: rgb(29 30 44 / 0.36);
 
   --shadow-card: 0 1px 3px var(--elevation-color), 0 6px 16px -10px var(--elevation-color);
   --shadow-lift: 0 16px 32px -14px var(--elevation-color), 0 3px 8px var(--elevation-color);
@@ -89,6 +90,8 @@
   color-scheme: light;
   --elevation-color: rgb(29 30 44 / 0.1);
   --ease-civic: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
   --dir-sign: 1;
 
   /* Style tokens: "soft" (rounded corners, sans-serif labels in sentence case). */
@@ -171,6 +174,8 @@
   --color-on-band: #fcfcf7;
   --color-on-band-muted: #bcbdbf;
   --color-band-accent: var(--brand-primary);
+  /* A dark page barely changes under a light scrim, so it needs a much denser one. */
+  --color-scrim: rgb(0 0 0 / 0.68);
 
   --elevation-color: rgb(0 0 0 / 0.45);
 }
@@ -243,6 +248,20 @@
     color: var(--color-on-accent);
   }
 
+  /* Browser-drawn parts follow the palette too: checkboxes, radios, the caret, scrollbars, underlines. */
+  :root {
+    accent-color: var(--color-primary);
+    scrollbar-color: var(--color-border-strong) var(--color-bg);
+  }
+
+  :is(input, textarea) {
+    caret-color: var(--color-primary);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
@@ -257,9 +276,12 @@
     *,
     ::before,
     ::after {
+      /* Delays go too: with fill-mode "both", a delayed entrance would keep content hidden until it ran. */
       animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      transition-delay: 0ms !important;
       scroll-behavior: auto !important;
     }
   }
@@ -276,7 +298,9 @@
   }
 }
 
-/* ---------- Motion (150–600 ms; neutralised by prefers-reduced-motion above) ---------- */
+/* ---------- Motion ----------
+   Feedback 80–150 ms, routine changes 150–300 ms, overlays up to 400 ms; only the one-off brand moments
+   (intro, hero) run longer. Exits are faster than entrances. Neutralised by prefers-reduced-motion above. */
 
 @keyframes fade-rise {
   from { opacity: 0; transform: translateY(8px); }
@@ -473,8 +497,82 @@
   animation: step-back 380ms var(--ease-civic) both;
 }
 
+/* A met form rule: its check pops once (0.6 → 1.15 → 1). */
+@keyframes tick {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.15); }
+  100% { transform: none; }
+}
+
+@utility animate-tick {
+  animation: tick 260ms var(--ease-enter) both;
+}
+
+/* Spinners wait 300 ms, so fast loads simply appear instead of flashing a spinner. */
+@utility animate-spinner-in {
+  animation: fade-in 200ms ease-out 300ms both;
+}
+
+/* Skeleton shapes: one shimmer band sweeps across all of them at once (fixed background). */
+.skeleton {
+  background-color: var(--color-surface-muted);
+  background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-surface) 70%, transparent), transparent);
+  background-size: 24rem 100%;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: -24rem 0; }
+  to { background-position: 100vw 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background-image: none;
+  }
+}
+
+/* Toast stack (Toast.tsx): slots move with transitions so stacking and spreading can reverse mid-way. */
+.toast-slot {
+  transform-origin: bottom center;
+  transition: transform 250ms var(--ease-enter);
+}
+
+.toast-slot[data-behind="true"] :is(p, button, span) {
+  opacity: 0;
+}
+
+.toast-slot[data-behind="true"] button {
+  visibility: hidden;
+}
+
+@keyframes toast-out {
+  to { opacity: 0; transform: translateY(8px) scale(0.96); }
+}
+
+@utility animate-toast-out {
+  animation: toast-out 150ms var(--ease-exit) forwards;
+}
+
+/* Menus grow from the corner nearest their trigger (top end). */
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.96); }
+}
+
+@utility animate-menu-in {
+  transform-origin: top right;
+  animation: menu-in 180ms var(--ease-enter) both;
+
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    transform-origin: top left;
+  }
+}
+
 @utility animate-fade-rise {
-  animation: fade-rise 400ms var(--ease-civic) both;
+  animation: fade-rise 280ms var(--ease-enter) both;
 }
 
 @utility animate-fade-in {
@@ -515,8 +613,8 @@
   opacity: 0;
   transform: translateY(16px);
   transition:
-    opacity 550ms var(--ease-civic),
-    transform 550ms var(--ease-civic);
+    opacity 450ms var(--ease-enter),
+    transform 450ms var(--ease-enter);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
@@ -534,14 +632,14 @@
 
 /* ---------- Interaction utilities ---------- */
 
-/* Buttons: lift 1 px with a subtle shadow. */
+/* Buttons: lift 1 px with a subtle shadow on hover (150 ms), press down into the page on click (80 ms). */
 @utility lift {
   transition:
-    transform 180ms var(--ease-civic),
-    box-shadow 180ms var(--ease-civic),
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease;
+    transform 150ms var(--ease-civic),
+    box-shadow 150ms var(--ease-civic),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 
   &:hover:not(:disabled) {
     transform: translateY(-1px);
@@ -549,22 +647,33 @@
   }
 
   &:active:not(:disabled) {
-    transform: none;
+    transform: scale(0.97);
     box-shadow: none;
+    transition-duration: 80ms;
   }
 }
 
-/* Cards: lift 3 px with a stronger border. */
+/* Cards: lift 3 px with a stronger border. While lifted, a strip fills the gap below so a pointer
+   near the bottom edge stays on the card instead of making it flicker. */
 @utility lift-card {
+  position: relative;
   transition:
-    transform 220ms var(--ease-civic),
-    box-shadow 220ms var(--ease-civic),
-    border-color 220ms ease;
+    transform 200ms var(--ease-civic),
+    box-shadow 200ms var(--ease-civic),
+    border-color 200ms ease;
 
   &:hover {
     transform: translateY(-3px);
     border-color: var(--color-border-strong);
     box-shadow: var(--shadow-lift);
+  }
+
+  &:hover::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 4px;
   }
 }
 
@@ -620,13 +729,60 @@
   color: var(--color-on-band);
 }
 
-/* Native <dialog> entrance. */
+/* Native <dialog>: transitions (not keyframes) so a quick close reverses from where the entrance is.
+   Opens in 220 ms with ease-out, closes in 140 ms with ease-in. */
+dialog {
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition:
+    opacity 140ms var(--ease-exit),
+    transform 140ms var(--ease-exit),
+    overlay 140ms allow-discrete,
+    display 140ms allow-discrete;
+}
+
 dialog[open] {
-  animation: fade-rise 220ms var(--ease-civic) both;
+  opacity: 1;
+  transform: none;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-enter);
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+dialog::backdrop {
+  background-color: var(--color-scrim);
+  opacity: 0;
+  transition:
+    opacity 140ms var(--ease-exit),
+    overlay 140ms allow-discrete,
+    display 140ms allow-discrete;
 }
 
 dialog[open]::backdrop {
-  animation: fade-in 220ms ease-out both;
+  opacity: 1;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* The page behind a modal does not scroll; the reserved gutter stops the layout jumping when it locks. */
+html {
+  scrollbar-gutter: stable;
+}
+
+html:has(dialog:modal) {
+  overflow: hidden;
 }
 
 /* FAQ accordion built on <details>. */

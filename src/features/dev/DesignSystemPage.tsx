@@ -1,14 +1,18 @@
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Send } from "lucide-react";
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { reportStatuses } from "@/domain/status";
 import { CategoryIcon, categoryIconNames } from "@/features/reports-ui/CategoryIcon";
+import { PasswordRules } from "@/features/auth/PasswordRules";
 import { StatusBadge } from "@/features/reports-ui/StatusBadge";
 import { languages } from "@/i18n/languages";
 import { Alert } from "@/shared/ui/Alert";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
+import { Dialog } from "@/shared/ui/Dialog";
 import { Field, Input, Select } from "@/shared/ui/Field";
+import { ListSkeleton, LoadingState } from "@/shared/ui/States";
+import { useToast } from "@/shared/ui/Toast";
 
 /*
  * Development-only reference (registered in the router only when import.meta.env.DEV).
@@ -61,6 +65,9 @@ function Code({ children }: { children: ReactNode }) {
 export default function DesignSystemPage() {
   const { t, i18n } = useTranslation();
   const fieldId = useId();
+  const toast = useToast();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [password, setPassword] = useState("");
 
   return (
     <div className="container-page space-y-12 py-10">
@@ -165,6 +172,25 @@ export default function DesignSystemPage() {
             </li>
           ))}
         </ul>
+      </Section>
+
+      <Section title="Feedback and overlays (toast stack, dialog, password rules, loading)">
+        <div className="flex flex-wrap gap-3">
+          <Button variant="secondary" onClick={() => toast(t("contact.sent"))}>
+            {t("contact.sent")}
+          </Button>
+          <Button variant="secondary" onClick={() => toast(t("errors.title"), "danger")}>
+            {t("errors.title")}
+          </Button>
+          <Button onClick={() => setDialogOpen(true)}>{t("auth.password")}</Button>
+        </div>
+        <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} title={t("auth.password")}>
+          <Field id={`${fieldId}-password`} label={t("auth.password")} hint={<PasswordRules password={password} />}>
+            <Input id={`${fieldId}-password`} type="password" value={password} onChange={(event) => setPassword(event.target.value)} aria-describedby={`${fieldId}-password-hint`} />
+          </Field>
+        </Dialog>
+        <ListSkeleton rows={2} />
+        <LoadingState />
       </Section>
 
       <Section title="Directional icons (mirrored with rtl:-scale-x-100)">

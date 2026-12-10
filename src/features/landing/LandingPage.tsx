@@ -160,7 +160,7 @@ function CategoriesPreview() {
       <SectionHeading id="categories-title" title={t("landing.categoriesTitle")} />
       <ul className="grid grid-cols-2 border-s border-t border-border sm:grid-cols-3 lg:grid-cols-4">
         {reference.data.categories.map((category, i) => (
-          <Reveal as="li" key={category.id} delay={Math.min(i, 8) * 40} className="border-e border-b border-border">
+          <Reveal as="li" key={category.id} delay={Math.min(i, 6) * 40} className="border-e border-b border-border">
             <Link to="/report" className="group flex h-full items-center gap-3 p-4 transition-colors hover:bg-surface sm:p-5">
               <CategoryIcon icon={category.icon} className="transition-colors group-hover:bg-primary group-hover:text-on-primary" />
               <span className="font-medium">{format.label(category.labels)}</span>
@@ -231,7 +231,7 @@ export default function LandingPage() {
           </Reveal>
           <ul className="grid gap-px overflow-hidden bg-border sm:grid-cols-3">
             {trust.map((item, i) => (
-              <Reveal as="li" key={item.title} delay={i * 90} className="space-y-3 bg-surface py-6 first:pt-0 sm:px-6 sm:py-0 sm:first:ps-0">
+              <Reveal as="li" key={item.title} delay={Math.min(i, 6) * 50} className="space-y-3 bg-surface py-6 first:pt-0 sm:px-6 sm:py-0 sm:first:ps-0">
                 <item.icon aria-hidden className="size-6 text-primary" />
                 <h3 className="text-lg font-semibold">{item.title}</h3>
                 <p className="text-text-muted">{item.body}</p>
@@ -246,7 +246,7 @@ export default function LandingPage() {
         <SectionHeading id="features-title" eyebrow={t("common.appName")} title={t("landing.featuresTitle")} subtitle={t("landing.featuresSubtitle")} />
         <ul className="grid border-s border-t border-border sm:grid-cols-2 lg:grid-cols-4">
           {features.map((feature, i) => (
-            <Reveal as="li" key={feature.title} delay={i * 80} className="border-e border-b border-border">
+            <Reveal as="li" key={feature.title} delay={Math.min(i, 6) * 50} className="border-e border-b border-border">
               <div className="group relative flex h-full flex-col gap-5 p-6 transition-colors duration-300 hover:bg-surface sm:p-7">
                 <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100 rtl:origin-right" />
                 <div className="flex items-start justify-between">
@@ -269,7 +269,7 @@ export default function LandingPage() {
           <SectionHeading id="how-title" title={t("landing.howTitle")} subtitle={t("landing.howSubtitle")} />
           <ol className="grid gap-10 md:grid-cols-3 md:gap-0">
             {steps.map((step, i) => (
-              <Reveal as="li" key={step.title} delay={i * 120} className="relative md:pe-10">
+              <Reveal as="li" key={step.title} delay={Math.min(i, 6) * 60} className="relative md:pe-10">
                 <div className="mb-6 flex items-center gap-4">
                   <span className="text-6xl leading-none font-bold text-primary tabular-nums sm:text-7xl">{index(i + 1)}</span>
                   {i < steps.length - 1 && <span aria-hidden className="hidden h-px flex-1 bg-border-strong md:block" />}

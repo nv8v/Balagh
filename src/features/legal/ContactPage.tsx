@@ -10,7 +10,7 @@ import { ContactForm } from "./ContactForm";
 
 function Channel({ icon, title, body, action, index }: { icon: ReactNode; title: string; body: string; action: ReactNode; index: number }) {
   return (
-    <li className="flex flex-col gap-4 bg-surface p-6 animate-fade-rise sm:p-8" style={{ animationDelay: `${index * 80}ms` }}>
+    <li className="flex flex-col gap-4 bg-surface p-6 animate-fade-rise sm:p-8" style={{ animationDelay: `${index * 60}ms` }}>
       <span className="flex size-11 items-center justify-center rounded-lg bg-accent text-on-accent">{icon}</span>
       <h2 className="text-xl font-bold">{title}</h2>
       <p className="flex-1 text-text-muted">{body}</p>
@@ -63,7 +63,7 @@ export default function ContactPage() {
 
       {supabase && <ContactForm />}
 
-      <section aria-labelledby="emergency" className="mt-10 rounded-xl border-s-4 border-danger bg-danger-bg p-6 sm:p-8">
+      <section aria-labelledby="emergency" className="mt-10 rounded-xl border border-danger/40 bg-danger-bg p-6 sm:p-8">
         <div className="flex items-start gap-3">
           <Siren aria-hidden className="mt-1 size-6 shrink-0 text-danger" />
           <div className="space-y-2">
