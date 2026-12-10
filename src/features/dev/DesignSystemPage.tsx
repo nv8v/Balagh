@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { reportStatuses } from "@/domain/status";
 import { CategoryIcon, categoryIconNames } from "@/features/reports-ui/CategoryIcon";
 import { PasswordRules } from "@/features/auth/PasswordRules";
+import { MapDemo } from "@/features/dev/MapDemo";
 import { StatusBadge } from "@/features/reports-ui/StatusBadge";
 import { languages } from "@/i18n/languages";
 import { Alert } from "@/shared/ui/Alert";
@@ -191,6 +192,10 @@ export default function DesignSystemPage() {
         </Dialog>
         <ListSkeleton rows={2} />
         <LoadingState />
+      </Section>
+
+      <Section title="Maps (MapLibre, demo data)">
+        <MapDemo />
       </Section>
 
       <Section title="Directional icons (mirrored with rtl:-scale-x-100)">

@@ -351,7 +351,18 @@
     "cameraFailed": "The camera could not be started. Please try again.",
     "consentNotice": "Photos are public: they appear on the map with your report. Avoid faces, number plates and the inside of homes."
   },
-  "map": { "loading": "Loading the map…" },
+  "map": {
+    "loading": "Loading the map…",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "resetNorth": "Point the map north",
+    "view3d": "3D view",
+    "controls": "Map controls",
+    "osmCredit": "© OpenStreetMap contributors",
+    "unavailable": "This device cannot display the interactive map.",
+    "unavailablePicker": "Use “Use my position” to place the report.",
+    "attributionLabel": "Map data sources"
+  },
   "publicMap": {
     "title": "Reports map",
     "subtitle": "Problems reported by residents of {city} and their progress.",
@@ -361,7 +372,10 @@
     "mapLabel": "Map of reported problems",
     "privacy": "Only the type of problem, its status and its photos are public. Reporters are never identified.",
     "selectHint": "Select a pin on the map to see the report's details.",
-    "panelLabel": "Selected report"
+    "panelLabel": "Selected report",
+    "listTitle": "Reports list",
+    "listHint": "Choose a report to show it on the map and open its details.",
+    "showMore": "Show more"
   },
   "filters": {
     "title": "Filters",
@@ -473,7 +487,11 @@
       "emptyTitle": "No reports yet",
       "emptyBody": "Statistics will appear as soon as citizens send reports.",
       "map": "Map of reports",
-      "openReport": "Open the report"
+      "openReport": "Open the report",
+      "mapView": "Map view",
+      "viewPins": "Pins",
+      "viewHotspots": "3D hotspots",
+      "hotspotsHint": "Each column groups the reports within about 250 m: the taller and darker it is, the more reports there are."
     },
     "users": {
       "title": "Users and roles",

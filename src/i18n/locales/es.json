@@ -351,7 +351,18 @@
     "cameraFailed": "No se pudo iniciar la cámara. Inténtalo de nuevo.",
     "consentNotice": "Las fotos son públicas: aparecen en el mapa con tu aviso. Evita rostros, matrículas y el interior de viviendas."
   },
-  "map": { "loading": "Cargando el mapa…" },
+  "map": {
+    "loading": "Cargando el mapa…",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "resetNorth": "Orientar el mapa al norte",
+    "view3d": "Vista 3D",
+    "controls": "Controles del mapa",
+    "osmCredit": "© colaboradores de OpenStreetMap",
+    "unavailable": "Este dispositivo no puede mostrar el mapa interactivo.",
+    "unavailablePicker": "Usa «Usar mi posición» para situar el aviso.",
+    "attributionLabel": "Fuentes de datos del mapa"
+  },
   "publicMap": {
     "title": "Mapa de avisos",
     "subtitle": "Problemas comunicados por los vecinos de {city} y su evolución.",
@@ -361,7 +372,10 @@
     "mapLabel": "Mapa de los problemas comunicados",
     "privacy": "Solo son públicos el tipo de problema, su estado y sus fotos. Nunca se identifica a quien informa.",
     "selectHint": "Selecciona un marcador del mapa para ver los detalles del aviso.",
-    "panelLabel": "Aviso seleccionado"
+    "panelLabel": "Aviso seleccionado",
+    "listTitle": "Lista de avisos",
+    "listHint": "Elige un aviso para mostrarlo en el mapa y abrir sus detalles.",
+    "showMore": "Mostrar más"
   },
   "filters": {
     "title": "Filtros",
@@ -473,7 +487,11 @@
       "emptyTitle": "Todavía no hay avisos",
       "emptyBody": "Las estadísticas aparecerán en cuanto los ciudadanos envíen avisos.",
       "map": "Mapa de avisos",
-      "openReport": "Abrir el aviso"
+      "openReport": "Abrir el aviso",
+      "mapView": "Vista del mapa",
+      "viewPins": "Marcadores",
+      "viewHotspots": "Zonas 3D",
+      "hotspotsHint": "Cada columna agrupa los avisos de una zona de unos 250 m: cuanto más alta y oscura, más avisos."
     },
     "users": {
       "title": "Usuarios y roles",

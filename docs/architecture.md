@@ -37,6 +37,7 @@ flowchart LR
 | `domain/` | Pure rules shared with tests (status lifecycle, validation with zod). |
 | `i18n/` | i18next with ICU messages; French bundled, the six other catalogues loaded on demand. |
 | `observability/` | Error tracking, loaded only in production with a DSN; every event passes `scrub.ts`. |
+| `features/map/` | MapLibre GL maps (lazy chunk, never on `/`): OpenFreeMap vector style built from the CSS tokens (`style.ts`, `palette.ts`), one shared hook owning the map and camera rule (`useMapLibre.ts`), clustered status pins (`report-layers.ts`), staff hotspot hexagons (`hexbin.ts`). Without WebGL a notice and the report list replace the map. |
 | `theme/`, `styles/` | Tailwind 4 design tokens, light / dark / device theme (`docs/design-system.md`). |
 
 Languages: `fr`, `ar`, `ary` (Darija), `zgh` (Tamazight, Tifinagh), `en`, `es`, `de`. `ar` and `ary`

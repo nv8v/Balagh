@@ -91,7 +91,7 @@ describe("Aïn Diab palette", () => {
   });
 
   it("defines every dark override for an existing light token", () => {
-    const missing = Object.keys(darkOverrides).filter((key) => key !== "elevation-color" && !(key in light));
+    const missing = Object.keys(darkOverrides).filter((key) => !["elevation-color", "ground-shadow"].includes(key) && !(key in light));
     expect(missing).toEqual([]);
     const notOverridden = Object.keys(light).filter((key) => key.startsWith("color-") && !(key in darkOverrides));
     expect(notOverridden).toEqual([]);

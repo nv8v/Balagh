@@ -99,7 +99,7 @@ function Hero() {
   const trust = [t("landing.trust1Title"), t("landing.trust2Title"), t("landing.trust3Title")];
   return (
     <section aria-labelledby="hero-title" className="intro-gated band relative isolate flex min-h-[calc(100svh-4rem)] overflow-hidden md:min-h-[calc(100svh-4.5rem)]">
-      <CityMap className="absolute inset-0 -z-10 lg:start-[28%]" />
+      <CityMap stage className="absolute inset-0 -z-10 lg:start-[28%]" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-b from-band/40 via-band/70 to-band lg:bg-linear-to-r lg:from-band lg:via-band/85 lg:to-band/0 rtl:lg:bg-linear-to-l" />
 
       <div className="container-page grid w-full items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.15fr_1fr]">

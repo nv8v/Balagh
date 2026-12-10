@@ -89,6 +89,8 @@
 :root {
   color-scheme: light;
   --elevation-color: rgb(29 30 44 / 0.1);
+  /* Shadow cast on the map ground by pins and the location pin. */
+  --ground-shadow: rgb(29 30 44 / 0.3);
   --ease-civic: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
@@ -178,6 +180,7 @@
   --color-scrim: rgb(0 0 0 / 0.68);
 
   --elevation-color: rgb(0 0 0 / 0.45);
+  --ground-shadow: rgb(0 0 0 / 0.7);
 }
 
 :root {
@@ -312,12 +315,12 @@
 }
 
 @keyframes slide-in-end {
-  from { opacity: 0; transform: translateX(calc(var(--dir-sign) * 24px)); }
+  from { opacity: 0; transform: translateX(calc(var(--dir-sign) * 24px)) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes slide-up {
-  from { opacity: 0; transform: translateY(24px); }
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
 
@@ -403,12 +406,12 @@
 
 /* Report steps slide in from the reading end (forward) or start (back). */
 @keyframes step-forward {
-  from { opacity: 0; transform: translateX(calc(var(--dir-sign) * 40px)); }
+  from { opacity: 0; transform: translateX(calc(var(--dir-sign) * 40px)) scale(0.99); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes step-back {
-  from { opacity: 0; transform: translateX(calc(var(--dir-sign) * -40px)); }
+  from { opacity: 0; transform: translateX(calc(var(--dir-sign) * -40px)) scale(0.99); }
   to { opacity: 1; transform: none; }
 }
 
@@ -653,6 +656,26 @@
   }
 }
 
+/* Press depth for compact controls that do not use `lift` (map controls, segmented toggles). */
+@utility press {
+  transition:
+    transform 150ms var(--ease-civic),
+    background-color 150ms ease,
+    color 150ms ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.96);
+    transition-duration: 80ms;
+  }
+}
+
+/* Hero stage: the illustrative city map lies on a plane tilted away from the reader, like the
+   3D map further in. Static (no motion), CSS only: no WebGL on the landing page. */
+.hero-stage {
+  transform: perspective(1400px) rotateX(22deg) scale(1.14);
+  transform-origin: 50% 100%;
+}
+
 /* Cards: lift 3 px with a stronger border. While lifted, a strip fills the gap below so a pointer
    near the bottom edge stays on the card instead of making it flicker. */
 @utility lift-card {
@@ -674,6 +697,13 @@
     inset-inline: 0;
     top: 100%;
     height: 4px;
+  }
+
+  /* Precise pointers also tip the card's top edge away by 1.5 degrees: depth without movement. */
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: perspective(900px) translateY(-3px) rotateX(1.5deg);
+    }
   }
 }
 
@@ -798,75 +828,59 @@ details > summary::-webkit-details-marker {
   display: none;
 }
 
-/* ---------- Leaflet: map itself stays LTR (tile maths); controls are mirrored via props ---------- */
+/* ---------- MapLibre: the canvas stays LTR (tile maths); controls follow the page direction ---------- */
 
-.leaflet-container {
+.maplibregl-map {
   font: inherit;
-  background-color: var(--color-surface-muted);
 }
 
-/* Calm, low-saturation base map so status pins stand out. */
-.leaflet-tile-pane {
-  filter: saturate(0.7) contrast(0.95);
+.maplibregl-canvas:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
 }
 
-/* Dark map style: inverted tiles re-tinted towards the navy surfaces. */
-[data-theme="dark"] .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.45);
+/* Location pin: the head lifts while dragging and its shadow stays on the ground. */
+.picker-pin {
+  width: 28px;
+  height: 28px;
+  cursor: grab;
 }
 
-.leaflet-popup-content-wrapper,
-.leaflet-popup-tip,
-.leaflet-bar a,
-.leaflet-control-attribution {
-  background-color: var(--color-surface) !important;
-  color: var(--color-text) !important;
+.picker-pin.is-dragging {
+  cursor: grabbing;
 }
 
-.leaflet-popup-content-wrapper {
-  border-radius: 1rem !important;
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-pop) !important;
-  animation: fade-rise 250ms var(--ease-civic) both;
+.picker-pin__head {
+  position: absolute;
+  inset: 0;
+  transition: transform 200ms var(--ease-civic);
 }
 
-.leaflet-popup-content {
-  margin: 0.875rem 1rem !important;
-  font-size: 0.9375rem;
+.picker-pin__shadow {
+  position: absolute;
+  inset-inline-start: 50%;
+  bottom: -5px;
+  width: 22px;
+  height: 8px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background-color: var(--ground-shadow);
+  filter: blur(2px);
+  transition:
+    transform 200ms var(--ease-civic),
+    opacity 200ms var(--ease-civic);
 }
 
-.leaflet-control-attribution {
-  border-radius: 0.5rem 0 0 0;
-  font-size: 0.75rem;
+.picker-pin.is-dragging .picker-pin__head {
+  transform: translateY(-14px) scale(1.08);
 }
 
-.leaflet-control-attribution a,
-.leaflet-popup-content a {
-  color: var(--color-link) !important;
+.picker-pin.is-dragging .picker-pin__shadow {
+  transform: scale(1.35);
+  opacity: 0.6;
 }
 
-.leaflet-touch .leaflet-bar,
-.leaflet-bar {
-  border: 1px solid var(--color-border) !important;
-  border-radius: 0.875rem !important;
-  overflow: hidden;
-  box-shadow: var(--shadow-lift) !important;
-}
-
-.leaflet-bar a {
-  border-color: var(--color-border) !important;
-  width: 44px !important;
-  height: 44px !important;
-  line-height: 44px !important;
-  font-weight: 500;
-  transition: background-color 150ms ease;
-}
-
-.leaflet-bar a:hover {
-  background-color: var(--color-surface-muted) !important;
-}
-
-/* Status pins: drop in gently, enlarge with a soft glow on hover or keyboard focus. */
+/* Status-coloured pin drawn with CSS tokens (no bitmap assets, adapts to dark mode). */
 .balagh-marker {
   --marker: var(--color-primary);
   display: flex;
@@ -876,41 +890,7 @@ details > summary::-webkit-details-marker {
   background-color: var(--marker);
   border: 3px solid var(--color-surface);
   box-shadow: 0 2px 6px var(--elevation-color);
-  transition:
-    transform 200ms var(--ease-civic),
-    box-shadow 200ms var(--ease-civic);
   animation: pin-drop 450ms var(--ease-civic) backwards;
-}
-
-.leaflet-marker-icon:hover .balagh-marker,
-.leaflet-marker-icon:focus-visible .balagh-marker,
-.balagh-marker--selected {
-  transform: scale(1.18);
-  box-shadow:
-    0 0 0 6px color-mix(in srgb, var(--marker) 25%, transparent),
-    0 4px 10px var(--elevation-color);
-}
-
-.leaflet-marker-icon:focus-visible {
-  outline: none;
-}
-
-.balagh-cluster {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9999px;
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  font-weight: 700;
-  border: 5px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
-  background-clip: padding-box;
-  transition: transform 200ms var(--ease-civic);
-  animation: pop-in 400ms var(--ease-civic) backwards;
-}
-
-.leaflet-marker-icon:hover .balagh-cluster {
-  transform: scale(1.08);
 }
 
 .balagh-marker__dot {
@@ -920,18 +900,4 @@ details > summary::-webkit-details-marker {
   background-color: var(--color-surface);
 }
 
-/* GPS accuracy radius around the location pin. */
-.balagh-accuracy {
-  stroke: var(--color-primary);
-  stroke-width: 1.5px;
-  fill: var(--color-primary);
-  fill-opacity: 0.12;
-}
-
 .balagh-marker--draft { --marker: var(--color-primary); }
-.balagh-marker--submitted { --marker: var(--color-status-submitted); }
-.balagh-marker--under_review { --marker: var(--color-status-under-review); }
-.balagh-marker--accepted { --marker: var(--color-status-accepted); }
-.balagh-marker--in_progress { --marker: var(--color-status-in-progress); }
-.balagh-marker--resolved { --marker: var(--color-status-resolved); }
-.balagh-marker--rejected { --marker: var(--color-status-rejected); }

@@ -56,6 +56,11 @@ allows. Switch language from the header or with `?lang=<code>`.
 | Every catalogue has every key in 7 languages | `scripts/check-i18n.ts` (prebuild) | Pass (602 keys) |
 | Latin, Arabic and Tifinagh fonts present in the production build | `scripts/check-fonts.ts` (postbuild) | Pass |
 | Tifinagh renders with the bundled face | Manual check in Chromium on `/dev/design-system?lang=zgh` (`document.fonts.check` true) | Pass, 2026-12-09 |
+| Map list on `/map`: selection synced with the map, `aria-current`, Escape returns focus to the list entry | `tests/map/public-map-list.test.tsx` | Pass |
+| Map without WebGL shows a translated notice and the list; reduced motion makes camera moves instant | `tests/map/fallback.test.tsx` | Pass |
+| Map pins and labels contrast against the ground, light and dark | `tests/map/palette.test.ts` | Pass |
+| axe-core 4.14 (WCAG 2.0–2.2 A/AA) on `/` (fr, light) and `/dev/design-system` with both maps (ary RTL, light and dark) | Manual run in Chromium | Pass, 0 violations, 2026-12-10 |
+| No map canvas and no map engine or tile request on `/` | Manual run in Chromium; `check-bundle-budget` fails if the map chunk is preloaded | Pass, 2026-12-10 |
 
 ## Manual log
 
