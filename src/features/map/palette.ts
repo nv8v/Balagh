@@ -63,7 +63,7 @@ export const mapTokens = [
   "--color-accent",
   "--color-info-bg",
   "--color-success-bg",
-  "--elevation-color",
+  "--ground-shadow",
   ...Object.values(statusTokens).filter((token) => token !== "--color-primary"),
 ] as const;
 
@@ -112,7 +112,6 @@ export function paletteFrom(read: (token: string) => Rgba): MapPalette {
   const strong = read("--color-border-strong");
   const primary = read("--color-primary");
   const accent = read("--color-accent");
-  const elevation = read("--elevation-color");
   const css = formatColor;
   const building3d = mix(muted, border, 0.65);
   return {
@@ -131,7 +130,7 @@ export function paletteFrom(read: (token: string) => Rgba): MapPalette {
     primary: css(primary),
     onPrimary: css(read("--color-on-primary")),
     surface: css(surface),
-    shadow: css({ ...elevation, a: Math.min(0.8, elevation.a * 2.6) }),
+    shadow: css(read("--ground-shadow")),
     status: Object.fromEntries(Object.entries(statusTokens).map(([status, token]) => [status, css(read(token))])) as Record<PinStatus, string>,
     heat: [0.2, 0.4, 0.6, 0.8, 1].map((t) => css(mix(accent, primary, t))) as MapPalette["heat"],
   };

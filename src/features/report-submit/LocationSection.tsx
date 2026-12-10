@@ -1,4 +1,4 @@
-import type { Map as LeafletMap } from "leaflet";
+import type { Map as MapLibreMap } from "maplibre-gl";
 import { Crosshair, LoaderCircle, LocateFixed, ShieldCheck } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -65,10 +65,10 @@ export function LocationSection({ city, value, onChange, errorId }: Props) {
   const [gps, setGps] = useState<GpsState>(() => (value ? "idle" : (geolocationSupport() ?? "idle")));
   const [accuracy, setAccuracy] = useState<number | null>(null);
   const [recenterKey, setRecenterKey] = useState(0);
-  const map = useRef<LeafletMap | null>(null);
+  const map = useRef<MapLibreMap | null>(null);
   // Every request or manual placement bumps this, so a late GPS answer never moves a pin placed since.
   const latestRequest = useRef(0);
-  const onReady = useCallback((instance: LeafletMap) => {
+  const onReady = useCallback((instance: MapLibreMap) => {
     map.current = instance;
   }, []);
 

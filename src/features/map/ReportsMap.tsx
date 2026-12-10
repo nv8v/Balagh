@@ -1,10 +1,14 @@
-import type { ReactNode } from "react";
+import type { GeoJSONSource, MapLayerMouseEvent } from "maplibre-gl";
+import { X } from "lucide-react";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AttributionControl, MapContainer, Marker, Popup, TileLayer, ZoomControl } from "react-leaflet";
-import MarkerClusterGroup from "react-leaflet-cluster";
 import type { ReportStatus } from "@/data/database.types";
 import { getLanguage } from "@/i18n/languages";
-import { TILE_ATTRIBUTION, TILE_URL, clusterIcon, controlCorner, statusIcon } from "./leaflet-setup";
+import { FOCUS_ZOOM, MAX_PITCH, pitchForZoom, prefersReducedMotion } from "./camera";
+import { MapFrame } from "./MapFrame";
+import { readPalette } from "./palette";
+import { entrance, REPORTS_SOURCE, reportLayers, reportPaint, reportsSource, toFeatureCollection } from "./report-layers";
+import { applyPaint, moveCamera, toLngLat, useMapLibre } from "./useMapLibre";
 
 export interface MapPoint {
   id: string;
@@ -22,54 +26,150 @@ export interface MapView {
 interface Props<T extends MapPoint> {
   view: MapView;
   points: readonly T[];
+  /** Details shown in a panel over the map when a pin is selected. */
   renderPopup?: (point: T) => ReactNode;
-  /** Called when a pin is activated (click, tap or Enter). Use instead of renderPopup to show details in a side panel. */
+  /** Called when a pin is activated (click or tap). Use instead of renderPopup to show details in a side panel. */
   onSelect?: (point: T) => void;
   selectedId?: string;
   label: string;
   className?: string;
+  /** Shown instead of the map on devices without WebGL. */
+  fallback?: ReactNode;
 }
 
-export default function ReportsMap<T extends MapPoint>({ view, points, renderPopup, onSelect, selectedId, label, className }: Props<T>) {
-  const { i18n } = useTranslation();
-  const dir = getLanguage(i18n.language).dir;
+/** Where the selected pin lands so the details panel does not cover it. */
+function panelOffset(width: number, height: number, rtl: boolean): [number, number] {
+  if (matchMedia("(min-width: 768px)").matches) return [Math.min(170, width / 4) * (rtl ? 1 : -1), 0];
+  return [0, -height * 0.2];
+}
+
+export default function ReportsMap<T extends MapPoint>({ view, points, renderPopup, onSelect, selectedId, label, className, fallback }: Props<T>) {
+  const { t, i18n } = useTranslation();
+  const rtl = getLanguage(i18n.language).dir === "rtl";
+  const engine = useMapLibre({ view, label, maxPitch: MAX_PITCH });
+  const { map, palette, tilt } = engine;
+  const [popupId, setPopupId] = useState<string>();
+  const activeId = selectedId ?? popupId;
+  const popupPoint = renderPopup && popupId ? points.find((point) => point.id === popupId) : undefined;
+  const panel = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!map || map.getSource(REPORTS_SOURCE)) return;
+    map.addSource(REPORTS_SOURCE, reportsSource());
+    for (const layer of reportLayers(readPalette())) map.addLayer(layer);
+  }, [map]);
+
+  useEffect(() => {
+    if (map && palette) applyPaint(map, reportPaint(palette));
+  }, [map, palette]);
+
+  useEffect(() => {
+    const source = map?.getSource<GeoJSONSource>(REPORTS_SOURCE);
+    if (!map || !source) return;
+    void source.setData(toFeatureCollection(points));
+    entrance(map, prefersReducedMotion());
+  }, [map, points]);
+
+  const activate = useEffectEvent((id: string) => {
+    const point = points.find((candidate) => candidate.id === id);
+    if (!point) return;
+    onSelect?.(point);
+    if (renderPopup) setPopupId(id);
+  });
+
+  const focusOn = useEffectEvent((id: string) => {
+    const point = points.find((candidate) => candidate.id === id);
+    if (!map || !point) return;
+    const zoom = Math.max(map.getZoom(), FOCUS_ZOOM);
+    const { width, height } = map.getContainer().getBoundingClientRect();
+    const offset = onSelect || renderPopup ? panelOffset(width, height, rtl) : ([0, 0] as [number, number]);
+    moveCamera(map, { center: toLngLat(point), zoom, pitch: tilt ? pitchForZoom(zoom) : 0, offset }, "fly");
+  });
+
+  useEffect(() => {
+    if (!map) return;
+    let hovered: string | number | undefined;
+    const setHover = (id: string | number | undefined) => {
+      if (hovered !== undefined) map.setFeatureState({ source: REPORTS_SOURCE, id: hovered }, { hover: false });
+      hovered = id;
+      if (id !== undefined) map.setFeatureState({ source: REPORTS_SOURCE, id }, { hover: true });
+      map.getCanvas().style.cursor = id === undefined ? "" : "pointer";
+    };
+    const onPinMove = (event: MapLayerMouseEvent) => setHover(event.features?.[0]?.id);
+    const onPinLeave = () => setHover(undefined);
+    const onPinClick = (event: MapLayerMouseEvent) => {
+      const id = event.features?.[0]?.properties?.id as string | undefined;
+      if (id) activate(id);
+    };
+    const onClusterClick = async (event: MapLayerMouseEvent) => {
+      const feature = event.features?.[0];
+      const source = map.getSource<GeoJSONSource>(REPORTS_SOURCE);
+      if (!feature || !source || feature.geometry.type !== "Point") return;
+      const zoom = await source.getClusterExpansionZoom(feature.properties.cluster_id as number);
+      moveCamera(map, { center: feature.geometry.coordinates as [number, number], zoom: Math.min(zoom, 18) });
+    };
+    const onClusterEnter = () => (map.getCanvas().style.cursor = "pointer");
+    const onClusterLeave = () => (map.getCanvas().style.cursor = "");
+    const onClusterActivate = (event: MapLayerMouseEvent) => void onClusterClick(event);
+    map.on("mousemove", "pins", onPinMove);
+    map.on("mouseleave", "pins", onPinLeave);
+    map.on("click", "pins", onPinClick);
+    map.on("click", "clusters", onClusterActivate);
+    map.on("mouseenter", "clusters", onClusterEnter);
+    map.on("mouseleave", "clusters", onClusterLeave);
+    return () => {
+      map.off("mousemove", "pins", onPinMove);
+      map.off("mouseleave", "pins", onPinLeave);
+      map.off("click", "pins", onPinClick);
+      map.off("click", "clusters", onClusterActivate);
+      map.off("mouseenter", "clusters", onClusterEnter);
+      map.off("mouseleave", "clusters", onClusterLeave);
+    };
+  }, [map]);
+
+  useEffect(() => {
+    if (!map || !activeId) return;
+    map.setFeatureState({ source: REPORTS_SOURCE, id: activeId }, { selected: true });
+    focusOn(activeId);
+    return () => {
+      if (map.getSource(REPORTS_SOURCE)) map.setFeatureState({ source: REPORTS_SOURCE, id: activeId }, { selected: false });
+    };
+  }, [map, activeId]);
+
+  useEffect(() => {
+    if (popupPoint) panel.current?.focus();
+  }, [popupPoint]);
+
+  const closePopup = () => {
+    setPopupId(undefined);
+    map?.getCanvas().focus();
+  };
 
   return (
-    // Leaflet positions tiles in LTR; controls and popup content are mirrored explicitly.
-    <div dir="ltr" className={className}>
-      <MapContainer
-        center={view.center}
-        zoom={view.zoom}
-        minZoom={10}
-        maxBounds={view.bounds}
-        maxBoundsViscosity={0.8}
-        zoomControl={false}
-        attributionControl={false}
-        keyboard
-        className="h-full w-full rounded-2xl border border-border shadow-card"
-        aria-label={label}
-      >
-        <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
-        <ZoomControl position={controlCorner(dir, "top")} />
-        <AttributionControl position={controlCorner(dir, "bottom")} prefix={false} />
-        <MarkerClusterGroup chunkedLoading iconCreateFunction={clusterIcon} showCoverageOnHover={false}>
-          {points.map((point) => (
-            <Marker
-              key={point.id}
-              position={[point.lat, point.lng]}
-              icon={statusIcon(point.status, point.id === selectedId)}
-              keyboard
-              eventHandlers={onSelect ? { click: () => onSelect(point) } : undefined}
+    <MapFrame engine={engine} className={className} fallback={fallback}>
+      {renderPopup && popupPoint && (
+        <aside
+          ref={panel}
+          tabIndex={-1}
+          aria-label={t("publicMap.panelLabel")}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") closePopup();
+          }}
+          className="pointer-events-auto absolute inset-x-3 bottom-8 max-h-[70%] overflow-y-auto rounded-2xl border border-border bg-surface p-4 shadow-pop animate-slide-up focus:outline-none md:inset-x-auto md:end-3 md:top-3 md:bottom-9 md:max-h-none md:w-80 md:animate-slide-in-end"
+        >
+          <div className="mb-2 flex justify-end">
+            <button
+              type="button"
+              onClick={closePopup}
+              className="-me-2 -mt-2 inline-flex size-11 items-center justify-center rounded-xl text-text-muted transition-colors hover:bg-surface-muted hover:text-text"
             >
-              {renderPopup && (
-                <Popup>
-                  <div dir={dir}>{renderPopup(point)}</div>
-                </Popup>
-              )}
-            </Marker>
-          ))}
-        </MarkerClusterGroup>
-      </MapContainer>
-    </div>
+              <X aria-hidden className="size-5" />
+              <span className="sr-only">{t("common.close")}</span>
+            </button>
+          </div>
+          {renderPopup(popupPoint)}
+        </aside>
+      )}
+    </MapFrame>
   );
 }
