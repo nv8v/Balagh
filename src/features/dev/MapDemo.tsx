@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import { reportStatuses } from "@/domain/status";
 import type { LatLng } from "@/domain/geo";
 import type { MapPoint, MapView } from "@/features/map/ReportsMap";
+import { Button } from "@/shared/ui/Button";
 import { LoadingState } from "@/shared/ui/States";
 
 const ReportsMap = lazy(() => import("@/features/map/ReportsMap"));
@@ -42,10 +43,14 @@ export function MapDemo() {
   const [points] = useState(() => demoPoints());
   const [selectedId, setSelectedId] = useState<string>();
   const [pin, setPin] = useState<LatLng | null>({ lat: 33.5892, lng: -7.6328 });
+  const [mode, setMode] = useState<"pins" | "hotspots">("pins");
   return (
     <div className="grid gap-4 lg:grid-cols-2">
+      <Button size="sm" variant="secondary" className="lg:col-span-2 justify-self-start" aria-pressed={mode === "hotspots"} onClick={() => setMode(mode === "pins" ? "hotspots" : "pins")}>
+        {"Toggle 3D hotspots"}
+      </Button>
       <Suspense fallback={<LoadingState />}>
-        <ReportsMap className="h-[28rem]" view={demoView} label="Demo reports map" points={points} selectedId={selectedId} onSelect={(point) => setSelectedId(point.id)} />
+        <ReportsMap className="h-[28rem]" view={demoView} label="Demo reports map" points={points} mode={mode} selectedId={selectedId} onSelect={(point) => setSelectedId(point.id)} />
         <LocationPicker view={demoView} value={pin} accuracy={pin ? 40 : null} onChange={setPin} label="Demo location picker" />
       </Suspense>
     </div>

@@ -8,6 +8,7 @@ import { FONT_BOLD, type Paint } from "./style";
  * feature-state, so highlighting a pin never rebuilds the data or re-renders React.
  */
 export const REPORTS_SOURCE = "reports";
+export const HOTSPOTS_SOURCE = "hotspots";
 
 export const clusterOptions = { cluster: true, clusterRadius: 50, clusterMaxZoom: 16 } as const;
 
@@ -55,6 +56,25 @@ export function reportPaint(palette: MapPalette): Record<string, Paint> {
     "pin-halo": { "circle-color": color },
     pins: { "circle-color": color, "circle-stroke-color": palette.surface },
     "pin-dot": { "circle-color": palette.surface },
+    hotspots: {
+      "fill-extrusion-color": ["step", ["get", "level"], palette.heat[0], 1, palette.heat[1], 2, palette.heat[2], 3, palette.heat[3], 4, palette.heat[4]],
+    },
+  };
+}
+
+/** Staff hotspot columns: height and colour grow with the number of reports in each hexagon. */
+export function hotspotLayer(palette: MapPalette): LayerSpecification {
+  return {
+    id: "hotspots",
+    type: "fill-extrusion",
+    source: HOTSPOTS_SOURCE,
+    layout: { visibility: "none" },
+    paint: {
+      ...reportPaint(palette).hotspots,
+      "fill-extrusion-height": ["get", "height"],
+      "fill-extrusion-opacity": 0.9,
+      "fill-extrusion-vertical-gradient": true,
+    },
   };
 }
 

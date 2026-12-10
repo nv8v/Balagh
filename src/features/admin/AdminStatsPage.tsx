@@ -100,6 +100,7 @@ export default function AdminStatsPage() {
   const { t } = useTranslation();
   const format = useFormat();
   const [range, setRange] = useState<{ from?: string; to?: string }>({});
+  const [mapMode, setMapMode] = useState<"pins" | "hotspots">("pins");
   const reference = useReferenceData();
   const stats = useReportStats(range);
   const mapReports = useStaffMapReports();
@@ -175,7 +176,23 @@ export default function AdminStatsPage() {
       )}
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">{t("admin.stats.map")}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">{t("admin.stats.map")}</h2>
+          <div role="group" aria-label={t("admin.stats.mapView")} className="inline-flex gap-1 rounded-xl border border-border bg-surface p-1">
+            {(["pins", "hotspots"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={mapMode === value}
+                onClick={() => setMapMode(value)}
+                className="min-h-10 rounded-lg px-3 text-sm font-semibold text-text-muted transition-colors duration-150 hover:text-text aria-pressed:bg-accent aria-pressed:text-on-accent"
+              >
+                {t(value === "pins" ? "admin.stats.viewPins" : "admin.stats.viewHotspots")}
+              </button>
+            ))}
+          </div>
+        </div>
+        {mapMode === "hotspots" && <p className="text-sm text-text-muted">{t("admin.stats.hotspotsHint")}</p>}
         {mapReports.isError && <ErrorState error={mapReports.error} onRetry={() => void mapReports.refetch()} />}
         {city && (
           <Suspense fallback={<LoadingState label={t("map.loading")} />}>
@@ -184,6 +201,7 @@ export default function AdminStatsPage() {
               view={cityView(city)}
               label={t("admin.stats.map")}
               points={mapReports.data ?? []}
+              mode={mapMode}
               renderPopup={(point) => {
                 const report = mapById.get(point.id);
                 return report ? (

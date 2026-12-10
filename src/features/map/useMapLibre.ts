@@ -18,6 +18,8 @@ export interface MapEngine {
   /** Buildings and the zoom-driven tilt. */
   tilt: boolean;
   setTilt: (on: boolean) => void;
+  /** Holds the camera at this pitch whatever the zoom (hotspot columns); null restores the zoom rule. */
+  holdPitch: (pitch: number | null) => void;
   maxPitch: number;
 }
 
@@ -53,6 +55,7 @@ export function useMapLibre({ view, label, maxPitch }: Options): MapEngine {
   const [element, attach] = useState<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const tiltRef = useRef(true);
+  const heldPitch = useRef<number | null>(null);
   const [map, setMap] = useState<MapLibreMap | null>(null);
   const [palette, setPalette] = useState<MapPalette | null>(null);
   const [failed, setFailed] = useState(() => !supportsWebGL());
@@ -81,6 +84,7 @@ export function useMapLibre({ view, label, maxPitch }: Options): MapEngine {
       transformCameraUpdate: (next) => {
         const current = mapRef.current;
         if (!tiltRef.current) return next.pitch === 0 ? {} : { pitch: 0 };
+        if (heldPitch.current !== null) return {};
         if (!current || Math.abs(next.zoom - current.getZoom()) < 1e-6) return {};
         return { pitch: pitchForZoom(next.zoom, maxPitch) };
       },
@@ -124,10 +128,20 @@ export function useMapLibre({ view, label, maxPitch }: Options): MapEngine {
       setTiltState(on);
       if (!map) return;
       if (map.getLayer("buildings-3d")) map.setLayoutProperty("buildings-3d", "visibility", on ? "visible" : "none");
-      moveCamera(map, { pitch: on ? pitchForZoom(map.getZoom(), maxPitch) : 0 });
+      moveCamera(map, { pitch: on ? (heldPitch.current ?? pitchForZoom(map.getZoom(), maxPitch)) : 0 });
     },
     [map, maxPitch],
   );
 
-  return { attach, map, palette, failed, tilt, setTilt, maxPitch };
+  const holdPitch = useCallback(
+    (pitch: number | null) => {
+      heldPitch.current = pitch;
+      if (!map) return;
+      const target = pitch ?? pitchForZoom(map.getZoom(), maxPitch);
+      moveCamera(map, { pitch: tiltRef.current ? target : 0 });
+    },
+    [map, maxPitch],
+  );
+
+  return { attach, map, palette, failed, tilt, setTilt, holdPitch, maxPitch };
 }

@@ -5,9 +5,11 @@ import { useTranslation } from "react-i18next";
 import type { ReportStatus } from "@/data/database.types";
 import { getLanguage } from "@/i18n/languages";
 import { FOCUS_ZOOM, MAX_PITCH, pitchForZoom, prefersReducedMotion } from "./camera";
+import { emptyFeatures } from "./geometry";
 import { MapFrame } from "./MapFrame";
 import { readPalette } from "./palette";
-import { entrance, REPORTS_SOURCE, reportLayers, reportPaint, reportsSource, toFeatureCollection } from "./report-layers";
+import { hexGrid } from "./hexbin";
+import { clusterLayers, entrance, HOTSPOTS_SOURCE, hotspotLayer, pinLayers, REPORTS_SOURCE, reportLayers, reportPaint, reportsSource, toFeatureCollection } from "./report-layers";
 import { applyPaint, moveCamera, toLngLat, useMapLibre } from "./useMapLibre";
 
 export interface MapPoint {
@@ -35,7 +37,11 @@ interface Props<T extends MapPoint> {
   className?: string;
   /** Shown instead of the map on devices without WebGL. */
   fallback?: ReactNode;
+  /** "hotspots" replaces the pins with 3D hexagon columns counting reports (staff statistics). */
+  mode?: "pins" | "hotspots";
 }
+
+const HOTSPOT_PITCH = 50;
 
 /** Where the selected pin lands so the details panel does not cover it. */
 function panelOffset(width: number, height: number, rtl: boolean): [number, number] {
@@ -43,21 +49,38 @@ function panelOffset(width: number, height: number, rtl: boolean): [number, numb
   return [0, -height * 0.2];
 }
 
-export default function ReportsMap<T extends MapPoint>({ view, points, renderPopup, onSelect, selectedId, label, className, fallback }: Props<T>) {
+export default function ReportsMap<T extends MapPoint>({ view, points, renderPopup, onSelect, selectedId, label, className, fallback, mode = "pins" }: Props<T>) {
   const { t, i18n } = useTranslation();
   const rtl = getLanguage(i18n.language).dir === "rtl";
   const engine = useMapLibre({ view, label, maxPitch: MAX_PITCH });
-  const { map, palette, tilt } = engine;
+  const { map, palette, tilt, holdPitch } = engine;
   const [popupId, setPopupId] = useState<string>();
   const activeId = selectedId ?? popupId;
+  const [originLat, originLng] = view.center;
   const popupPoint = renderPopup && popupId ? points.find((point) => point.id === popupId) : undefined;
   const panel = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!map || map.getSource(REPORTS_SOURCE)) return;
+    const startPalette = readPalette();
+    map.addSource(HOTSPOTS_SOURCE, { type: "geojson", data: emptyFeatures });
+    map.addLayer(hotspotLayer(startPalette));
     map.addSource(REPORTS_SOURCE, reportsSource());
-    for (const layer of reportLayers(readPalette())) map.addLayer(layer);
+    for (const layer of reportLayers(startPalette)) map.addLayer(layer);
   }, [map]);
+
+  useEffect(() => {
+    if (!map) return;
+    const hotspots = mode === "hotspots";
+    for (const layer of [...pinLayers, ...clusterLayers]) map.setLayoutProperty(layer, "visibility", hotspots ? "none" : "visible");
+    map.setLayoutProperty("hotspots", "visibility", hotspots ? "visible" : "none");
+    holdPitch(hotspots ? HOTSPOT_PITCH : null);
+  }, [map, mode, holdPitch]);
+
+  useEffect(() => {
+    if (mode !== "hotspots") return;
+    void map?.getSource<GeoJSONSource>(HOTSPOTS_SOURCE)?.setData(hexGrid(points, { lat: originLat, lng: originLng }));
+  }, [map, mode, points, originLat, originLng]);
 
   useEffect(() => {
     if (map && palette) applyPaint(map, reportPaint(palette));
