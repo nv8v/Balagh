@@ -7,7 +7,6 @@
 import { createHash } from "node:crypto";
 
 export const SUPABASE_WILDCARD = "https://*.supabase.co";
-export const OSM_TILES = "https://tile.openstreetmap.org";
 /** Vector tiles and label fonts for the map (OpenFreeMap, no API key). */
 export const MAP_TILES = "https://tiles.openfreemap.org";
 export const TURNSTILE = "https://challenges.cloudflare.com";
@@ -52,7 +51,7 @@ export function buildCsp(options: { supabaseUrl?: string; sentryDsn?: string; sc
     ["default-src", ["'self'"]],
     ["script-src", ["'self'", ...options.scriptHashes, TURNSTILE]],
     ["style-src", ["'self'", "'unsafe-inline'"]],
-    ["img-src", ["'self'", "data:", "blob:", supabase.https, OSM_TILES]],
+    ["img-src", ["'self'", "data:", "blob:", supabase.https]],
     ["font-src", ["'self'"]],
     ["connect-src", ["'self'", supabase.https, supabase.wss, MAP_TILES, TURNSTILE, ...sentryOrigin(options.sentryDsn)]],
     ["frame-src", [TURNSTILE]],

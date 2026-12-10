@@ -116,6 +116,8 @@ audited transactionally by `AFTER UPDATE` triggers.
 - CSP generated from one source (`scripts/security-headers.ts`): header form for Vercel and
   Cloudflare Pages/Netlify, meta form injected at build time (pinned to the configured project).
   No `unsafe-inline`/`unsafe-eval` for scripts; the theme bootstrap script is allowed by hash.
+  The only third-party map origin is `https://tiles.openfreemap.org` in `connect-src` (vector
+  tiles and fonts, no key); the MapLibre worker is served from the site itself (`worker-src 'self'`).
 - HSTS (2 years, subdomains, preload), COOP/CORP `same-origin`, `X-Frame-Options: DENY`,
   restrictive `Permissions-Policy`.
 - Cloudflare WAF and rate-limiting rules in `security/cloudflare/`.

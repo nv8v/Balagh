@@ -13,7 +13,7 @@ describe("bundle budget", () => {
       ["index-a.js", 70_000],
       ["react-b.js", 70_000],
       ["index-c.css", 10_000],
-      ["map-d.js", 60_000],
+      ["map-Dk3x9QaZ.js", 60_000],
       ["ar-e.js", 13_000],
     ]);
     expect(checkBudget(html, sizes, budget)).toEqual([]);
@@ -38,13 +38,18 @@ describe("bundle budget", () => {
   it("gives only the map engine chunk and its worker the documented exception", () => {
     const sizes = new Map([
       ["index-a.js", 70_000],
-      ["map-d.js", 300_000],
+      ["map-Dk3x9QaZ.js", 300_000],
       ["maplibre-gl-worker-f.mjs", 150_000],
       ["admin-g.js", 300_000],
       ["other-h.mjs", 150_000],
     ]);
     expect(checkBudget(html, sizes, budget)).toEqual(["admin-g.js 300.0 kB > 75.0 kB", "other-h.mjs 150.0 kB > 75.0 kB"]);
-    expect(checkBudget(html, new Map([["map-d.js", 330_000]]), budget)).toEqual(["map-d.js 330.0 kB > 320.0 kB"]);
+    expect(checkBudget(html, new Map([["map-Dk3x9QaZ.js", 330_000]]), budget)).toEqual(["map-Dk3x9QaZ.js 330.0 kB > 320.0 kB"]);
+  });
+
+  it("fails when the map engine is loaded before a map page asks for it", () => {
+    const eager = `${html}<link rel="modulepreload" href="/assets/map-Dk3x9QaZ.js">`;
+    expect(checkBudget(eager, new Map([["map-Dk3x9QaZ.js", 1_000]]), budget)).toEqual(["map-Dk3x9QaZ.js (map engine) is loaded up front"]);
   });
 
   it("keeps the map and the non-French catalogues out of the first load", () => {

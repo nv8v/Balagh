@@ -40,7 +40,7 @@ describe("security headers", () => {
     expect(directive(csp, "base-uri")).toBe("base-uri 'self'");
     expect(directive(csp, "form-action")).toBe("form-action 'self'");
     expect(directive(csp, "connect-src")).toBe("connect-src 'self' https://*.supabase.co wss://*.supabase.co https://tiles.openfreemap.org https://challenges.cloudflare.com");
-    expect(directive(csp, "img-src")).toBe("img-src 'self' data: blob: https://*.supabase.co https://tile.openstreetmap.org");
+    expect(directive(csp, "img-src")).toBe("img-src 'self' data: blob: https://*.supabase.co");
   });
 
   it("sends HSTS with preload and cross-origin isolation of the window", () => {

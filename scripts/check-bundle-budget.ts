@@ -16,7 +16,7 @@ export interface Budget {
 }
 
 const catalogueChunk = /^(ar|ary|zgh|en|es|de)-[\w-]+\.js$/;
-const mapChunk = /^map-[\w-]+\.js$/;
+const mapChunk = /^map-[\w-]{8}\.js$/;
 const mapWorker = /^maplibre-gl-worker-[\w-]+\.mjs$/;
 
 function chunkLimit(file: string, budget: Budget): number {
@@ -40,6 +40,7 @@ export function checkBudget(html: string, sizes: ReadonlyMap<string, number>, bu
   const kb = (bytes: number) => `${(bytes / 1000).toFixed(1)} kB`;
   if (initialJs > budget.initialJs) problems.push(`initial JavaScript ${kb(initialJs)} > ${kb(budget.initialJs)}`);
   if (initialCss > budget.initialCss) problems.push(`initial CSS ${kb(initialCss)} > ${kb(budget.initialCss)}`);
+  for (const file of initial.filter((name) => mapChunk.test(name) || mapWorker.test(name))) problems.push(`${file} (map engine) is loaded up front`);
   for (const [file, size] of sizes) {
     if (!/\.m?js$/.test(file)) continue;
     const limit = chunkLimit(file, budget);

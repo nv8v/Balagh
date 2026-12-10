@@ -1,4 +1,4 @@
-import { MousePointerClick, ShieldCheck, X } from "lucide-react";
+import { CalendarDays, List, MousePointerClick, ShieldCheck, X } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ReportStatus } from "@/data/database.types";
@@ -9,13 +9,16 @@ import { ReportPopup } from "@/features/map/ReportPopup";
 import { cityView } from "@/features/map/cityView";
 import { StatusBadge } from "@/features/reports-ui/StatusBadge";
 import { useFormat } from "@/i18n/formatting";
+import { cn } from "@/shared/lib/cn";
 import { Alert } from "@/shared/ui/Alert";
+import { Button } from "@/shared/ui/Button";
 import { Select } from "@/shared/ui/Field";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { ErrorState, LoadingState } from "@/shared/ui/States";
 
 const ReportsMap = lazy(() => import("@/features/map/ReportsMap"));
 const publicStatuses = reportStatuses.filter((status) => status !== "rejected");
+const LIST_PAGE = 30;
 
 export default function PublicMapPage() {
   const { t } = useTranslation();
@@ -26,6 +29,10 @@ export default function PublicMapPage() {
   const [status, setStatus] = useState<ReportStatus | "">("");
   const [selectedId, setSelectedId] = useState<string>();
   const panelHeading = useRef<HTMLHeadingElement>(null);
+  const mapArea = useRef<HTMLDivElement>(null);
+  // Where focus goes back when the panel closes: the list entry that opened it, or the map.
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const [listLength, setListLength] = useState(LIST_PAGE);
   const reports = usePublicReports({ cityId: city?.id, categoryId: categoryId || undefined, status: status || undefined });
   const categories = byId(reference.data?.categories ?? []);
   const reportsById = byId(reports.data ?? []);
@@ -34,6 +41,12 @@ export default function PublicMapPage() {
   useEffect(() => {
     if (selectedId) panelHeading.current?.focus();
   }, [selectedId]);
+
+  function closePanel() {
+    setSelectedId(undefined);
+    const target = returnFocus.current ?? mapArea.current?.querySelector<HTMLElement>(".maplibregl-canvas");
+    requestAnimationFrame(() => target?.focus());
+  }
 
   if (reference.isPending) return <LoadingState />;
   if (reference.isError) return <div className="container-page py-10"><ErrorState error={reference.error} onRetry={() => void reference.refetch()} /></div>;
@@ -82,7 +95,7 @@ export default function PublicMapPage() {
       {reports.isError && <ErrorState error={reports.error} onRetry={() => void reports.refetch()} />}
       {reports.isSuccess && reports.data.length === 0 && <Alert tone="info">{t("publicMap.empty")}</Alert>}
 
-      <div className="relative">
+      <div ref={mapArea} className="relative">
         <Suspense fallback={<LoadingState label={t("map.loading")} />}>
           <ReportsMap
             className="h-[65vh] min-h-96 md:h-[72vh]"
@@ -90,7 +103,11 @@ export default function PublicMapPage() {
             label={t("publicMap.mapLabel")}
             points={reports.data ?? []}
             selectedId={selected?.id}
-            onSelect={(point) => setSelectedId(point.id)}
+            onSelect={(point) => {
+              returnFocus.current = null;
+              setSelectedId(point.id);
+            }}
+            fallback={<p>{t("publicMap.listHint")}</p>}
           />
         </Suspense>
 
@@ -99,7 +116,7 @@ export default function PublicMapPage() {
             key={selected.id}
             aria-labelledby="map-panel-title"
             onKeyDown={(event) => {
-              if (event.key === "Escape") setSelectedId(undefined);
+              if (event.key === "Escape") closePanel();
             }}
             className="absolute inset-x-3 bottom-8 z-[1000] max-h-[70%] overflow-y-auto rounded-2xl border border-border bg-surface p-4 shadow-pop animate-slide-up md:inset-x-auto md:end-3 md:top-3 md:bottom-9 md:max-h-none md:w-80 md:animate-slide-in-end"
           >
@@ -109,7 +126,7 @@ export default function PublicMapPage() {
               </h2>
               <button
                 type="button"
-                onClick={() => setSelectedId(undefined)}
+                onClick={closePanel}
                 className="-me-2 inline-flex size-11 items-center justify-center rounded-xl text-text-muted transition-colors hover:bg-surface-muted hover:text-text"
               >
                 <X aria-hidden className="size-5" />
@@ -127,6 +144,50 @@ export default function PublicMapPage() {
           </aside>
         )}
       </div>
+
+      {reports.isSuccess && reports.data.length > 0 && (
+        <section aria-labelledby="map-list-title" className="space-y-3">
+          <div className="space-y-1">
+            <h2 id="map-list-title" className="flex items-center gap-2 text-lg font-semibold">
+              <List aria-hidden className="size-5 text-primary" />
+              {t("publicMap.listTitle")}
+            </h2>
+            <p className="text-sm text-text-muted">{t("publicMap.listHint")}</p>
+          </div>
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {reports.data.slice(0, listLength).map((report) => (
+              <li key={report.id}>
+                <button
+                  type="button"
+                  aria-current={report.id === selectedId ? "true" : undefined}
+                  onClick={(event) => {
+                    returnFocus.current = event.currentTarget;
+                    setSelectedId(report.id);
+                  }}
+                  className={cn(
+                    "press flex min-h-11 w-full flex-col items-start gap-2 rounded-xl border border-border bg-surface p-3 text-start transition-colors hover:border-border-strong",
+                    report.id === selectedId && "border-primary bg-accent",
+                  )}
+                >
+                  <span className="font-semibold">{format.label(categories.get(report.category_id)?.labels)}</span>
+                  <span className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
+                    <StatusBadge status={report.status} />
+                    <span className="inline-flex items-center gap-1">
+                      <CalendarDays aria-hidden className="size-4" />
+                      <time dateTime={report.created_at}>{format.date(report.created_at)}</time>
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {reports.data.length > listLength && (
+            <Button variant="secondary" onClick={() => setListLength((length) => length + LIST_PAGE)}>
+              {t("publicMap.showMore")}
+            </Button>
+          )}
+        </section>
+      )}
 
       <div className="grid gap-3 text-text-muted sm:grid-cols-2">
         <p className="flex items-start gap-2">

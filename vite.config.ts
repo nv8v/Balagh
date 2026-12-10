@@ -43,12 +43,12 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         // Higher priority wins: React must be claimed before the map group pulls it in as a
-        // dependency, otherwise Leaflet ends up preloaded on every page.
+        // dependency, otherwise MapLibre ends up preloaded on every page.
         codeSplitting: {
           groups: [
             { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 30 },
             { name: "supabase", test: /@supabase/, priority: 20 },
-            { name: "map", test: /node_modules[\\/](maplibre-gl|leaflet|leaflet\.markercluster|react-leaflet|@react-leaflet|react-leaflet-cluster)[\\/]/, priority: 10 },
+            { name: "map", test: /node_modules[\\/]maplibre-gl[\\/]/, priority: 10 },
           ],
         },
       },

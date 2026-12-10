@@ -84,6 +84,24 @@ Confirm each point with a Moroccan lawyer; the list is a starting point, not adv
 - [ ] Create an API key restricted to sending; store it as `RESEND_API_KEY` in Edge Function secrets.
 - [ ] Choose the contact recipient address (`CONTACT_TO_EMAIL`) and the sender (`EMAIL_FROM`).
 
+## Map tiles (OpenFreeMap)
+
+The maps load vector tiles and label fonts from `tiles.openfreemap.org` (OpenFreeMap, run by
+Hyperknot Software Kft, served through Cloudflare). There is no account or API key. The requests
+carry the visitor's IP address and the tile coordinates of the area on screen; they never carry
+report IDs, account data or the exact pin.
+
+- [ ] Legal decision: confirm with the lawyer whether the privacy policy must name OpenFreeMap and
+      Cloudflare as recipients of visitors' IP addresses, and add the sentence in every language.
+- [ ] OpenFreeMap is free, provided as-is, and may stop without notice. Choose a fallback before
+      relying on it: self-host the OpenFreeMap tiles, or a paid provider (needs an account and a key,
+      then change `TILEJSON_URL` / `GLYPHS_URL` in `src/features/map/style.ts` and `MAP_TILES` in
+      `scripts/security-headers.ts`). Until then, an outage shows pins on a blank background.
+- [ ] Have a native speaker review the new map strings in Amazigh (zgh) and Darija (ary)
+      (`map.*`, `publicMap.list*`, `admin.stats.view*`, `admin.stats.hotspotsHint`).
+- [ ] Decide on the staff "Open in OpenStreetMap" link on the report detail page (existing feature):
+      it sends the exact coordinates to openstreetmap.org in the URL when clicked. Keep or remove.
+
 ## Error tracking (Sentry or equivalent)
 
 - [ ] Create the organisation and a browser project in the EU region; sign the DPA.
