@@ -315,12 +315,12 @@
 }
 
 @keyframes slide-in-end {
-  from { opacity: 0; transform: translateX(calc(var(--dir-sign) * 24px)); }
+  from { opacity: 0; transform: translateX(calc(var(--dir-sign) * 24px)) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes slide-up {
-  from { opacity: 0; transform: translateY(24px); }
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
 
@@ -406,12 +406,12 @@
 
 /* Report steps slide in from the reading end (forward) or start (back). */
 @keyframes step-forward {
-  from { opacity: 0; transform: translateX(calc(var(--dir-sign) * 40px)); }
+  from { opacity: 0; transform: translateX(calc(var(--dir-sign) * 40px)) scale(0.99); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes step-back {
-  from { opacity: 0; transform: translateX(calc(var(--dir-sign) * -40px)); }
+  from { opacity: 0; transform: translateX(calc(var(--dir-sign) * -40px)) scale(0.99); }
   to { opacity: 1; transform: none; }
 }
 
@@ -656,6 +656,26 @@
   }
 }
 
+/* Press depth for compact controls that do not use `lift` (map controls, segmented toggles). */
+@utility press {
+  transition:
+    transform 150ms var(--ease-civic),
+    background-color 150ms ease,
+    color 150ms ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.96);
+    transition-duration: 80ms;
+  }
+}
+
+/* Hero stage: the illustrative city map lies on a plane tilted away from the reader, like the
+   3D map further in. Static (no motion), CSS only: no WebGL on the landing page. */
+.hero-stage {
+  transform: perspective(1400px) rotateX(22deg) scale(1.14);
+  transform-origin: 50% 100%;
+}
+
 /* Cards: lift 3 px with a stronger border. While lifted, a strip fills the gap below so a pointer
    near the bottom edge stays on the card instead of making it flicker. */
 @utility lift-card {
@@ -677,6 +697,13 @@
     inset-inline: 0;
     top: 100%;
     height: 4px;
+  }
+
+  /* Precise pointers also tip the card's top edge away by 1.5 degrees: depth without movement. */
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: perspective(900px) translateY(-3px) rotateX(1.5deg);
+    }
   }
 }
 

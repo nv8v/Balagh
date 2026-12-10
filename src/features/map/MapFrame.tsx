@@ -19,7 +19,7 @@ interface Props {
 }
 
 const controlButton =
-  "inline-flex size-11 items-center justify-center text-text transition-colors duration-150 hover:bg-surface-muted focus-visible:relative focus-visible:z-10 disabled:opacity-50";
+  "press inline-flex size-11 items-center justify-center text-text hover:bg-surface-muted focus-visible:relative focus-visible:z-10 disabled:opacity-50";
 
 /**
  * Map canvas plus translated controls. The canvas itself stays LTR (tile maths); the controls sit in

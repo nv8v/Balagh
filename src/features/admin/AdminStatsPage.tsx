@@ -185,7 +185,7 @@ export default function AdminStatsPage() {
                 type="button"
                 aria-pressed={mapMode === value}
                 onClick={() => setMapMode(value)}
-                className="min-h-10 rounded-lg px-3 text-sm font-semibold text-text-muted transition-colors duration-150 hover:text-text aria-pressed:bg-accent aria-pressed:text-on-accent"
+                className="press min-h-10 rounded-lg px-3 text-sm font-semibold text-text-muted hover:text-text aria-pressed:bg-accent aria-pressed:text-on-accent"
               >
                 {t(value === "pins" ? "admin.stats.viewPins" : "admin.stats.viewHotspots")}
               </button>

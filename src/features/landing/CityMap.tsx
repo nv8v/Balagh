@@ -52,78 +52,80 @@ const streets = [
  * ring and radial boulevards, glowing hotspots, cluster counts and status pins.
  * Lines draw in, the city zooms out into place and hotspots fade up in sequence.
  */
-export function CityMap({ className, pinsOnly = false }: { className?: string; pinsOnly?: boolean }) {
+export function CityMap({ className, pinsOnly = false, stage = false }: { className?: string; pinsOnly?: boolean; stage?: boolean }) {
   const id = useId().replace(/:/g, "");
   const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 
   return (
     <div aria-hidden dir="ltr" className={cn("pointer-events-none overflow-hidden", className)}>
-      <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" className="size-full animate-intro-zoom">
-        <defs>
-          {(["resolved", "progress", "review", "rejected"] as const).map((heat) => (
-            <radialGradient key={heat} id={`${id}-${heat}`}>
-              <stop offset="0%" style={{ stopColor: `var(--heat-${heat})`, stopOpacity: 0.55 }} />
-              <stop offset="60%" style={{ stopColor: `var(--heat-${heat})`, stopOpacity: 0.14 }} />
-              <stop offset="100%" style={{ stopColor: `var(--heat-${heat})`, stopOpacity: 0 }} />
-            </radialGradient>
+      <div className={cn("size-full", stage && "hero-stage")}>
+        <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" className={cn("size-full animate-intro-zoom", stage && "origin-bottom")}>
+          <defs>
+            {(["resolved", "progress", "review", "rejected"] as const).map((heat) => (
+              <radialGradient key={heat} id={`${id}-${heat}`}>
+                <stop offset="0%" style={{ stopColor: `var(--heat-${heat})`, stopOpacity: 0.55 }} />
+                <stop offset="60%" style={{ stopColor: `var(--heat-${heat})`, stopOpacity: 0.14 }} />
+                <stop offset="100%" style={{ stopColor: `var(--heat-${heat})`, stopOpacity: 0 }} />
+              </radialGradient>
+            ))}
+          </defs>
+
+          <path d={`${coast}V0H0Z`} className="fill-on-band/[0.06]" />
+          <path d={coast} pathLength={1} className="fill-none stroke-on-band/45 animate-line-draw" strokeWidth={2} />
+
+          {!pinsOnly && (
+            <>
+              <g className="fill-none stroke-on-band/10" strokeWidth={1.25}>
+                {streets.map((d, index) => (
+                  <path key={d} d={d} pathLength={1} className="animate-line-draw" style={delay(500 + index * 40)} />
+                ))}
+              </g>
+              <g className="fill-none stroke-on-band/25" strokeWidth={2.5} strokeLinecap="round">
+                {boulevards.map((d, index) => (
+                  <path key={d} d={d} pathLength={1} className="animate-line-draw" style={delay(250 + index * 90)} />
+                ))}
+              </g>
+            </>
+          )}
+
+          {hotspots.map((spot, index) => (
+            <circle
+              key={index}
+              cx={spot.x}
+              cy={spot.y}
+              r={spot.r}
+              fill={`url(#${id}-${spot.heat})`}
+              className="svg-origin animate-heat"
+              style={delay(900 + index * 160)}
+            />
           ))}
-        </defs>
 
-        <path d={`${coast}V0H0Z`} className="fill-on-band/[0.06]" />
-        <path d={coast} pathLength={1} className="fill-none stroke-on-band/45 animate-line-draw" strokeWidth={2} />
-
-        {!pinsOnly && (
-          <>
-            <g className="fill-none stroke-on-band/10" strokeWidth={1.25}>
-              {streets.map((d, index) => (
-                <path key={d} d={d} pathLength={1} className="animate-line-draw" style={delay(500 + index * 40)} />
-              ))}
-            </g>
-            <g className="fill-none stroke-on-band/25" strokeWidth={2.5} strokeLinecap="round">
-              {boulevards.map((d, index) => (
-                <path key={d} d={d} pathLength={1} className="animate-line-draw" style={delay(250 + index * 90)} />
-              ))}
-            </g>
-          </>
-        )}
-
-        {hotspots.map((spot, index) => (
-          <circle
-            key={index}
-            cx={spot.x}
-            cy={spot.y}
-            r={spot.r}
-            fill={`url(#${id}-${spot.heat})`}
-            className="svg-origin animate-heat"
-            style={delay(900 + index * 160)}
-          />
-        ))}
-
-        {pins.map((pin, index) => (
-          <circle
-            key={index}
-            cx={pin.x}
-            cy={pin.y}
-            r={7}
-            strokeWidth={3}
-            className="svg-origin animate-svg-pop stroke-band"
-            style={{ ...delay(1300 + index * 70), fill: `var(--heat-${pin.heat})` }}
-          />
-        ))}
-
-        {!pinsOnly &&
-          clusters.map((cluster, index) => (
-            <g key={index} className="svg-origin animate-svg-pop" style={delay(1500 + index * 120)}>
-              {index === 0 && (
-                <circle cx={cluster.x} cy={cluster.y} r={22} className="svg-origin animate-ring-pulse fill-none stroke-band-accent" strokeWidth={2} />
-              )}
-              <circle cx={cluster.x} cy={cluster.y} r={22} className="fill-band-accent stroke-band-accent/30" strokeWidth={10} paintOrder="stroke" />
-              <text x={cluster.x} y={cluster.y} dy="0.35em" textAnchor="middle" className="fill-band text-[18px] font-bold">
-                {cluster.count}
-              </text>
-            </g>
+          {pins.map((pin, index) => (
+            <circle
+              key={index}
+              cx={pin.x}
+              cy={pin.y}
+              r={7}
+              strokeWidth={3}
+              className="svg-origin animate-svg-pop stroke-band"
+              style={{ ...delay(1300 + index * 70), fill: `var(--heat-${pin.heat})` }}
+            />
           ))}
-      </svg>
+
+          {!pinsOnly &&
+            clusters.map((cluster, index) => (
+              <g key={index} className="svg-origin animate-svg-pop" style={delay(1500 + index * 120)}>
+                {index === 0 && (
+                  <circle cx={cluster.x} cy={cluster.y} r={22} className="svg-origin animate-ring-pulse fill-none stroke-band-accent" strokeWidth={2} />
+                )}
+                <circle cx={cluster.x} cy={cluster.y} r={22} className="fill-band-accent stroke-band-accent/30" strokeWidth={10} paintOrder="stroke" />
+                <text x={cluster.x} y={cluster.y} dy="0.35em" textAnchor="middle" className="fill-band text-[18px] font-bold">
+                  {cluster.count}
+                </text>
+              </g>
+            ))}
+        </svg>
+      </div>
     </div>
   );
 }
