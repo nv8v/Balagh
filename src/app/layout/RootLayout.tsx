@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { RESET_PASSWORD_PATH } from "@/features/auth/recovery";
+import { MapAttribution } from "@/features/map/MapAttribution";
 import { languages } from "@/i18n/languages";
 import { cn } from "@/shared/lib/cn";
 import { buttonClasses } from "@/shared/ui/Button";
@@ -168,6 +169,7 @@ function SiteFooter() {
           <div className="space-y-1 text-sm text-on-band-muted lg:text-end">
             <p>{t("footer.privacy")}</p>
             <p>{t("footer.rights", { year: new Date().getFullYear() })}</p>
+            <MapAttribution />
           </div>
         </div>
       </div>

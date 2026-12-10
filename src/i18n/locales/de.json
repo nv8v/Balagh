@@ -351,7 +351,18 @@
     "cameraFailed": "Die Kamera konnte nicht gestartet werden. Bitte versuch es noch einmal.",
     "consentNotice": "Fotos sind öffentlich: Sie erscheinen mit Ihrer Meldung auf der Karte. Vermeiden Sie Gesichter, Kennzeichen und das Innere von Wohnungen."
   },
-  "map": { "loading": "Karte wird geladen…" },
+  "map": {
+    "loading": "Karte wird geladen…",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "resetNorth": "Karte nach Norden ausrichten",
+    "view3d": "3D-Ansicht",
+    "controls": "Kartensteuerung",
+    "osmCredit": "© OpenStreetMap-Mitwirkende",
+    "unavailable": "Dieses Gerät kann die interaktive Karte nicht anzeigen.",
+    "unavailablePicker": "Nutze „Meine Position verwenden“, um die Meldung zu verorten.",
+    "attributionLabel": "Quellen der Kartendaten"
+  },
   "publicMap": {
     "title": "Karte der Meldungen",
     "subtitle": "Von Einwohnern in {city} gemeldete Probleme und ihr Fortschritt.",
@@ -361,7 +372,10 @@
     "mapLabel": "Karte der gemeldeten Probleme",
     "privacy": "Öffentlich sind nur die Art des Problems, sein Status und seine Fotos. Meldende werden nie identifiziert.",
     "selectHint": "Wähle eine Markierung auf der Karte, um die Details der Meldung zu sehen.",
-    "panelLabel": "Ausgewählte Meldung"
+    "panelLabel": "Ausgewählte Meldung",
+    "listTitle": "Liste der Meldungen",
+    "listHint": "Wähle eine Meldung, um sie auf der Karte zu zeigen und ihre Details zu öffnen.",
+    "showMore": "Mehr anzeigen"
   },
   "filters": {
     "title": "Filter",
@@ -473,7 +487,11 @@
       "emptyTitle": "Noch keine Meldungen",
       "emptyBody": "Statistiken erscheinen, sobald Meldungen eingehen.",
       "map": "Karte der Meldungen",
-      "openReport": "Meldung öffnen"
+      "openReport": "Meldung öffnen",
+      "mapView": "Kartenansicht",
+      "viewPins": "Markierungen",
+      "viewHotspots": "3D-Schwerpunkte",
+      "hotspotsHint": "Jede Säule fasst die Meldungen in etwa 250 m Umkreis zusammen: Je höher und dunkler, desto mehr Meldungen."
     },
     "users": {
       "title": "Benutzer und Rollen",

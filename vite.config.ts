@@ -48,7 +48,7 @@ export default defineConfig(({ mode }) => ({
           groups: [
             { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 30 },
             { name: "supabase", test: /@supabase/, priority: 20 },
-            { name: "map", test: /node_modules[\\/](leaflet|leaflet\.markercluster|react-leaflet|@react-leaflet|react-leaflet-cluster)[\\/]/, priority: 10 },
+            { name: "map", test: /node_modules[\\/](maplibre-gl|leaflet|leaflet\.markercluster|react-leaflet|@react-leaflet|react-leaflet-cluster)[\\/]/, priority: 10 },
           ],
         },
       },

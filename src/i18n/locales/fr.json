@@ -351,7 +351,18 @@
     "cameraFailed": "Impossible de démarrer l'appareil photo. Réessayez.",
     "consentNotice": "Les photos sont publiques : elles apparaissent sur la carte avec votre signalement. Évitez les visages, les plaques d'immatriculation et l'intérieur des habitations."
   },
-  "map": { "loading": "Chargement de la carte…" },
+  "map": {
+    "loading": "Chargement de la carte…",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "resetNorth": "Orienter la carte vers le nord",
+    "view3d": "Vue 3D",
+    "controls": "Commandes de la carte",
+    "osmCredit": "© contributeurs d’OpenStreetMap",
+    "unavailable": "Cet appareil ne peut pas afficher la carte interactive.",
+    "unavailablePicker": "Utilisez « Utiliser ma position » pour situer le signalement.",
+    "attributionLabel": "Sources des données cartographiques"
+  },
   "publicMap": {
     "title": "Carte des signalements",
     "subtitle": "Les problèmes signalés par les habitants de {city} et leur avancement.",
@@ -361,7 +372,10 @@
     "mapLabel": "Carte des problèmes signalés",
     "privacy": "Seuls le type de problème, son statut et ses photos sont publics. Les auteurs ne sont jamais identifiés.",
     "selectHint": "Sélectionnez un repère sur la carte pour voir les détails du signalement.",
-    "panelLabel": "Signalement sélectionné"
+    "panelLabel": "Signalement sélectionné",
+    "listTitle": "Liste des signalements",
+    "listHint": "Choisissez un signalement pour le montrer sur la carte et ouvrir ses détails.",
+    "showMore": "Afficher plus"
   },
   "filters": {
     "title": "Filtres",
@@ -473,7 +487,11 @@
       "emptyTitle": "Aucun signalement pour l'instant",
       "emptyBody": "Les statistiques apparaîtront dès que des citoyens enverront des signalements.",
       "map": "Carte des signalements",
-      "openReport": "Ouvrir le signalement"
+      "openReport": "Ouvrir le signalement",
+      "mapView": "Affichage de la carte",
+      "viewPins": "Repères",
+      "viewHotspots": "Zones 3D",
+      "hotspotsHint": "Chaque colonne regroupe les signalements d’une zone d’environ 250 m : plus elle est haute et foncée, plus il y a de signalements."
     },
     "users": {
       "title": "Utilisateurs et rôles",

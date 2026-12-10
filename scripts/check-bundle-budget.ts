@@ -11,9 +11,20 @@ export interface Budget {
   initialCss: number;
   anyChunk: number;
   catalogue: number;
+  mapChunk: number;
+  mapWorker: number;
 }
 
 const catalogueChunk = /^(ar|ary|zgh|en|es|de)-[\w-]+\.js$/;
+const mapChunk = /^map-[\w-]+\.js$/;
+const mapWorker = /^maplibre-gl-worker-[\w-]+\.mjs$/;
+
+function chunkLimit(file: string, budget: Budget): number {
+  if (catalogueChunk.test(file)) return budget.catalogue;
+  if (mapChunk.test(file)) return budget.mapChunk;
+  if (mapWorker.test(file)) return budget.mapWorker;
+  return budget.anyChunk;
+}
 
 /** Files index.html loads up front: the entry script, module preloads and stylesheets. */
 export function initialAssets(html: string): string[] {
@@ -30,8 +41,8 @@ export function checkBudget(html: string, sizes: ReadonlyMap<string, number>, bu
   if (initialJs > budget.initialJs) problems.push(`initial JavaScript ${kb(initialJs)} > ${kb(budget.initialJs)}`);
   if (initialCss > budget.initialCss) problems.push(`initial CSS ${kb(initialCss)} > ${kb(budget.initialCss)}`);
   for (const [file, size] of sizes) {
-    if (!file.endsWith(".js")) continue;
-    const limit = catalogueChunk.test(file) ? budget.catalogue : budget.anyChunk;
+    if (!/\.m?js$/.test(file)) continue;
+    const limit = chunkLimit(file, budget);
     if (size > limit) problems.push(`${file} ${kb(size)} > ${kb(limit)}`);
   }
   return problems;
@@ -49,7 +60,7 @@ if (invokedDirectly) {
   const assets = join(dist, "assets");
   const sizes = new Map(
     readdirSync(assets)
-      .filter((file) => /\.(js|css)$/.test(file))
+      .filter((file) => /\.(m?js|css)$/.test(file))
       .map((file) => [file, gzipSync(readFileSync(join(assets, file)), { level: 9 }).length] as const),
   );
   const html = readFileSync(join(dist, "index.html"), "utf8");

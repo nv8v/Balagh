@@ -3,5 +3,8 @@
   "initialJs": 240000,
   "initialCss": 20000,
   "anyChunk": 75000,
-  "catalogue": 16000
+  "catalogue": 16000,
+  "$mapComment": "Documented exception (MapLibre 3D pull request): the WebGL map engine is one ~296 kB chunk plus a ~147 kB worker. Both load only on pages that show a map, never on the landing page, and are cached between pages.",
+  "mapChunk": 320000,
+  "mapWorker": 160000
 }
