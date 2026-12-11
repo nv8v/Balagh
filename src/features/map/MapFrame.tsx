@@ -15,17 +15,35 @@ interface Props {
   tiltControl?: boolean;
   /** Shown instead of the map when WebGL is not available. */
   fallback?: ReactNode;
+  /** More buttons under the 3D toggle (for example the density layer). */
+  controls?: ReactNode;
   children?: ReactNode;
 }
 
 const controlButton =
   "press inline-flex size-11 items-center justify-center text-text hover:bg-surface-muted focus-visible:relative focus-visible:z-10 disabled:opacity-50";
 
+/** A square toggle in the control column; `label` is read by screen readers, `pressed` is announced. */
+export function MapToggle({ pressed, onToggle, label, disabled, children }: { pressed: boolean; onToggle: () => void; label: string; disabled?: boolean; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onToggle}
+      disabled={disabled}
+      className={cn(controlButton, "rounded-xl border border-border bg-surface shadow-lift aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:text-on-accent")}
+    >
+      {children}
+      <span className="sr-only">{label}</span>
+    </button>
+  );
+}
+
 /**
  * Map canvas plus translated controls. The canvas itself stays LTR (tile maths); the controls sit in
  * the page direction, so logical positions mirror them in Arabic and Darija.
  */
-export function MapFrame({ engine, className, frameClassName = "rounded-2xl border border-border shadow-card", tiltControl = true, fallback, children }: Props) {
+export function MapFrame({ engine, className, frameClassName = "rounded-2xl border border-border shadow-card", tiltControl = true, fallback, controls, children }: Props) {
   const { t } = useTranslation();
   const { map, failed, tilt, setTilt, attach } = engine;
   const compass = useRef<SVGSVGElement>(null);
@@ -81,17 +99,11 @@ export function MapFrame({ engine, className, frameClassName = "rounded-2xl bord
             </button>
           </div>
           {tiltControl && (
-            <button
-              type="button"
-              aria-pressed={tilt}
-              onClick={() => setTilt(!tilt)}
-              disabled={!map}
-              className={cn(controlButton, "rounded-xl border border-border bg-surface shadow-lift aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:text-on-accent")}
-            >
+            <MapToggle pressed={tilt} onToggle={() => setTilt(!tilt)} label={t("map.view3d")} disabled={!map}>
               <Box aria-hidden className="size-5" />
-              <span className="sr-only">{t("map.view3d")}</span>
-            </button>
+            </MapToggle>
           )}
+          {controls}
         </div>
         <MapAttribution className="pointer-events-auto absolute bottom-0 end-0 rounded-ss-lg bg-surface/90 px-2 py-1 text-text-muted" />
         {children}

@@ -31,6 +31,16 @@ vi.mock("@/features/report-submit/LocationSection", () => ({
   ),
 }));
 
+const photo = { blob: new Blob(["x"]), mime: "image/webp" as const, extension: "webp" as const, width: 10, height: 10 };
+const capturedAt = "2026-12-10T10:00:00.000Z";
+vi.mock("@/features/report-submit/PhotoPicker", () => ({
+  PhotoPicker: ({ onAdd }: { onAdd: (item: unknown) => void }) => (
+    <button type="button" onClick={() => onAdd({ id: crypto.randomUUID(), photo, previewUrl: "blob:test", capturedAt, source: "upload" })}>
+      add-photo
+    </button>
+  ),
+}));
+
 vi.mock("@/features/map/ReportsMap", () => ({
   default: ({ points }: { points: Array<{ lat: number; lng: number }> }) => <div data-testid="review-map">{`${points[0]?.lat},${points[0]?.lng}`}</div>,
 }));
@@ -39,6 +49,7 @@ const { default: SubmitReportPage } = await import("@/features/report-submit/Sub
 
 beforeAll(async () => {
   Element.prototype.scrollIntoView = vi.fn();
+  URL.revokeObjectURL = vi.fn();
   await i18n.changeLanguage("en");
 });
 afterEach(() => {
@@ -57,6 +68,7 @@ const description = "Deep pothole in front of the school gate";
 
 async function fillWhat() {
   fireEvent.click(screen.getByRole("radio", { name: /Pothole/ }));
+  fireEvent.click(screen.getByRole("button", { name: "add-photo" }));
   fireEvent.change(screen.getByLabelText("Description"), { target: { value: description } });
   fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
   await heading("Where is it?");
@@ -93,6 +105,21 @@ describe("stepped report form", () => {
     expect((screen.getByLabelText("Description") as HTMLTextAreaElement).value).toBe(description);
   });
 
+  it("will not move on without at least one photo of the problem", async () => {
+    render(<MemoryRouter><SubmitReportPage /></MemoryRouter>);
+    await heading("What is the problem?");
+    fireEvent.click(screen.getByRole("radio", { name: /Pothole/ }));
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: description } });
+    fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
+    expect(await screen.findByText("Add at least one photo of the problem.")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "What is the problem?" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "add-photo" }));
+    await waitFor(() => expect(document.getElementById("field-photos-error")).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
+    await heading("Where is it?");
+  });
+
   it("submits the same payload as before from the review step", async () => {
     mutateAsync.mockClear();
     render(<MemoryRouter><SubmitReportPage /></MemoryRouter>);
@@ -111,7 +138,7 @@ describe("stepped report form", () => {
       address: "",
       lat: 33.58,
       lng: -7.62,
-      photos: [],
+      photos: [{ ...photo, capturedAt, source: "upload" }],
     });
   });
 

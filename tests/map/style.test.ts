@@ -25,8 +25,9 @@ const palette: MapPalette = {
   shadow: swatch(),
   status: { draft: swatch(), submitted: swatch(), under_review: swatch(), accepted: swatch(), in_progress: swatch(), resolved: swatch(), rejected: swatch() },
   heat: [swatch(), swatch(), swatch(), swatch(), swatch()],
+  density: { none: swatch(), low: swatch(), mid: swatch(), high: swatch(), peak: swatch() },
 };
-const allowed = new Set([...Object.values(palette).filter((value) => typeof value === "string"), ...Object.values(palette.status), ...palette.heat]);
+const allowed = new Set([...Object.values(palette).filter((value) => typeof value === "string"), ...Object.values(palette.status), ...palette.heat, ...Object.values(palette.density)]);
 
 function height(properties: Record<string, unknown>) {
   const parsed = expression.createExpression(buildingHeight, "layers[0].paint.fill-extrusion-height");

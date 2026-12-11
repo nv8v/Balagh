@@ -1,15 +1,31 @@
 import type { GeoJSONSource, MapLayerMouseEvent } from "maplibre-gl";
-import { X } from "lucide-react";
+import { Flame, X } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { ReportStatus } from "@/data/database.types";
 import { getLanguage } from "@/i18n/languages";
 import { FOCUS_ZOOM, MAX_PITCH, pitchForZoom, prefersReducedMotion } from "./camera";
 import { emptyFeatures } from "./geometry";
-import { MapFrame } from "./MapFrame";
+import { MapFrame, MapToggle } from "./MapFrame";
 import { readPalette } from "./palette";
 import { hexGrid } from "./hexbin";
-import { clusterLayers, entrance, HOTSPOTS_SOURCE, hotspotLayer, pinLayers, REPORTS_SOURCE, reportLayers, reportPaint, reportsSource, toFeatureCollection } from "./report-layers";
+import { addStatusPins, createPinPhotos } from "./pin-images";
+import {
+  clusterLayers,
+  entrance,
+  HEAT_LAYER,
+  HEAT_SOURCE,
+  heatLayer,
+  HOTSPOTS_SOURCE,
+  hotspotLayer,
+  liftPins,
+  pinLayers,
+  REPORTS_SOURCE,
+  reportLayers,
+  reportPaint,
+  reportsSource,
+  toFeatureCollection,
+} from "./report-layers";
 import { applyPaint, moveCamera, toLngLat, useMapLibre } from "./useMapLibre";
 
 export interface MapPoint {
@@ -17,6 +33,8 @@ export interface MapPoint {
   lat: number;
   lng: number;
   status: ReportStatus;
+  /** Storage path of the report's photo; shown inside the pin once it has loaded. */
+  thumbnail_path?: string | null;
 }
 
 export interface MapView {
@@ -39,6 +57,10 @@ interface Props<T extends MapPoint> {
   fallback?: ReactNode;
   /** "hotspots" replaces the pins with 3D hexagon columns counting reports (staff statistics). */
   mode?: "pins" | "hotspots";
+  /** Turns storage paths into image URLs; without it pins show the status marker only. */
+  resolvePhotos?: (paths: string[]) => Promise<Map<string, string>>;
+  /** Adds the report-density layer (green to red) with a button to hide it. */
+  density?: boolean;
 }
 
 const HOTSPOT_PITCH = 50;
@@ -49,7 +71,7 @@ function panelOffset(width: number, height: number, rtl: boolean): [number, numb
   return [0, -height * 0.2];
 }
 
-export default function ReportsMap<T extends MapPoint>({ view, points, renderPopup, onSelect, selectedId, label, className, fallback, mode = "pins" }: Props<T>) {
+export default function ReportsMap<T extends MapPoint>({ view, points, renderPopup, onSelect, selectedId, label, className, fallback, mode = "pins", resolvePhotos, density = false }: Props<T>) {
   const { t, i18n } = useTranslation();
   const rtl = getLanguage(i18n.language).dir === "rtl";
   const engine = useMapLibre({ view, label, maxPitch: MAX_PITCH });
@@ -59,13 +81,30 @@ export default function ReportsMap<T extends MapPoint>({ view, points, renderPop
   const [originLat, originLng] = view.center;
   const popupPoint = renderPopup && popupId ? points.find((point) => point.id === popupId) : undefined;
   const panel = useRef<HTMLElement>(null);
+  const [heatOn, setHeatOn] = useState(true);
+  const lifted = useRef<{ hover?: string; active?: string }>({});
+  const thumbnails = useRef(new Map<string, { path: string; status: ReportStatus }>());
+  const photos = useRef<ReturnType<typeof createPinPhotos> | null>(null);
+  const collection = useRef<ReturnType<typeof toFeatureCollection>>(null);
+  const livePalette = useRef(palette);
+
+  useEffect(() => {
+    livePalette.current = palette;
+  }, [palette]);
+
+  const syncLift = useEffectEvent(() => {
+    if (map) liftPins(map, [lifted.current.hover, lifted.current.active].filter((id): id is string => Boolean(id)));
+  });
 
   useEffect(() => {
     if (!map || map.getSource(REPORTS_SOURCE)) return;
     const startPalette = readPalette();
     map.addSource(HOTSPOTS_SOURCE, { type: "geojson", data: emptyFeatures });
     map.addLayer(hotspotLayer(startPalette));
+    map.addSource(HEAT_SOURCE, { type: "geojson", data: emptyFeatures });
+    map.addLayer(heatLayer(startPalette));
     map.addSource(REPORTS_SOURCE, reportsSource());
+    addStatusPins(map, startPalette);
     for (const layer of reportLayers(startPalette)) map.addLayer(layer);
   }, [map]);
 
@@ -83,13 +122,42 @@ export default function ReportsMap<T extends MapPoint>({ view, points, renderPop
   }, [map, mode, points, originLat, originLng]);
 
   useEffect(() => {
-    if (map && palette) applyPaint(map, reportPaint(palette));
+    if (!map || !palette) return;
+    applyPaint(map, reportPaint(palette));
+    addStatusPins(map, palette);
+    photos.current?.repaint();
   }, [map, palette]);
+
+  useEffect(() => {
+    if (!map?.getLayer(HEAT_LAYER)) return;
+    map.setLayoutProperty(HEAT_LAYER, "visibility", density && heatOn && mode === "pins" ? "visible" : "none");
+  }, [map, density, heatOn, mode]);
+
+  useEffect(() => {
+    if (!map || !resolvePhotos) return;
+    const loader = createPinPhotos(map, {
+      thumbnails: () => thumbnails.current,
+      resolve: resolvePhotos,
+      palette: () => livePalette.current,
+      onLoaded: () => {
+        if (collection.current) void map.getSource<GeoJSONSource>(REPORTS_SOURCE)?.setData(collection.current);
+      },
+    });
+    photos.current = loader;
+    return () => {
+      loader.destroy();
+      photos.current = null;
+    };
+  }, [map, resolvePhotos]);
 
   useEffect(() => {
     const source = map?.getSource<GeoJSONSource>(REPORTS_SOURCE);
     if (!map || !source) return;
-    void source.setData(toFeatureCollection(points));
+    const features = toFeatureCollection(points);
+    collection.current = features;
+    thumbnails.current = new Map(points.flatMap((point) => (point.thumbnail_path ? [[point.id, { path: point.thumbnail_path, status: point.status }] as const] : [])));
+    void source.setData(features);
+    void map.getSource<GeoJSONSource>(HEAT_SOURCE)?.setData(features);
     entrance(map, prefersReducedMotion());
   }, [map, points]);
 
@@ -115,6 +183,8 @@ export default function ReportsMap<T extends MapPoint>({ view, points, renderPop
     const setHover = (id: string | number | undefined) => {
       if (hovered !== undefined) map.setFeatureState({ source: REPORTS_SOURCE, id: hovered }, { hover: false });
       hovered = id;
+      lifted.current.hover = id === undefined ? undefined : String(id);
+      syncLift();
       if (id !== undefined) map.setFeatureState({ source: REPORTS_SOURCE, id }, { hover: true });
       map.getCanvas().style.cursor = id === undefined ? "" : "pointer";
     };
@@ -153,9 +223,16 @@ export default function ReportsMap<T extends MapPoint>({ view, points, renderPop
   useEffect(() => {
     if (!map || !activeId) return;
     map.setFeatureState({ source: REPORTS_SOURCE, id: activeId }, { selected: true });
+    const lift = lifted.current;
+    lift.active = activeId;
+    syncLift();
     focusOn(activeId);
     return () => {
-      if (map.getSource(REPORTS_SOURCE)) map.setFeatureState({ source: REPORTS_SOURCE, id: activeId }, { selected: false });
+      lift.active = undefined;
+      if (map.getSource(REPORTS_SOURCE)) {
+        map.setFeatureState({ source: REPORTS_SOURCE, id: activeId }, { selected: false });
+        syncLift();
+      }
     };
   }, [map, activeId]);
 
@@ -169,7 +246,29 @@ export default function ReportsMap<T extends MapPoint>({ view, points, renderPop
   };
 
   return (
-    <MapFrame engine={engine} className={className} fallback={fallback}>
+    <MapFrame
+      engine={engine}
+      className={className}
+      fallback={fallback}
+      controls={
+        density &&
+        mode === "pins" && (
+          <MapToggle pressed={heatOn} onToggle={() => setHeatOn(!heatOn)} label={t("map.density")} disabled={!map}>
+            <Flame aria-hidden className="size-5" />
+          </MapToggle>
+        )
+      }
+    >
+      {density && mode === "pins" && heatOn && (
+        <div className="pointer-events-none absolute bottom-3 start-3 w-44 space-y-1 rounded-xl border border-border bg-surface/90 px-3 py-2 text-xs text-text-muted shadow-card">
+          <p className="font-semibold text-text">{t("map.densityTitle")}</p>
+          <div aria-hidden className="heat-ramp h-2 rounded-full" />
+          <p className="flex justify-between gap-2">
+            <span>{t("map.densityLow")}</span>
+            <span>{t("map.densityHigh")}</span>
+          </p>
+        </div>
+      )}
       {renderPopup && popupPoint && (
         <aside
           ref={panel}
