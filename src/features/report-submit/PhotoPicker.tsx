@@ -1,8 +1,9 @@
-import { Camera, Check, LoaderCircle, RefreshCcw, ShieldCheck, SwitchCamera, X } from "lucide-react";
+import { Camera, Check, ImagePlus, LoaderCircle, RefreshCcw, ShieldCheck, SwitchCamera, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cameraConstraints, cameraProblem, cameraSupportProblem, nextCameraId, type CameraProblem, type Facing } from "@/domain/camera";
 import { captureVideoFrame, processPhoto, validatePhotoFile, type ProcessedPhoto } from "@/domain/images";
+import { acceptedPhotoTypes } from "@/domain/limits";
 import { limits } from "@/domain/limits";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/Button";
@@ -12,8 +13,10 @@ export interface PickedPhoto {
   id: string;
   photo: ProcessedPhoto;
   previewUrl: string;
-  /** Device clock when the shutter was pressed; informative only. */
+  /** Device clock when the photo was taken or added; informative only. */
   capturedAt: string;
+  /** Whether it was shot in the app or chosen from the device's files. */
+  source: "camera" | "upload";
 }
 
 /** The owner of `photos` must revoke the preview URLs when it unmounts; the picker may unmount between form steps. */
@@ -39,14 +42,16 @@ function stopStream(stream: MediaStream | null) {
 }
 
 /**
- * Photos come only from the device camera (no gallery picker). Each shot is previewed so the
- * citizen can keep it or retake it, then goes through the same validation and compression as before.
+ * Photos come from the device camera or from the gallery. A camera shot is previewed so the citizen can
+ * keep or retake it. Either way the picture goes through the same validation and compression, which
+ * re-encodes it in the browser and so drops its EXIF data (including GPS) before anything is uploaded.
  */
 export function PhotoPicker({ photos, onAdd, onRemove }: Props) {
   const { t } = useTranslation();
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const pendingUrl = useRef<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const latestRequest = useRef(0);
   const [state, setState] = useState<CameraState>("idle");
   const [problem, setProblem] = useState<CameraProblem | null>(null);
@@ -131,12 +136,38 @@ export function PhotoPicker({ photos, onAdd, onRemove }: Props) {
       const photo = await processPhoto(frame);
       // The camera was closed (or the step left) while the photo was being prepared.
       if (!stream.current) return;
-      setPendingPhoto({ id: crypto.randomUUID(), photo, previewUrl: URL.createObjectURL(photo.blob), capturedAt });
+      setPendingPhoto({ id: crypto.randomUUID(), photo, previewUrl: URL.createObjectURL(photo.blob), capturedAt, source: "camera" });
       setState("review");
     } catch {
       setCaptureError(t("photos.captureFailed"));
     } finally {
       setBusy(false);
+    }
+  }
+
+  /** Adds pictures chosen from the gallery, as many as there is room for. */
+  async function upload(files: FileList | null) {
+    const chosen = [...(files ?? [])].slice(0, Math.max(0, limits.photosMax - photos.length));
+    if (chosen.length === 0) return;
+    setCaptureError(null);
+    setBusy(true);
+    try {
+      for (const file of chosen) {
+        const invalid = validatePhotoFile(file);
+        if (invalid) {
+          setCaptureError(t(invalid, { max: Math.round(limits.photoInputMaxBytes / 1024 / 1024) }));
+          continue;
+        }
+        try {
+          const photo = await processPhoto(file);
+          onAdd({ id: crypto.randomUUID(), photo, previewUrl: URL.createObjectURL(photo.blob), capturedAt: new Date().toISOString(), source: "upload" });
+        } catch {
+          setCaptureError(t("photos.uploadFailed"));
+        }
+      }
+    } finally {
+      setBusy(false);
+      if (fileInput.current) fileInput.current.value = "";
     }
   }
 
@@ -264,13 +295,29 @@ export function PhotoPicker({ photos, onAdd, onRemove }: Props) {
               {t("photos.consentNotice")} <PrivacyNoticeLink section="photos-location" />
             </span>
           </p>
-          <Button variant="secondary" onClick={() => void startStream({ facing: "environment" })} aria-describedby="photo-consent">
-            <Camera aria-hidden className="size-5" />
-            {photos.length === 0 ? t("photos.openCamera") : t("photos.addAnother")}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => void startStream({ facing: "environment" })} aria-describedby="photo-consent">
+              <Camera aria-hidden className="size-5" />
+              {photos.length === 0 ? t("photos.openCamera") : t("photos.addAnother")}
+            </Button>
+            <Button variant="secondary" onClick={() => fileInput.current?.click()} disabled={busy} aria-busy={busy} aria-describedby="photo-consent">
+              {busy ? <LoaderCircle aria-hidden className="size-5 animate-spin" /> : <ImagePlus aria-hidden className="size-5" />}
+              {busy ? t("photos.processing") : t("photos.upload")}
+            </Button>
+          </div>
         </>
       )}
 
+      <input
+        ref={fileInput}
+        type="file"
+        accept={acceptedPhotoTypes.join(",")}
+        multiple
+        hidden
+        tabIndex={-1}
+        aria-label={t("photos.upload")}
+        onChange={(event) => void upload(event.target.files)}
+      />
       <p className="text-sm text-text-muted">{t("photos.hint", { max: limits.photosMax, count: photos.length })}</p>
       <div aria-live="polite">
         {problem && (

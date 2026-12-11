@@ -150,7 +150,7 @@ export default function SubmitReportPage() {
   const updatePhotos = (next: PickedPhoto[]) => {
     latestPhotos.current = next;
     setPhotos(next);
-    form.setValue("photoCount", next.length, { shouldValidate: submitCount > 0 });
+    form.setValue("photoCount", next.length, { shouldValidate: submitCount > 0 || Boolean(form.formState.errors.photoCount) });
   };
   const addPhoto = (item: PickedPhoto) => {
     if (latestPhotos.current.length >= limits.photosMax) {
@@ -219,7 +219,7 @@ export default function SubmitReportPage() {
         address: submitted.address,
         lat: submitted.location!.lat,
         lng: submitted.location!.lng,
-        photos: latestPhotos.current.map((item) => ({ ...item.photo, capturedAt: item.capturedAt })),
+        photos: latestPhotos.current.map((item) => ({ ...item.photo, capturedAt: item.capturedAt, source: item.source })),
       });
       toast(t("submit.successToast", { reference: created.reference }));
       if (created.failedPhotos > 0) toast(t("submit.photoUploadFailed", { count: created.failedPhotos }), "danger");
@@ -397,9 +397,10 @@ export default function SubmitReportPage() {
 
                 <div id="field-photos" tabIndex={-1} className="space-y-2">
                   <p className="font-semibold">
-                    {t("submit.photos")} <span className="text-sm font-normal text-text-muted">({t("common.optional")})</span>
+                    {t("submit.photos")} <span className="text-sm font-normal text-text-muted">({t("common.required")})</span>
                   </p>
                   <PhotoPicker photos={photos} onAdd={addPhoto} onRemove={removePhoto} />
+                  {errors.photoCount && <FieldError id="field-photos-error">{errorText("photoCount")}</FieldError>}
                   <p className="text-sm text-text-muted">{t("photos.privacy")}</p>
                 </div>
               </>

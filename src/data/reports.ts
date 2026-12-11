@@ -86,7 +86,7 @@ export interface NewReport {
 }
 
 /** `capturedAt` is the device clock at capture time: informative only, never proof of when or where a photo was taken. */
-export type ReportPhoto = ProcessedPhoto & { capturedAt?: string };
+export type ReportPhoto = ProcessedPhoto & { capturedAt?: string; source?: "camera" | "upload" };
 
 export interface CreatedReport {
   id: string;
@@ -122,7 +122,7 @@ export async function createReport(input: NewReport): Promise<CreatedReport> {
     const upload = await client.storage.from(REPORT_IMAGES_BUCKET).upload(path, photo.blob, {
       contentType: photo.mime,
       upsert: false,
-      metadata: { source: "in_app_camera", ...(photo.capturedAt ? { captured_at: photo.capturedAt } : {}) },
+      metadata: { source: photo.source === "upload" ? "device_upload" : "in_app_camera", ...(photo.capturedAt ? { captured_at: photo.capturedAt } : {}) },
     });
     if (upload.error) {
       failedPhotos += 1;
@@ -331,16 +331,18 @@ export function useReportStats(range: { from?: string; to?: string }) {
 /* ----------------------------------------------------------------- media */
 
 /** Short-lived signed URLs; the storage policy decides which photos the caller may see. */
+export async function signedUrlMap(paths: readonly string[]) {
+  const { data, error } = await db().storage.from(REPORT_IMAGES_BUCKET).createSignedUrls([...paths], 60 * 60);
+  if (error) throw error;
+  const entries = (data ?? []).flatMap((item) => (item.signedUrl && item.path ? [[item.path, item.signedUrl] as const] : []));
+  return new Map<string, string>(entries);
+}
+
 export function useSignedUrls(paths: readonly string[]) {
   return useQuery({
     queryKey: ["signed-urls", paths],
     enabled: paths.length > 0,
     staleTime: 50 * 60 * 1000,
-    queryFn: async () => {
-      const { data, error } = await db().storage.from(REPORT_IMAGES_BUCKET).createSignedUrls([...paths], 60 * 60);
-      if (error) throw error;
-      const entries = (data ?? []).flatMap((item) => (item.signedUrl && item.path ? [[item.path, item.signedUrl] as const] : []));
-      return new Map<string, string>(entries);
-    },
+    queryFn: () => signedUrlMap(paths),
   });
 }

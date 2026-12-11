@@ -19,7 +19,8 @@ export function createReportSchema(bounds: Bounds | null) {
       .nullable()
       .refine((value) => value !== null, "validation.locationRequired")
       .refine((value) => !value || !bounds || isWithinBounds(value, bounds), "validation.locationOutOfBounds"),
-    photoCount: z.number().int().min(0).max(limits.photosMax, "validation.tooManyPhotos"),
+    /** A report needs at least one photo of the problem. */
+    photoCount: z.number().int().min(1, "validation.photoRequired").max(limits.photosMax, "validation.tooManyPhotos"),
   });
 }
 
