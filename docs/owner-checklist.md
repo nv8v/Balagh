@@ -102,6 +102,21 @@ report IDs, account data or the exact pin.
 - [ ] Decide on the staff "Open in OpenStreetMap" link on the report detail page (existing feature):
       it sends the exact coordinates to openstreetmap.org in the URL when clicked. Keep or remove.
 
+## Photo pins, required photos and the density layer
+
+- [ ] Have a native speaker review the new strings in Amazigh (zgh) and Darija (ary):
+      `photos.upload*`, `photos.hint`, `photos.camera*`, `validation.photoRequired`, `common.required`,
+      `map.density*`, `help.step3Body`.
+- [ ] Decision: "at least one photo" is enforced in the browser only. The server still accepts a
+      report without a photo (reports are inserted first, photos uploaded after), so a script calling
+      the API directly can skip it. Enforcing it in the database needs an additive migration and RLS
+      tests; it was left out on purpose. Say if you want it.
+- [ ] Photos chosen from the gallery cannot be proven to have been taken at the reported place (camera
+      shots are marked `in_app_camera`, gallery ones `device_upload` in the upload metadata). Staff
+      should treat them accordingly.
+- [ ] The map shows a thumbnail of each report's photo to every visitor, as the public list already
+      did. Confirm this is acceptable under the privacy notice (faces, number plates).
+
 ## Error tracking (Sentry or equivalent)
 
 - [ ] Create the organisation and a browser project in the EU region; sign the DPA.
