@@ -30,6 +30,8 @@ export interface MapPalette {
   status: Record<PinStatus, string>;
   /** Five steps from the quietest to the busiest hotspot column. */
   heat: [string, string, string, string, string];
+  /** Report-density layer: the ramp colours (green, yellow, orange, red) and the same green fully transparent. */
+  density: { none: string; low: string; mid: string; high: string; peak: string };
 }
 
 export interface Rgba {
@@ -64,6 +66,10 @@ export const mapTokens = [
   "--color-info-bg",
   "--color-success-bg",
   "--ground-shadow",
+  "--heat-low",
+  "--heat-mid",
+  "--heat-high",
+  "--heat-peak",
   ...Object.values(statusTokens).filter((token) => token !== "--color-primary"),
 ] as const;
 
@@ -132,6 +138,16 @@ export function paletteFrom(read: (token: string) => Rgba): MapPalette {
     surface: css(surface),
     shadow: css(read("--ground-shadow")),
     status: Object.fromEntries(Object.entries(statusTokens).map(([status, token]) => [status, css(read(token))])) as Record<PinStatus, string>,
+    density: (() => {
+      const low = read("--heat-low");
+      return {
+        none: css({ ...low, a: 0 }),
+        low: css({ ...low, a: 0.55 }),
+        mid: css({ ...read("--heat-mid"), a: 0.7 }),
+        high: css({ ...read("--heat-high"), a: 0.78 }),
+        peak: css({ ...read("--heat-peak"), a: 0.85 }),
+      };
+    })(),
     heat: [0.2, 0.4, 0.6, 0.8, 1].map((t) => css(mix(accent, primary, t))) as MapPalette["heat"],
   };
 }

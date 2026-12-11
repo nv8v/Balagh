@@ -202,6 +202,7 @@ export default function AdminStatsPage() {
               label={t("admin.stats.map")}
               points={mapReports.data ?? []}
               mode={mapMode}
+              density
               renderPopup={(point) => {
                 const report = mapById.get(point.id);
                 return report ? (

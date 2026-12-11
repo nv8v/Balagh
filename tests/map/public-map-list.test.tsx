@@ -27,6 +27,7 @@ vi.mock("@/data/reference", () => ({
 vi.mock("@/data/reports", () => ({
   usePublicReports: () => ({ isSuccess: true, isError: false, data: reports }),
   useSignedUrls: () => ({ data: new Map() }),
+  signedUrlMap: async () => new Map(),
 }));
 vi.mock("@/features/map/ReportsMap", () => ({
   default: (props: typeof mapProps) => {

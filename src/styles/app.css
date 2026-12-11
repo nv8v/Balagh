@@ -91,6 +91,11 @@
   --elevation-color: rgb(29 30 44 / 0.1);
   /* Shadow cast on the map ground by pins and the location pin. */
   --ground-shadow: rgb(29 30 44 / 0.3);
+  /* Report density on the map and its legend: calm green to hot red, like a thermometer. */
+  --heat-low: #3f9d4f;
+  --heat-mid: #e8b923;
+  --heat-high: #ee7b1c;
+  --heat-peak: #d3302b;
   --ease-civic: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
@@ -181,6 +186,10 @@
 
   --elevation-color: rgb(0 0 0 / 0.45);
   --ground-shadow: rgb(0 0 0 / 0.7);
+  --heat-low: #55c46a;
+  --heat-mid: #f5cf3d;
+  --heat-high: #fb9230;
+  --heat-peak: #f2554d;
 }
 
 :root {
@@ -901,3 +910,11 @@ details > summary::-webkit-details-marker {
 }
 
 .balagh-marker--draft { --marker: var(--color-primary); }
+
+/* Legend bar for the report-density layer; follows the reading direction so "few" sits at the start. */
+.heat-ramp {
+  background-image: linear-gradient(to right, var(--heat-low), var(--heat-mid), var(--heat-high), var(--heat-peak));
+}
+[dir="rtl"] .heat-ramp {
+  background-image: linear-gradient(to left, var(--heat-low), var(--heat-mid), var(--heat-high), var(--heat-peak));
+}

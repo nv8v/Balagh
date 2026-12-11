@@ -9,6 +9,9 @@ import { FONT_BOLD, type Paint } from "./style";
  */
 export const REPORTS_SOURCE = "reports";
 export const HOTSPOTS_SOURCE = "hotspots";
+/** Every report as a plain point (no clustering) feeding the density layer. */
+export const HEAT_SOURCE = "report-heat";
+export const HEAT_LAYER = "report-heat";
 
 export const clusterOptions = { cluster: true, clusterRadius: 50, clusterMaxZoom: 16 } as const;
 
@@ -39,7 +42,7 @@ const isCluster: ExpressionSpecification = ["has", "point_count"];
 const isPin: ExpressionSpecification = ["!", ["has", "point_count"]];
 const active: ExpressionSpecification = ["any", ["boolean", ["feature-state", "hover"], false], ["boolean", ["feature-state", "selected"], false]];
 
-export const pinLayers = ["pin-shadow", "pin-halo", "pins", "pin-dot"] as const;
+export const pinLayers = ["pin-shadow", "pin-halo", "pins", "pins-lifted"] as const;
 export const clusterLayers = ["clusters", "cluster-count"] as const;
 
 function statusColor(palette: MapPalette): ExpressionSpecification {
@@ -54,8 +57,23 @@ export function reportPaint(palette: MapPalette): Record<string, Paint> {
     "cluster-count": { "text-color": palette.onPrimary },
     "pin-shadow": { "circle-color": palette.shadow },
     "pin-halo": { "circle-color": color },
-    pins: { "circle-color": color, "circle-stroke-color": palette.surface },
-    "pin-dot": { "circle-color": palette.surface },
+    [HEAT_LAYER]: {
+      "heatmap-color": [
+        "interpolate",
+        ["linear"],
+        ["heatmap-density"],
+        0,
+        palette.density.none,
+        0.1,
+        palette.density.low,
+        0.35,
+        palette.density.mid,
+        0.6,
+        palette.density.high,
+        0.85,
+        palette.density.peak,
+      ],
+    },
     hotspots: {
       "fill-extrusion-color": ["step", ["get", "level"], palette.heat[0], 1, palette.heat[1], 2, palette.heat[2], 3, palette.heat[3], 4, palette.heat[4]],
     },
@@ -76,6 +94,30 @@ export function hotspotLayer(palette: MapPalette): LayerSpecification {
       "fill-extrusion-vertical-gradient": true,
     },
   };
+}
+
+/** The photo of the report when it has loaded, otherwise the plain marker of its status. */
+const pinImage: ExpressionSpecification = ["coalesce", ["image", ["concat", "photo-", ["get", "id"]]], ["image", ["concat", "pin-", ["get", "status"]]]];
+
+const pinLayout = {
+  "icon-image": pinImage,
+  "icon-anchor": "bottom",
+  "icon-allow-overlap": true,
+  "icon-ignore-placement": true,
+  "icon-pitch-alignment": "viewport",
+  "icon-rotation-alignment": "viewport",
+  // Pins further south are nearer to a tilted camera and draw on top.
+  "symbol-z-order": "viewport-y",
+} as const;
+
+/** Layout properties cannot read feature-state, so the hovered and selected pins are picked by id. */
+export function liftedFilter(ids: readonly string[]): ExpressionSpecification {
+  return ["any", ...(ids.length ? ids : [""]).map((id): ExpressionSpecification => ["==", ["get", "id"], id])];
+}
+
+/** Enlarges the hovered and the selected pin. */
+export function liftPins(map: MapLibreMap, ids: readonly string[]) {
+  if (map.getLayer("pins-lifted")) map.setFilter("pins-lifted", ["all", isPin, liftedFilter(ids)]);
 }
 
 /** Pins stand upright towards the camera; their shadow lies flat on the ground and tightens when a pin lifts. */
@@ -117,7 +159,7 @@ export function reportLayers(palette: MapPalette): LayerSpecification[] {
       paint: {
         ...paint["pin-shadow"],
         "circle-pitch-alignment": "map",
-        "circle-radius": ["case", active, 7, 10],
+        "circle-radius": ["case", active, 6, 9],
         "circle-blur": 0.8,
         "circle-opacity": ["case", active, 1, 0.7],
       },
@@ -127,58 +169,58 @@ export function reportLayers(palette: MapPalette): LayerSpecification[] {
       type: "circle",
       ...source,
       filter: isPin,
-      paint: { ...paint["pin-halo"], "circle-radius": 22, "circle-opacity": ["case", active, 0.25, 0], "circle-translate": [0, -6], "circle-translate-anchor": "viewport" },
+      paint: { ...paint["pin-halo"], "circle-radius": 28, "circle-opacity": ["case", active, 0.28, 0], "circle-translate": [0, -34], "circle-translate-anchor": "viewport" },
     },
     {
       id: "pins",
-      type: "circle",
+      type: "symbol",
       ...source,
       filter: isPin,
-      paint: {
-        ...paint.pins,
-        "circle-radius": ["case", active, 14, 11.5],
-        "circle-stroke-width": 3,
-        "circle-translate": [0, -6],
-        "circle-translate-anchor": "viewport",
-      },
+      layout: pinLayout,
+      paint: { "icon-opacity": 1, "icon-translate": [0, 0] },
     },
     {
-      id: "pin-dot",
-      type: "circle",
+      id: "pins-lifted",
+      type: "symbol",
       ...source,
-      filter: isPin,
-      paint: { ...paint["pin-dot"], "circle-radius": ["case", active, 4.5, 3.5], "circle-translate": [0, -6], "circle-translate-anchor": "viewport" },
+      filter: ["all", isPin, liftedFilter([])],
+      layout: { ...pinLayout, "icon-size": 1.2 },
     },
   ];
 }
 
-const entranceLayers = ["pins", "pin-dot", "pin-halo"] as const;
-
 /** Newly shown pins drop into place: 300 ms, skipped entirely under reduced motion. */
 export function entrance(map: MapLibreMap, reduced: boolean) {
-  if (reduced) return;
-  for (const layer of entranceLayers) {
-    if (!map.getLayer(layer)) return;
-    map.setPaintProperty(layer, "circle-translate-transition", { duration: 0, delay: 0 });
-    map.setPaintProperty(layer, "circle-translate", [0, -18]);
-  }
-  for (const layer of ["pins", "pin-dot"] as const) {
-    map.setPaintProperty(layer, "circle-opacity-transition", { duration: 0, delay: 0 });
-    map.setPaintProperty(layer, "circle-opacity", 0);
-    map.setPaintProperty(layer, "circle-stroke-opacity-transition", { duration: 0, delay: 0 });
-    map.setPaintProperty(layer, "circle-stroke-opacity", 0);
-  }
+  if (reduced || !map.getLayer("pins")) return;
+  map.setPaintProperty("pins", "icon-translate-transition", { duration: 0, delay: 0 });
+  map.setPaintProperty("pins", "icon-translate", [0, -18]);
+  map.setPaintProperty("pins", "icon-opacity-transition", { duration: 0, delay: 0 });
+  map.setPaintProperty("pins", "icon-opacity", 0);
   requestAnimationFrame(() => {
     if (!map.getLayer("pins")) return;
-    for (const layer of entranceLayers) {
-      map.setPaintProperty(layer, "circle-translate-transition", { duration: 320, delay: 0 });
-      map.setPaintProperty(layer, "circle-translate", [0, -6]);
-    }
-    for (const layer of ["pins", "pin-dot"] as const) {
-      map.setPaintProperty(layer, "circle-opacity-transition", { duration: 220, delay: 0 });
-      map.setPaintProperty(layer, "circle-opacity", 1);
-      map.setPaintProperty(layer, "circle-stroke-opacity-transition", { duration: 220, delay: 0 });
-      map.setPaintProperty(layer, "circle-stroke-opacity", 1);
-    }
+    map.setPaintProperty("pins", "icon-translate-transition", { duration: 320, delay: 0 });
+    map.setPaintProperty("pins", "icon-translate", [0, 0]);
+    map.setPaintProperty("pins", "icon-opacity-transition", { duration: 220, delay: 0 });
+    map.setPaintProperty("pins", "icon-opacity", 1);
   });
+}
+
+/**
+ * Report density, like a thermometer: quiet streets stay clear, a few reports glow green, more turn
+ * yellow and orange, and the busiest places red. It fades out when the map is close enough to see pins.
+ */
+export function heatLayer(palette: MapPalette): LayerSpecification {
+  return {
+    id: HEAT_LAYER,
+    type: "heatmap",
+    source: HEAT_SOURCE,
+    layout: { visibility: "none" },
+    paint: {
+      ...reportPaint(palette)[HEAT_LAYER],
+      "heatmap-weight": 1,
+      "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 10, 0.7, 13, 0.6, 16, 0.42],
+      "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 10, 16, 13, 30, 16, 64, 18, 100],
+      "heatmap-opacity": ["interpolate", ["linear"], ["zoom"], 15, 0.95, 17.5, 0.3],
+    },
+  };
 }

@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ReportStatus } from "@/data/database.types";
 import { byId, defaultCity, useReferenceData } from "@/data/reference";
-import { usePublicReports } from "@/data/reports";
+import { signedUrlMap, usePublicReports } from "@/data/reports";
 import { reportStatuses } from "@/domain/status";
 import { ReportPopup } from "@/features/map/ReportPopup";
 import { cityView } from "@/features/map/cityView";
@@ -102,6 +102,8 @@ export default function PublicMapPage() {
             view={cityView(city)}
             label={t("publicMap.mapLabel")}
             points={reports.data ?? []}
+            resolvePhotos={signedUrlMap}
+            density
             selectedId={selected?.id}
             onSelect={(point) => {
               returnFocus.current = null;

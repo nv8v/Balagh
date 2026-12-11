@@ -69,9 +69,22 @@ describe("map palette", () => {
       const palette = paletteFrom(reader(tokens));
 
       it("derives every colour from tokens", () => {
-        const values = [...Object.values(palette).filter((value) => typeof value === "string"), ...Object.values(palette.status), ...palette.heat];
+        const values = [...Object.values(palette).filter((value) => typeof value === "string"), ...Object.values(palette.status), ...palette.heat, ...Object.values(palette.density)];
         for (const value of values) expect(value).toMatch(/^#[0-9a-f]{8}$/);
         expect(palette.primary).toBe(formatColor(reader(tokens)("--color-primary")));
+      });
+
+      it("builds the report-density ramp from green through yellow and orange to red, fading in from nothing", () => {
+        const { none, low, mid, high, peak } = palette.density;
+        const [lowRgb, midRgb, highRgb, peakRgb] = [low, mid, high, peak].map((value) => parseColor(value)!) as [Rgba, Rgba, Rgba, Rgba];
+        expect(parseColor(none)!.a).toBe(0);
+        expect(lowRgb.g).toBeGreaterThan(lowRgb.r);
+        expect(midRgb.r).toBeGreaterThan(200);
+        expect(midRgb.g).toBeGreaterThan(150);
+        expect(highRgb.r).toBeGreaterThan(highRgb.g);
+        expect(highRgb.g).toBeGreaterThan(highRgb.b);
+        expect(peakRgb.r).toBeGreaterThan(peakRgb.g + 60);
+        expect(new Set([low, mid, high, peak]).size).toBe(4);
       });
 
       it("keeps every status pin distinguishable from the land, roads and buildings (3:1)", () => {
